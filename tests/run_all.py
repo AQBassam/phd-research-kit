@@ -548,7 +548,7 @@ CASES = [
      ["import-coded", "--in", V6 / "qualcoder_by_case.csv", "--out-dir", TMP / "qo"], 0,
      [r"7 segment\(s\), 4 participant\(s\) \(cases\), 4 code\(s\), 3 theme\(s\)",
       r"Not copied \(R9\): Filename, Coder, Coded_Memo, CaseVar_school, Links",
-      r"1 participant label\(s\) look like personal names", r"1 quotation\(s\) contain what looks like"], [r"المدرسة أ"]),
+      r"1 participant label\(s\) are names, not codes", r"1 quotation\(s\) contain what looks like"], [r"المدرسة أ"]),
     ("qual: nested categories use the root as the theme", "qual",
      ["import-coded", "--in", V6 / "qualcoder_by_case.csv", "--out-dir", TMP / "qo1"], 0,
      [r"الإصلاح المفروض\s+1\s+·\s+2\s+1"], [r"Sub-theme"]),
