@@ -1,0 +1,5 @@
+References
+Braun, V., & Clarke, V. (2006). Using thematic analysis in psychology. Qualitative Research in Psychology, 3(2), 77–101. https://doi.org/10.1037/0033-2909.112.1.155
+Miyamoto, S. (1998). Application of rough sets to information retrieval. Journal of the American Society for Information Science, 49(3), 195–205. https://doi.org/10.1002/(SICI)1097-4571(199803)49:3<195::AID-ASI2>3.0.CO;2-K
+Page, M. J., McKenzie, J. E., Bossuyt, P. M., Boutron, I., & Hoffmann, T. C. (2021a). The PRISMA 2020 statement: An updated guideline for reporting systematic reviews. BMJ, 372, n71. doi:10.1136/bmj.n71.
+Cohen, J. (1960). A coefficient of agreement for nominal scales. Educational and Psychological Measurement, 20(1), 37–46. https://doi.org/10.1177%2F001316446002000104

@@ -24,6 +24,7 @@ which QualCoder, NVivo, ATLAS.ti and MAXQDA import.
 """
 import argparse
 import csv
+import io
 import platform
 import re
 import sys
@@ -77,7 +78,8 @@ def read_csv_rows(path):
         die(f"{p.name} is neither UTF-8 nor Windows-1256: save it as CSV UTF-8.")
     sample = text[:4096]
     delim = ";" if sample.count(";") > sample.count(",") else ","
-    return list(csv.reader(text.splitlines(), delimiter=delim))
+    # csv keeps line breaks inside quoted cells; str.splitlines() would also split on , , U+2028 (AA-13)
+    return list(csv.reader(io.StringIO(text, newline=""), delimiter=delim))
 
 
 def identifiers(text):
@@ -105,7 +107,7 @@ def map_headers(head):
 
 
 def guid(*parts):
-    return str(uuid.uuid5(KIT_NS, "/".join(parts)))
+    return str(uuid.uuid5(KIT_NS, "".join(parts)))  # "/" could join two different paths alike (AA-15)
 
 
 def build_codebook(rows):
@@ -114,7 +116,7 @@ def build_codebook(rows):
     if "code" not in col:
         die("the codebook needs a 'code' column (also accepted: الرمز). Columns found: " + ", ".join(head))
     themes = OrderedDict()
-    notes, seen = [], Counter()
+    notes, seen, rows_of = [], Counter(), {}
     for n, r in enumerate(body, 2):
         get = (lambda k: (r[col[k]].strip() if k in col and col[k] < len(r) else ""))
         code = get("code")
@@ -135,10 +137,17 @@ def build_codebook(rows):
         for what in identifiers(" ".join(desc)):
             notes.append(f"row {n} ({code}): the definition/example contains what looks like {what}: remove it (R9)")
         seen[code] += 1
+        rows_of.setdefault((theme, code), []).append(n)
         themes.setdefault(theme, []).append({"name": code, "desc": "\n".join(desc), "color": color})
+    twice = [f"«{c}»" + (f" under «{t}»" if t else "") + f" (rows {', '.join(map(str, ns))})"
+             for (t, c), ns in rows_of.items() if len(ns) > 1]
+    if twice:
+        die("the same code appears twice under one theme: " + "; ".join(twice[:10])
+            + ". Merge the rows or rename one of them. Nothing was written.")
     dup = [c for c, k in seen.items() if k > 1]
     if dup:
-        notes.append("code names used more than once (QualCoder will add a suffix): " + ", ".join(dup))
+        notes.append("code names used under more than one theme (kept apart; QualCoder may show them with a "
+                     "suffix): " + ", ".join(dup))
     clash = [t for t in themes if t and t in seen]
     if clash:
         notes.append("names used both as a theme and as a code: " + ", ".join(clash))
@@ -231,6 +240,8 @@ def cmd_export(a):
     else:
         print("  XSD validation: not run (pass --xsd Codebook.xsd from the REFI-QDA standard to validate).")
     if probs:
+        Path(a.out).unlink(missing_ok=True)
+        print(f"  {a.out} was removed: a file that fails the structure check would not import cleanly.")
         sys.exit(1)
     print("  Import it in QualCoder: Project → Import codebook (also NVivo, ATLAS.ti, MAXQDA: REFI-QDA codebook).")
 
@@ -262,21 +273,25 @@ def cmd_import(a):
         cats = [r[i].strip() for i in i_cat if r[i].strip()]
         theme = (cats[-1] if a.theme_level == "root" else cats[0]) if cats else "(no theme)"
         seg.append({"participant": who, "code": r[i_code].strip(), "theme": theme, "text": r[i_text]})
+    labels = sorted({s["participant"] for s in seg})
+    ident = [f"{x} ({' and '.join(identifiers(x))})" for x in labels if identifiers(x)]
+    if ident:
+        die(f"{len(ident)} participant label(s) contain an e-mail address or a phone/ID number: "
+            + "; ".join(ident[:5]) + ". Rename the cases/files in QualCoder to pseudonyms (P01, م1) and export again. "
+            "Nothing was written (R9).")
     parts = sorted({s["participant"] for s in seg}, key=lambda x: (re.sub(r"\d+", "", x), int(re.search(r"\d+", x).group()) if re.search(r"\d+", x) else 0, x))
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     reflexive = a.approach == "reflexive"
 
-    freq = defaultdict(Counter)
-    theme_of = {}
+    freq = defaultdict(Counter)  # keyed by (theme, code): one name under two themes stays two codes (AA-16)
     for s in seg:
-        freq[s["code"]][s["participant"]] += 1
-        theme_of.setdefault(s["code"], s["theme"])
+        freq[(s["theme"], s["code"])][s["participant"]] += 1
     with open(out / "code_frequencies.csv", "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(["code", "theme", "participants_n", "segments_n"] + parts)
-        for code in sorted(freq, key=lambda c: (theme_of[c], c)):
-            w.writerow([code, theme_of[code], len(freq[code]), sum(freq[code].values())] + [freq[code][p] or "" for p in parts])
+        for key in sorted(freq):
+            w.writerow([key[1], key[0], len(freq[key]), sum(freq[key].values())] + [freq[key][p] or "" for p in parts])
 
     tm = defaultdict(Counter)
     for s in seg:
@@ -311,10 +326,11 @@ def cmd_import(a):
         print(f"  {t.ljust(width)}  " + "  ".join(cells))
     if dropped:
         print(f"\nNot copied (R9): {', '.join(dict.fromkeys(dropped))}.")
-    named = [p for p in parts if not re.search(r"\d", p) and len(p.split()) >= 2]
+    named = [p for p in parts if not re.search(r"\d", p)]
     if named:
-        print(f"WARNING: {len(named)} participant label(s) look like personal names, not pseudonyms. Rename the "
-              "cases/files in QualCoder (e.g. P01, م1) before reporting.")
+        print(f"WARNING: {len(named)} participant label(s) are names, not codes: {', '.join(named[:6])}"
+              f"{' …' if len(named) > 6 else ''}. If any is a real name, rename the cases/files in QualCoder "
+              "(e.g. P01, م1) and export again before these files go anywhere (R9).")
     if flagged:
         print(f"WARNING: {flagged} quotation(s) contain what looks like an e-mail address or a phone/ID number "
               "(marked CHECK in quotes.csv): remove it before any quotation is used (R9).")

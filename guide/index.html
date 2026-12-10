@@ -712,7 +712,7 @@ python skills/phd-analysis/scripts/qual_exchange.py import-coded --in qualcoder_
       <tr><td>ASReview LAB</td><td>تصدّر السجلات غير المفروزة، وتستورد قرارات الفرز إلى <code>screening_log.csv</code> بعد فحصها كاملة قبل الكتابة. وإن سجّلت قاعدة توقف في <code>protocol.csv</code> قبل الفرز، تظهر السجلات المتبقية في مخطط PRISMA «لم تُفرز — توقف وفق القاعدة المسجّلة مسبقاً»</td><td><code>pip install asreview</code> ثم <code>asreview lab</code>. اكتب قاعدة التوقف قبل أن تبدأ</td></tr>
       <tr><td>PaperQA2</td><td>تبني بياناً يربط كل ملف PDF بسجلّه وDOI، وتستورد إجاباته أدلةً «غير متحقق منها». ولا يُستشهد بدليل قبل أن تؤكد رقم صفحته بنفسك</td><td>Python 3.11 أو أحدث، ومفتاح نموذج لغوي؛ وتُرسل نصوص الملفات إلى مزوّد النموذج. الدليل في <code>paperqa-guide.md</code></td></tr>
       <tr><td>QualCoder (REFI-QDA)</td><td>تكتب دليل الترميز بصيغة <code>.qdc</code> وتقرأ تصدير الرموز (السكربت 12)</td><td>تثبيت QualCoder من موقعه</td></tr>
-      <tr><td>CAMeL Tools</td><td>تحليل صرفي عربي اختياري لـ <code>text_lint.py terms --morph camel</code></td><td>Python 3.11 أو أحدث في بيئة مستقلة، و<code>camel_data -i light</code> ({{CAMEL_SIZE_AR}})</td></tr>
+      <tr><td>CAMeL Tools</td><td>تحليل صرفي عربي اختياري لـ <code>text_lint.py terms --morph camel</code></td><td>Python 3.11 أو أحدث في بيئة مستقلة، و<code>camel_data -i light</code> (نحو 540 MB على القرص (قيس على Windows: 536 MB))</td></tr>
       <tr><td>RefChecker</td><td>فحص ثانٍ اختياري لقائمة المراجع؛ أخذت الحزمة منه قاعدة الـ 60% لتطابق المؤلفين</td><td><code>pip install academic-refchecker</code>؛ ميزاته المعتمدة على النماذج تحتاج مفتاحاً. لا تستخدم خيار كشف الذكاء الاصطناعي فيه (القاعدة R10)</td></tr>
     </tbody>
   </table>

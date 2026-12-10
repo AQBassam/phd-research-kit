@@ -50,7 +50,7 @@ from pathlib import Path
 
 PATTERNS_CSV = Path(__file__).resolve().parents[3] / "shared" / "natural-style-patterns.csv"
 
-AR = "؀-ۿ"
+AR = "؀-؋؍-ؚ؜-؞ؠ-ٟٮ-ۓە-ۿ"  # Arabic letters and marks, not «، ؛ ؟ ٪ ۔» or Arabic-Indic digits (AA-17)
 
 BUILTIN_SETS = [
     ["الاستبانة", "الاستبيان"],

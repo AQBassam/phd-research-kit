@@ -97,7 +97,7 @@ camelenv\Scripts\camel_data -i light
 camelenv\Scripts\python <kit>/skills/phd-language/scripts/text_lint.py terms chapter.docx --morph camel
 ```
 The install brings in PyTorch and transformers (about 1 GB on disk), and the "light" data package is larger than its
-name suggests: {{CAMEL_SIZE}}. On some systems pip needs a Rust compiler to build one dependency. If anything is
+name suggests: about 540 MB on disk (measured on Windows on 2026-12-10: 536 MB; the downloads alone include an 88.7 MB disambiguation model and several morphology databases). On some systems pip needs a Rust compiler to build one dependency. If anything is
 missing, the script says so in one line and uses its built-in rules.
 
 **QualCoder (qualitative coding)** — install it from its own site. `qual_exchange.py export-codebook` writes a

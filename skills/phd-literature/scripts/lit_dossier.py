@@ -23,6 +23,7 @@ Examples:
 """
 import argparse
 import csv
+import io
 import json
 import platform
 import re
@@ -157,8 +158,16 @@ STOP_FILE = "prioritisation_stop.csv"
 STOP_COLS = ["record_id", "stage", "date", "tool"]
 
 
+def has_stop_rule(d):
+    return any((r.get("item") or "").strip() == "stopping_rule" and (r.get("value") or "").strip()
+               for r in rd(d, "protocol.csv"))
+
+
 def stopped_ids(d, fin=None):
-    """Records left unscreened because the pre-registered stopping rule was met (and still undecided)."""
+    """Records left unscreened because the pre-registered stopping rule was met (and still undecided).
+    Without a stopping rule in protocol.csv there is no prioritisation stop (AA-18)."""
+    if not has_stop_rule(d):
+        return set()
     fin = fin if fin is not None else final_decisions(rd(d, "screening.csv"))
     return {r["record_id"].strip() for r in ls.read_csv(Path(d) / STOP_FILE)
             if (r.get("record_id") or "").strip() and r["record_id"].strip() not in fin}
@@ -744,6 +753,16 @@ def cmd_agreement(a):
 
 # ---------------------------------------------------------------- ASReview LAB bridge
 
+
+def guard_out(d, out, allow=()):
+    """Never let a bridge command write over one of the dossier's own files (AA-09)."""
+    o = Path(out).resolve()
+    own = {(Path(d) / n).resolve() for n in list(TEMPLATES) + [STOP_FILE]}
+    if o in own and o.name not in allow:
+        ls.die(f"--out {out} is one of the dossier's own files ({o.name}): choose another file name. Nothing was written.")
+    return o
+
+
 ASR_LABEL_COLS = ["asreview_label", "included", "label", "final_included", "label_included", "included_label",
                   "included_final", "included_flag", "include"]
 ASR_ID_COLS = ["kit_record_id", "record_id"]
@@ -761,11 +780,17 @@ def read_table(path):
             ls.die("openpyxl is needed to read .xlsx: pip install openpyxl (or export CSV from ASReview LAB)")
         ws = load_workbook(p, read_only=True, data_only=True).active
         it = ws.iter_rows(values_only=True)
-        head = [str(h or "").strip() for h in next(it, [])]
+        head = [str(h or "").strip().lower() for h in next(it, [])]
         return [{h: ("" if v is None else str(v)) for h, v in zip(head, row)} for row in it]
     raw = p.read_bytes().decode("utf-8-sig", errors="replace")
-    delim = "\t" if p.suffix.lower() in (".tsv", ".tab") else ","
-    return [{(k or "").strip(): (v or "") for k, v in r.items()} for r in csv.DictReader(raw.splitlines(), delimiter=delim)]
+    first = raw.split("\n", 1)[0]
+    if p.suffix.lower() in (".tsv", ".tab") or first.count("\t") > max(first.count(","), first.count(";")):
+        delim = "\t"
+    else:
+        delim = ";" if first.count(";") > first.count(",") else ","  # Excel in Arabic/European locales (AA-19)
+    # csv reads quoted line breaks itself; str.splitlines() would also split on \x0b, \x1c, U+2028 (AA-13)
+    return [{(k or "").strip().lower(): (v or "") for k, v in r.items()}
+            for r in csv.DictReader(io.StringIO(raw, newline=""), delimiter=delim)]
 
 
 def cmd_asreview_export(a):
@@ -778,6 +803,7 @@ def cmd_asreview_export(a):
         todo = [r for r in recs if fin.get(r["record_id"], ("", ""))[:2] == ("title_abstract", "include")]
     if not todo:
         ls.die(f"no records waiting for {a.stage} screening: nothing to export.")
+    guard_out(a.dir, a.out)
     cols = ["kit_record_id", "title", "abstract", "authors", "doi", "year"]
     with open(a.out, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
@@ -803,7 +829,8 @@ def cmd_asreview_import(a):
     idc = next((c for c in ASR_ID_COLS if c in head), None)
     lab = next((c for c in ASR_LABEL_COLS if c in head), None)
     if not idc:
-        ls.die(f"{a.file} has no kit_record_id column: export with `lit_dossier.py asreview-export` and keep that column.")
+        ls.die(f"{a.file} has no kit_record_id column (columns read: {', '.join(head[:8])}): export with "
+               "`lit_dossier.py asreview-export` and keep that column.")
     if not lab:
         ls.die(f"{a.file} has no label column (expected one of {', '.join(ASR_LABEL_COLS)}): export the dataset "
                "from ASReview LAB (Collection → Export) as CSV, TSV or Excel.")
@@ -828,8 +855,16 @@ def cmd_asreview_import(a):
             bad.append(f"{i}: '{r.get(lab)}'")
     if bad:
         ls.die(f"label values other than 1/0/blank in column {lab}: " + "; ".join(bad[:10]) + ". Nothing was written.")
+    seen_d = {}
+    for i, d in decided:
+        seen_d.setdefault(i, set()).add(d)
+    twice = sorted(i for i, ds in seen_d.items() if len(ds) > 1)
+    if twice:
+        ls.die(f"the same id is labelled both include and exclude in {Path(a.file).name}: {' '.join(twice[:15])}. "
+               "Fix the file (one decision per record). Nothing was written.")
+    decided = list(dict.fromkeys(decided))  # the same id and label twice counts once (AA-07)
     proto = {r.get("item", "").strip(): (r.get("value") or "").strip() for r in rd(a.dir, "protocol.csv")}
-    if a.stop_rule_met and not proto.get("stopping_rule"):
+    if a.stop_rule_met and not has_stop_rule(a.dir):
         ls.die("--stop-rule-met needs the pre-registered rule: write it in protocol.csv → stopping_rule first. "
                "Nothing was written.")
     scr_path = Path(a.dir) / "screening.csv"
@@ -841,11 +876,19 @@ def cmd_asreview_import(a):
     if clash:
         ls.die(f"reviewer {a.reviewer} already has a different {a.stage} decision for: " + "; ".join(clash[:10])
                + ". Resolve these by hand (or import under another --reviewer). Nothing was written.")
-    added = 0
+    note_col = "asreview_note" if "asreview_note" in head else None
+    notes = {(r.get(idc) or "").strip(): (r.get(note_col) or "").strip() for r in rows} if note_col else {}
+    added, no_reason = 0, []
     for i, d in decided:
         if (i, a.stage, a.reviewer) in mine:
             continue
-        scr.append({"record_id": i, "stage": a.stage, "decision": d, "reason": ASR_NOTE, "reviewer": a.reviewer})
+        reason = ASR_NOTE
+        if a.stage == "full_text" and d == "exclude":
+            # a full-text exclusion needs the reviewer's reason; the tool name is not one (AA-08)
+            reason = notes.get(i, "")
+            if not reason:
+                no_reason.append(i)
+        scr.append({"record_id": i, "stage": a.stage, "decision": d, "reason": reason, "reviewer": a.reviewer})
         added += 1
     if added:
         ls.write_csv(scr_path, scr, list(scr[0].keys()) if scr and "record_id" in scr[0] else
@@ -854,6 +897,9 @@ def cmd_asreview_import(a):
     print(f"ASReview import ({Path(a.file).name}, label column '{lab}'): {len(decided)} labelled by the reviewer "
           f"({inc} include, {len(decided) - inc} exclude); {added} new row(s) written to screening.csv as reviewer "
           f"{a.reviewer}, stage {a.stage}. {len(unlabelled)} unlabelled record(s) stay unscreened.")
+    if no_reason:
+        print(f"  {len(no_reason)} full-text exclusion(s) have no reason (ASReview note empty): "
+              f"{' '.join(no_reason[:15])}. Write the reason in screening.csv; readiness C6 fails until you do.")
     personal = [c for c in ASR_PERSONAL if c in head]
     if personal:
         print(f"  Not copied: {', '.join(personal)} (personal data is not needed in the dossier).")
@@ -905,19 +951,30 @@ def cmd_paperqa_manifest(a):
     for rid in inc:
         if rid in match:
             continue
-        slug = doi_slug(recs.get(rid, {}).get("doi", ""))
-        for f in pdfs:
-            if slug and f not in used and slug in doi_slug(f.stem):
+        doi = (recs.get(rid, {}).get("doi") or "").strip().lower()
+        if not doi:
+            continue
+        forms = {doi, doi.replace("/", "_"), doi.replace("/", "-"), doi.replace("/", "")}
+        rx = re.compile(r"(?<![a-z0-9.])(?:" + "|".join(re.escape(x) for x in forms) + r")(?![a-z0-9])")
+        for f in pdfs:  # the whole DOI, not a prefix of a longer one: 10.9999/test.1 ≠ test.10 (AA-10)
+            if f not in used and rx.search(f.stem.lower()):
                 match[rid], _ = f, used.add(f)
                 break
+    guard_out(a.dir, a.out)
     base = root
     if a.copy_to:
         base = Path(a.copy_to)
         base.mkdir(parents=True, exist_ok=True)
         for rid, f in match.items():
             dst = base / f"{rid}.pdf"
-            shutil.copy2(f, dst)
+            if dst.resolve() != f.resolve():  # already there under its record id (AA-11)
+                shutil.copy2(f, dst)
             match[rid] = dst
+        stale = sorted(x.name for x in base.rglob("*") if x.suffix.lower() == ".pdf"
+                       and x.resolve() not in {m.resolve() for m in match.values()})
+        if stale:
+            print(f"  WARNING: {len(stale)} other PDF(s) are already in {base} ({', '.join(stale[:5])}"
+                  f"{' …' if len(stale) > 5 else ''}). PaperQA2 indexes the whole folder: use an empty folder.")
     with open(a.out, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["file_location", "doi", "title"])
@@ -946,7 +1003,7 @@ def cmd_paperqa_import(a):
     by_doi = {ls.bt.norm_doi(r.get("doi", "")): r["record_id"] for r in recs if r.get("doi")}
     inc = set(included(a.dir))
     answers = []
-    for n, line in enumerate(p.read_text(encoding="utf-8-sig").splitlines(), 1):
+    for n, line in enumerate(p.read_text(encoding="utf-8-sig").split("\n"), 1):  # not splitlines(): U+2028 (AA-14)
         if not line.strip():
             continue
         try:
@@ -957,7 +1014,10 @@ def cmd_paperqa_import(a):
             ls.die(f"line {n} of {p.name} has no 'contexts' list. Use the export snippet in paperqa-guide.md. Nothing was written.")
         answers.append(obj)
     out = Path(a.out) if a.out else Path(a.dir) / "evidence_paperqa.csv"
+    guard_out(a.dir, out)
     rows = ls.read_csv(out)
+    if rows and "evidence_id" not in rows[0]:
+        ls.die(f"{out} exists and is not an evidence sheet (no evidence_id column): choose another --out. Nothing was written.")
     seen = {(r.get("question"), r.get("record_id"), r.get("pages_or_chunk"), r.get("paperqa_summary")) for r in rows}
     nums = [int(m.group(1)) for r in rows if (m := re.match(r"E(\d+)$", r.get("evidence_id", "")))]
     nxt = max(nums, default=0) + 1

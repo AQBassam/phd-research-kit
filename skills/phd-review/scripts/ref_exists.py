@@ -47,6 +47,7 @@ for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and
         _stream.reconfigure(encoding="utf-8", errors="replace")
     except (AttributeError, ValueError):
         pass
+import unicodedata
 import urllib.parse
 from pathlib import Path
 
@@ -65,7 +66,28 @@ S2 = "https://api.semanticscholar.org/graph/v1"
 S2_FIELDS = "title,year,authors,venue,externalIds"
 CR_SELECT = "DOI,title,author,issued,published-print,published-online,container-title,type,updated-by,update-to"
 OA_SELECT = "id,doi,display_name,publication_year,authorships,primary_location,is_retracted"
-DOI_RX = re.compile(r"\b(10\.\d{4,9}/[^\s\"<>]+)", re.I)
+DOI_RX = re.compile(r"\b(10\.\d{4,9}/[^\s\"]+)", re.I)
+
+
+def find_doi(ref):
+    """DOI in a free-text entry: %2F-encoded links decoded, trailing punctuation (incl. «،») and an unbalanced
+    closing bracket removed; SICI DOIs with <...> kept (AA-04)."""
+    text = urllib.parse.unquote(ref) if "%2f" in ref.lower() else ref
+    m = DOI_RX.search(re.sub(r"</?(?:i|b|em|span)[^>]*>", "", text))
+    if not m:
+        return ""
+    d = m.group(1)
+    while True:
+        d0 = d
+        d = d.rstrip(".,;:،؛'’”»")
+        if d.endswith(")") and d.count("(") < d.count(")"):
+            d = d[:-1]
+        if d.endswith("]") and d.count("[") < d.count("]"):
+            d = d[:-1]
+        if d.endswith(">") and d.count("<") < d.count(">"):
+            d = d[:-1]
+        if d == d0:
+            return d
 ARABIC_HINT = "not found in international indexes; check دار المنظومة / المنهل / معرفة / the journal site"
 OUT_COLS = ["ref_no", "entry", "verdict", "matched_source", "mismatched_fields", "details", "suggested_fix",
             "retracted", "sources_searched", "queries", "arabic", "cited_doi", "cited_title", "cited_first_author",
@@ -79,7 +101,7 @@ def strip_number(ref):
 
 
 def year_of(s):
-    m = re.search(r"\b(1[6-9]\d{2}|20\d{2})\b", s or "")
+    m = re.search(r"(?<![\d.])(1[6-9]\d{2}|20\d{2})(?!\d)", s or "")  # 2011a counts as 2011 (AA-02)
     return m.group(1) if m else ""
 
 
@@ -121,6 +143,22 @@ def authors_from_free(ref):
     return van
 
 
+LATEX_ACC = {'"': "\u0308", "'": "\u0301", "`": "\u0300", "^": "\u0302", "~": "\u0303", "=": "\u0304",
+             ".": "\u0307", "c": "\u0327", "v": "\u030c", "u": "\u0306", "H": "\u030b", "r": "\u030a", "k": "\u0328"}
+LATEX_SYM = {"ss": "ß", "o": "ø", "O": "Ø", "ae": "æ", "AE": "Æ", "l": "ł", "L": "Ł", "aa": "å", "AA": "Å", "i": "ı"}
+
+
+def delatex(s):
+    """M{\\"u}ller -> Müller, {\\'e} -> é, {\\ss} -> ß, \\& -> & (AA-06)."""
+    s = s or ""
+    s = re.sub(r"\\([\"'`^~=.])\s*\{?\s*\\?([A-Za-z])\}?", lambda m: m.group(2) + LATEX_ACC[m.group(1)], s)
+    s = re.sub(r"\\([cvuHrk])\s*\{\s*([A-Za-z])\s*\}", lambda m: m.group(2) + LATEX_ACC[m.group(1)], s)
+    s = re.sub(r"\\(ss|ae|AE|aa|AA|o|O|l|L|i)(?![A-Za-z])\s*", lambda m: LATEX_SYM[m.group(1)], s)
+    s = re.sub(r"\\([&%$#_])", r"\1", s)
+    s = re.sub(r"\\(?:textit|textbf|textsc|textrm|emph|mkbibemph|mbox)\s*", "", s)
+    return unicodedata.normalize("NFC", s.replace("{", "").replace("}", ""))
+
+
 def read_entries(path):
     p = Path(path)
     if not p.exists():
@@ -133,11 +171,11 @@ def read_entries(path):
             print("  Note: " + n)
         for i, e in enumerate(entries, 1):
             f = e["fields"]
-            au = [bt.surname(x) for x in bt.split_authors(f.get("author", "") or f.get("editor", ""))]
-            title = re.sub(r"[{}]", "", f.get("title", "")).strip()
+            au = [delatex(bt.surname(x)) for x in bt.split_authors(f.get("author", "") or f.get("editor", ""))]
+            title = delatex(f.get("title", "")).strip()
             out.append({"ref_no": str(i), "entry": f"@{e['type']}{{{e.get('key', '')}}} {title[:90]}",
                         "doi": bt.norm_doi(f.get("doi", "")), "title": title, "authors": [a.strip("{} ") for a in au if a],
-                        "year": year_of(f.get("year", "")), "venue": re.sub(r"[{}]", "", f.get("journal") or f.get("booktitle") or "")})
+                        "year": year_of(f.get("year", "")), "venue": delatex(f.get("journal") or f.get("booktitle") or "")})
         return out
     if ext not in (".docx", ".txt", ".md"):
         ls.die("unsupported file type: use .docx, .txt, .md, .bib or .ris (convert PDFs to Word first).")
@@ -148,11 +186,12 @@ def read_entries(path):
     _, refs_part = ra.split_body_refs(paras)
     refs = ra.clean_refs(refs_part if refs_part else paras)
     for i, ref in enumerate(refs, 1):
-        d = DOI_RX.search(ref)
+        d = find_doi(ref)
         pr = ra.parse_ref(strip_number(ref))
-        out.append({"ref_no": str(i), "entry": ref[:120], "doi": bt.norm_doi(d.group(1)) if d else "",
+        out.append({"ref_no": str(i), "entry": ref[:120], "doi": bt.norm_doi(d) if d else "",
                     "title": title_from_free(ref), "authors": authors_from_free(ref) or ([pr["author"]] if pr["author"] else []),
-                    "year": year_of(pr["year"]) if not re.search("هـ", pr["year"] or "") else "", "venue": ""})
+                    "year": (year_of(pr["year"]) or year_of(re.search(r"\(([^)]*)\)", ref).group(1) if re.search(r"\(([^)]*)\)", ref) else ""))
+                    if not re.search("هـ", pr["year"] or "") else "", "venue": ""})
     return out
 
 
@@ -196,7 +235,12 @@ def tsim(a, b):
 
 def same_name(a, b):
     x, y = bt.norm_text(a), bt.norm_text(b)
-    return bool(x and y) and (x == y or x in y.split() or y in x.split() or x in y or y in x)
+    if not (x and y):
+        return False
+    if x == y or x in y.split() or y in x.split():
+        return True
+    short = min(len(x), len(y))
+    return short >= 5 and (x in y or y in x)  # "Li" is not part of "Williams" (AA-05)
 
 
 def overlap(cited, found):
@@ -316,10 +360,13 @@ def check(ref, ck):
     arabic = bt.is_arabic(ref["title"]) or bt.is_arabic(" ".join(ref["authors"]))
     row.update(ref_no=ref["ref_no"], entry=ref["entry"], arabic="yes" if arabic else "no", cited_doi=ref["doi"],
                cited_title=ref["title"][:150], cited_first_author=(ref["authors"] or [""])[0], cited_year=ref["year"])
-    rec, via = None, ""
+    rec, via, wrong = None, "", None
     if ref["doi"]:
         rec = ck.doi_lookup(ref["doi"], log)
         via = "DOI"
+        if rec and ref["title"] and len(bt.norm_text(ref["title"])) >= 8 and tsim(ref["title"], rec["title"]) < TITLE_NEAR:
+            # the DOI resolves to ANOTHER work: never suggest citing that work; look for the cited one (AA-01)
+            wrong, rec = rec, None
     near = None
     if rec is None and ref["title"] and len(bt.norm_text(ref["title"])) >= 8:
         cand, sim = ck.title_search(ref, log)
@@ -338,25 +385,46 @@ def check(ref, ck):
         probs = compare(ref, cand)
         if not any(f in ("year", "authors") for f, _ in probs):  # same author and year, near title
             rec, via = cand, "near title"
+    doi_answered = [n for n, q in log if q.startswith("DOI") and not q.endswith("UNREACHABLE")]
+    doi_down = [n for n, q in log if q.startswith("DOI") and q.endswith("UNREACHABLE")]
+    wrong_txt = ""
+    if wrong:
+        wrong_txt = (f"the cited DOI {ref['doi']} belongs to a different work: «{wrong['title'][:90]}» "
+                     f"({(wrong['authors'] or ['?'])[0]}, {wrong['year'] or 'n.d.'}) in {wrong['source']}")
+    if rec is None and wrong:
+        det = wrong_txt + "; the cited title was not found in " + ", ".join(answered or ["any index"])
+        row.update(verdict="METADATA_MISMATCH", mismatched_fields="DOI", details=det,
+                   matched_source=f"{wrong['source']} (DOI)", retracted="no",
+                   suggested_fix="find the correct DOI from the work you actually read (journal site, the PDF); "
+                                 "do not change the rest of the reference to match the DOI's work")
+        return row
     if rec is None:
+        missing_main = [n for n in ("Crossref", "OpenAlex") if n in unreachable and n not in answered]
         if unreachable and len(set(unreachable) - set(answered)) and not answered:
             row.update(verdict="UNREACHABLE", details="no index could be reached (" + ", ".join(sorted(set(unreachable)))
                        + "): this says nothing about the reference; run again later or from another network")
         elif not ref["doi"] and not ref["title"]:
             row.update(verdict="NOT_FOUND", details="no DOI and no title could be read from this entry: check its format")
+        elif missing_main:
+            # an index that would normally hold it could not be asked: the check is incomplete, not negative (AA-03)
+            row.update(verdict="UNREACHABLE", details="incomplete check: " + ", ".join(missing_main)
+                       + " could not be reached; not found in " + (", ".join(answered) or "the others")
+                       + ". Run again later before drawing any conclusion")
         else:
             det = ARABIC_HINT if arabic else "not found in " + ", ".join(answered or ["any index"])
             if unreachable and set(unreachable) - set(answered):
                 det += f" (not checked in {', '.join(sorted(set(unreachable) - set(answered)))}: UNREACHABLE)"
             if ref["doi"]:
-                det = "DOI does not resolve in Crossref, OpenAlex or Semantic Scholar; " + det
+                det = ("DOI does not resolve in " + (", ".join(doi_answered) or "any index reached")
+                       + (f" ({', '.join(doi_down)}: UNREACHABLE)" if doi_down else "") + "; " + det)
             row.update(verdict="NOT_FOUND", details=det)
         return row
 
     probs = compare(ref, rec)
     if via != "DOI" and ref["doi"]:
         probs = [x for x in probs if x[0] != "DOI"]
-        probs.append(("DOI", f"cited DOI {ref['doi']} does not resolve" + (f"; index DOI {rec['doi']}" if rec["doi"] else "")))
+        probs.append(("DOI", (wrong_txt if wrong else f"cited DOI {ref['doi']} does not resolve")
+                      + (f"; index DOI of the cited work {rec['doi']}" if rec["doi"] else "")))
     fields = list(dict.fromkeys(f for f, _ in probs))
     row["matched_source"] = f"{rec['source']} ({'DOI' if via == 'DOI' else via + ' search'})"
     row["retracted"] = "yes" if rec.get("retracted") else "no"
