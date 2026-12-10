@@ -9,7 +9,8 @@ description: Helps PhD/graduate students turn their OWN notes, results and sourc
 
 1. Read `../../shared/integrity-rules.md` (relative to this skill's base directory). R5 defines this skill: prose is drafted **only from the student's material** (points, notes, results, annotated sources). R10 applies to every request.
 2. Read `thesis-profile.md` (language, citation style, chapter targets, glossary, `ai_policy`).
-3. Language and register: `../../shared/arabic-academic.md`. Citations: `../../shared/citation-styles.md`.
+3. Language and register: `../../shared/arabic-academic.md`. Citations: `../../shared/citation-styles.md`. Style: `../../shared/natural-style.md`. Draft to it from the start; do not "humanize" afterwards.
+4. Voice: if `thesis-profile.md` has a voice sample, build the short voice profile (`natural-style.md` §8) once per conversation and draft in that voice.
 
 ## The material gate (applies to draft, chapter, abstract, paper)
 
@@ -35,9 +36,10 @@ Each heading gets: target words (sum = chapter target from the profile), the one
 ## draft
 1. Input: the student's points, notes, sources, or results. Draft what the input supports; list what is missing; never fill gaps with invented content or with sources the student did not supply or that were not verified in this session.
 2. Every factual sentence carries a citation from the student's sources or a source verified in this session; otherwise it is marked `[citation needed — مرجع مطلوب]`.
-3. Paragraph shape: topic sentence (claim) → evidence (synthesised across sources) → analysis (what it means for this study) → link.
-4. After the draft: points used, points not used and why, claims needing support, and the disclosure reminder.
-5. Deliver substantial drafts as a document, or as tracked changes in a copy of the student's Word file when they supply one.
+3. Paragraph shape follows the paragraph's job (argue, compare, report, concede). A common shape is claim → evidence synthesised across sources → what it means for this study, but do not force every paragraph into it (`natural-style.md` C2). No echo summaries at paragraph ends (C3).
+4. Before showing a draft longer than ~300 words, run `../phd-language/scripts/text_lint.py style` on it and fix the natural-style findings that apply. Never add errors or roughness on purpose, and never mention detection.
+5. After the draft: points used, points not used and why, claims needing support, and the disclosure reminder.
+6. Deliver substantial drafts as a document, or as tracked changes in a copy of the student's Word file when they supply one.
 
 ## chapter
 Use `references/chapter-guides.md` for the chapter type, then work section by section through **draft** (never the whole chapter in one pass). Literature chapter: build from the student's synthesis matrix or annotated sources (phd-literature can build the matrix first). Discussion: requires the student's results (from phd-analysis) and the studies they will compare against; compare each finding honestly (agree / disagree / why). The results chapter itself belongs to phd-analysis.

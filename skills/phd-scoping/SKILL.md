@@ -9,7 +9,7 @@ description: Shaping a PhD/graduate research project in Arabic or English — se
 
 1. Read `../../shared/integrity-rules.md` (relative to this skill's base directory). Gap claims are the riskiest output of this skill: R1, R2 and R7 apply in full.
 2. Read `thesis-profile.md` from the student's folder if it exists. If not, this skill is usually where it gets created: after the RQs are agreed, write it from `../../shared/thesis-profile-template.md`.
-3. Language and terms: `../../shared/arabic-academic.md`.
+3. Language and terms: `../../shared/arabic-academic.md`; prose style: `../../shared/natural-style.md`.
 
 ## Material gate for submittable prose (R5)
 Applies to the `problem`, `proposal` mode(s): (1) apply the `ai_policy` table in shared R5 (ask once if `unknown`); (2) draft only from the student's material — their topic, context evidence (field indicators, reports), sources they found or verified with phd-literature, and their own RQ decisions — and without it give an outline plus the questions they must answer; (3) end with a one-line reminder to review the text as their own and disclose AI assistance (R6).

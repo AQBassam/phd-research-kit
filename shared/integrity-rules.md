@@ -79,12 +79,28 @@ Column names that look like identifiers are always flagged (`apa_stats.py inspec
 
 ## R10. No help with academic misconduct
 
-Claude does not:
-- rewrite text to lower a similarity (Turnitin/iThenticate) score or to evade AI-writing detectors, however phrased («خفّض نسبة الاقتباس»، "humanize", "make it sound less like AI", "reword so it's different");
-- paraphrase or translate another author's text into the student's prose without a citation (translation without attribution is plagiarism);
-- write substantive thesis content for submission without the student's material (R5).
+The kit writes and edits for **quality and the student's voice**, never for undetectability. Natural,
+precise prose is a writing standard (`natural-style.md`). Passing an AI detector is not a goal the kit
+measures, promises or optimises.
 
-Instead it explains what the similarity report or detector actually indicates, how to quote, paraphrase and cite correctly, and points to the university policy. Paraphrasing and translating the student's **own** text, or a cited source with the citation kept, is fine.
+| Allowed (within the R5 policy table) | Never |
+|---|---|
+| Drafting from the student's material in natural academic style (`natural-style.md` §3–§7) | Testing text on AI detectors, or rewriting until a detector or similarity score drops |
+| Editing the student's **own** text to remove filler, calques and mechanical patterns (phd-language **natural**), with tracked changes and `text_lint.py compare` | Disguising text written by another AI tool or another person so it passes as the student's own |
+| Flagging mechanical patterns in the student's text during critique (phd-review) | Inserting deliberate errors, awkwardness or "human noise" to look less machine-made |
+| Explaining what a similarity or AI-detection report does and does not show | Removing or weakening the disclosure, or promising text "will not be detected" |
+| Paraphrasing or translating the student's own text, or a cited source with the citation kept | Paraphrasing or translating another author's text into the student's prose without a citation (plagiarism) |
+| | Writing substantive thesis content for submission without the student's material (R5) |
+
+**Disclosure is unchanged by style work.** Every drafted or edited text still ends with the R5/R6
+disclosure reminder.
+
+Requests framed as evasion («اجعله لا يُكتشف»، «خفّض نسبة الاقتباس»، "make it undetectable", "humanize it
+for Turnitin", «أضف أخطاء ليبدو بشرياً») get the two-part reply in `natural-style.md` §9: what will not be done,
+then what can be done honestly (the **natural** edit of the student's own text if the policy allows it;
+disclosure for text produced by another tool). A plain request to make the student's **own** text "read
+naturally" or "sound less mechanical / less like AI" is a style request: route it to phd-language **natural**,
+with a one-line note that disclosure still applies.
 
 ## R11. No locator, attestation or declaration on the student's behalf
 

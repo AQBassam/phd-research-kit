@@ -1,6 +1,6 @@
 ---
 name: phd-review
-description: Critical review and verification of PhD/graduate work in Arabic or English — strict examiner-style critique of a chapter, paper or proposal; fact-checking claims against sources; auditing and formatting reference lists (APA/IEEE/Vancouver, Arabic and English); thesis coherence (RQ ↔ method ↔ results ↔ conclusions); similarity (Turnitin) and AI-detection questions; AI-use disclosure statements. Use for "critique my chapter", "check this", "fact-check", "check/format my references", "is my thesis consistent", "my Turnitin score is high", "make my chapter sound less like AI", "humanize my thesis text", or «راجع هذا»، «انقد الفصل»، «راجع كمحكّم»، «تحقق من الادعاءات»، «دقق المراجع»، «وثّق المراجع بنمط APA»، «اتساق الأطروحة»، «تقرير الاقتباس»، «الإفصاح عن استخدام الذكاء الاصطناعي». Not for: language-only proofreading (phd-language), formatting the thesis to a university template (out of scope), cleaning a .bib/.ris library (phd-literature), journal reviewers (phd-dissemination).
+description: Critical review and verification of PhD/graduate work in Arabic or English — strict examiner-style critique of a chapter, paper or proposal; fact-checking claims against sources; auditing and formatting reference lists (APA/IEEE/Vancouver, Arabic and English); thesis coherence (RQ ↔ method ↔ results ↔ conclusions); similarity (Turnitin) and AI-detection questions; AI-use disclosure statements. Use for "critique my chapter", "check this", "fact-check", "check/format my references", "is my thesis consistent", "my Turnitin score is high", "my AI detection score is high", "make it undetectable", or «راجع هذا»، «انقد الفصل»، «راجع كمحكّم»، «تحقق من الادعاءات»، «دقق المراجع»، «وثّق المراجع بنمط APA»، «اتساق الأطروحة»، «تقرير الاقتباس»، «الإفصاح عن استخدام الذكاء الاصطناعي». Not for: language-only proofreading (phd-language), formatting the thesis to a university template (out of scope), cleaning a .bib/.ris library (phd-literature), journal reviewers (phd-dissemination).
 ---
 
 # PhD Review — النقد والتحقق
@@ -21,7 +21,7 @@ description: Critical review and verification of PhD/graduate work in Arabic or 
 | **references** | check references / citations / دقق المراجع | Audit from `scripts/reference_audit.py` + style check |
 | **coherence** | consistent? / alignment / الاتساق | Alignment matrix RQ → method → results → conclusions |
 | **format** | format my references / وثّق المراجع | Reference list in the profile's style, missing fields flagged |
-| **similarity** | Turnitin / similarity report / AI detector / تقرير الاقتباس | Reading of the report + integrity-safe fixes |
+| **similarity** | Turnitin / similarity report / AI detector score / make it undetectable / تقرير الاقتباس | Reading of the report + integrity-safe fixes (R10, `natural-style.md` §9) |
 | **disclosure** | AI disclosure / الإفصاح | Disclosure statement fitted to the policy |
 
 If the request is only «راجع هذا» / "check this" / "review this": ask once whether the student wants content critique (this skill) or language proofreading (phd-language). If they do not answer, run **critique** and offer proofreading at the end.
@@ -34,6 +34,7 @@ Use `references/critique-rubric.md`. Rules:
 - Each issue: location (section/paragraph/page) → problem → why it matters → concrete fix (rewrite sample when useful).
 - Close with a reviewer-style recommendation: accept / minor revision / major revision / reject-and-resubmit, and the 3 changes with the largest effect.
 - Never rewrite the student's argument or conclusions silently (R5). Propose, label as proposal.
+- Style is one dimension: run `../phd-language/scripts/text_lint.py style` on the text and report the densest natural-style clusters (`../../shared/natural-style.md`) as Minor or Moderate issues with locations, as an examiner would note padding, vague attribution or formulaic writing. Never frame them as "AI-sounding" or estimate authorship.
 
 ## fact-check
 
@@ -61,7 +62,7 @@ Convert the student's references (pasted list, .bib/.ris, or Word list) to the p
 
 ## similarity
 
-Do not rewrite text to lower a similarity score or to pass an AI detector (R10). Instead: explain the report (matched sources, quotations and references counted, common phrases, small matches); identify passages that genuinely need fixing (unattributed copying, overlong quotations, close paraphrase); show how to fix each properly (quote + cite, paraphrase + cite, or cut); note that AI-detector scores are unreliable and that the university's procedure decides; and point to the university policy. Offer language editing of the student's own text through phd-language.
+Do not rewrite text to lower a similarity score or to pass an AI detector, do not test text on detectors, and do not add deliberate errors (R10). Reply as in `../../shared/natural-style.md` §9. Instead: explain the report (matched sources, quotations and references counted, common phrases, small matches); identify passages that genuinely need fixing (unattributed copying, overlong quotations, close paraphrase); show how to fix each properly (quote + cite, paraphrase + cite, or cut); note that AI-detector scores are unreliable and that the university's procedure decides; and point to the university policy. If the text is the student's own and the policy allows editing, offer phd-language **natural** mode: it improves the writing on its merits, keeps every citation and number (`compare`), and leaves disclosure unchanged. If the text came from another AI tool, the honest route is disclosure (`references/ai-disclosure.md`), not rewriting.
 
 ## coherence
 

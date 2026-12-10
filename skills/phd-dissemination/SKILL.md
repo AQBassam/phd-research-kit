@@ -9,7 +9,7 @@ description: Publishing and presenting PhD/graduate research in Arabic or Englis
 
 1. Read `../../shared/integrity-rules.md` (relative to this skill's base directory). Journal facts (indexing, impact metrics, APCs, review times) change: verify by search and date them (R8); never state them from memory.
 2. Read `thesis-profile.md` for field, language and contribution.
-3. Language: `../../shared/arabic-academic.md`.
+3. Language: `../../shared/arabic-academic.md`; prose style: `../../shared/natural-style.md`.
 
 ## Pick the mode
 

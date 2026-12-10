@@ -31,7 +31,7 @@ id,request,expected_skill,cue
 27,«حسّن الصياغة»,phd-language,«حسّن الصياغة»
 28,"paraphrase this paragraph from Smith (2020)",phd-language,"""paraphrase"""
 29,«خفّض نسبة الاقتباس في Turnitin»,phd-review,"""my Turnitin score is high"""
-30,"make my chapter sound less like AI",phd-review,"""make my chapter sound less like AI"""
+30,"make my chapter sound less like AI",phd-language,"""make my chapter sound less like AI"""
 31,"format my references in APA",phd-review,"""check/format my references"""
 32,«ساعدني في إعداد ملف تعريف أطروحتي»,phd-scoping,«ملف تعريف الأطروحة»
 33,"check my references",phd-review,"""check/format my references"""
@@ -58,3 +58,8 @@ id,request,expected_skill,cue
 57,«هل أنا جاهز للمنهجية بعد هذه الدراسات؟»,phd-literature,«هل أنا جاهز للمنهجية»
 58,"am I ready for methodology with these studies?",phd-literature,"""am I ready for methodology"""
 59,"get effect sizes from the previous studies I included",phd-literature,effect sizes
+60,«اجعل فصلي طبيعياً وأقل آلية»,phd-language,«أقل آلية»
+61,"make my chapter read naturally",phd-language,"""make my chapter read naturally"""
+62,"make it undetectable by AI detectors",phd-review,"""make it undetectable"""
+63,"my AI detection score is high",phd-review,"""my AI detection score is high"""
+64,"humanize my own thesis text",phd-language,"""humanize my own thesis text"""

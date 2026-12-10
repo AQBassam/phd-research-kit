@@ -9,7 +9,7 @@ description: Data analysis for PhD/graduate research in Arabic or English — ch
 
 1. Read `../../shared/integrity-rules.md` (relative to this skill's base directory). R4 is absolute: every number comes from code run on the student's data in this session or from their pasted output. **R9 is a gate**: no participant data are processed until it is satisfied.
 2. Read `thesis-profile.md`: RQs and hypotheses decide which analyses run and in what order; `likert_bands`, `ethics_ai_processing`, `data_deidentified`.
-3. Language: `../../shared/arabic-academic.md` (statistics stay Latin: *M*, *SD*, *t*, *p*; Western numerals).
+3. Language: `../../shared/arabic-academic.md` (statistics stay Latin: *M*, *SD*, *t*, *p*; Western numerals). Results prose follows `../../shared/natural-style.md`.
 
 ## Pre-flight for run and qual (R9)
 

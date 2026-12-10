@@ -43,4 +43,9 @@ data_deidentified: "unknown"    # unknown | yes | no  — are data files free of
 | English | العربية المعتمدة | بدائل مرفوضة (rejected variants, comma-separated) |
 |---|---|---|
 
+## Voice sample (optional) — عينة الكتابة (اختياري)
+<!-- 500–1,000 words you wrote yourself WITHOUT AI help: a past paper, a proposal section, a course essay.
+     Used only to match your style (sentence length, connectors, terms, how you hedge). Never quoted or
+     reused as content. Leave empty if you prefer; the kit then follows shared/natural-style.md. -->
+
 ## Notes from supervisor — ملاحظات المشرف

@@ -1,0 +1,5 @@
+This study measures the assessment literacy of 312 mathematics teachers in Oman and examines its relationship with classroom practice.
+
+Al-Hinai (2021) reported a mean score of 2.84 on a five-point scale. A smaller study of primary teachers found a similar level (Al-Balushi, 2019). Both studies relied on self-report questionnaires, and neither observed lessons.
+
+The present study therefore combines a questionnaire with observation of twenty lessons. Group differences are tested with Welch's t test, and Cohen's d is reported with a 95% confidence interval.

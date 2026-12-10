@@ -1,6 +1,6 @@
 ---
 name: phd-language
-description: Language editing of a PhD/graduate student's own academic text in Arabic or English — proofreading, tightening, improving flow with tracked changes, paraphrasing (simple and formal versions) with citations kept, raising academic register, academic translation Arabic↔English (abstracts, the student's own chapters), and terminology-consistency and style checks across a thesis. Use for "proofread", "edit this", "improve flow", "paraphrase", "make it more academic", "translate my abstract", "check term consistency", or «دقّق لغوياً»، «راجع لغوياً»، «حسّن الصياغة»، «أعد الصياغة»، «ارفع المستوى الأكاديمي»، «ترجم المستخلص»، «توحيد المصطلحات». Not for: Turnitin/similarity reports or AI-detector worries (phd-review), content critique (phd-review), translating a questionnaire (phd-design), writing new content (phd-writing).
+description: Language editing of a PhD/graduate student's own academic text in Arabic or English — proofreading, tightening, improving flow with tracked changes, natural-style editing that removes filler, calques and mechanical patterns while keeping every citation and number, paraphrasing with citations kept, raising academic register, academic translation Arabic↔English, and terminology and style checks. Use for "proofread", "edit this", "improve flow", "make my chapter read naturally", "make my chapter sound less like AI", "humanize my own thesis text", "paraphrase", "make it more academic", "translate my abstract", "check term consistency", or «دقّق لغوياً»، «حسّن الصياغة»، «اجعل النص طبيعياً»، «أقل آلية»، «أعد الصياغة»، «ارفع المستوى الأكاديمي»، «ترجم المستخلص»، «توحيد المصطلحات». Not for: Turnitin or AI-detector score reports (phd-review), content critique (phd-review), translating a questionnaire (phd-design), writing new content (phd-writing).
 ---
 
 # PhD Language — التحرير اللغوي والترجمة
@@ -9,12 +9,14 @@ description: Language editing of a PhD/graduate student's own academic text in A
 
 1. Read `../../shared/integrity-rules.md` (relative to this skill's base directory). R3, R5 and **R10** apply: editing changes wording, never meaning, data, citations or the strength of claims — unless the student asks and the change is flagged.
 2. Read `thesis-profile.md` for language, glossary and term policy (`keep_english_terms`).
-3. Apply `../../shared/arabic-academic.md` for Arabic register, punctuation, numerals and terminology.
+3. Apply `../../shared/arabic-academic.md` for Arabic register, punctuation, numerals and terminology, and `../../shared/natural-style.md` in every mode that changes wording.
 
 ## Integrity check before paraphrase or translate
 
 - **Whose text is it?** If not obvious, ask once. The student's own text: proceed. Someone else's text (a published paragraph, a website): proceed only with the citation kept, and say whether it should be a quotation (exact wording matters) or a paraphrase. Translating another author's text into the thesis without citation is plagiarism — keep the citation and tell the student.
-- **Similarity / AI-detection requests** («خفّض نسبة الاقتباس»، "lower my Turnitin score", "humanize", "make it sound less like AI") belong to phd-review's `similarity` mode. If one arrives here anyway, do not rewrite for that purpose (R10); follow phd-review's `similarity` procedure, then offer ordinary editing of the student's own text.
+- **Score-driven requests** («خفّض نسبة الاقتباس»، "lower my Turnitin score", «اجعله لا يُكتشف»، "make it undetectable", «أضف أخطاء ليبدو بشرياً») follow R10 and `natural-style.md` §9: no detector testing, no score-driven rewriting, no deliberate errors. Explain via phd-review's `similarity` guidance, then offer the **natural** edit if the text is the student's own and the policy allows editing.
+- **Style requests on the student's own text** ("make it read naturally", "sound less like AI", "humanize", «أقل آلية») are legitimate: use **natural** mode, with a one-line note that disclosure still applies. Because "sound less like AI" and "humanize" can also mean the text came from an AI tool, ask once before editing: «هل صاغت أداة ذكاء اصطناعي هذا النص أو جزءاً منه؟». If yes: say that disclosure under the policy applies whatever the style, then continue only if the policy allows AI-assisted drafting or editing (R5 table); never promise the result will not be flagged.
+- **Text produced by another AI tool** presented for "humanizing" (the answer to the provenance question above is yes): the line between the two bullets is purpose. Editing for clarity under a policy that allows AI-assisted drafting, with disclosure, is allowed; rewriting so the text passes as unaided work is not. do not rewrite it to look like the student's own. Offer disclosure guidance (phd-review `ai-disclosure.md`) and help the student write their own version from their own points.
 
 ## Pick the mode (by depth of intervention)
 
@@ -24,16 +26,28 @@ description: Language editing of a PhD/graduate student's own academic text in A
 | **edit** | edit / tighten / cut filler / اختصر | + concision, word choice | Edited text + change list + word count before/after |
 | **revise** | improve flow / حسّن التسلسل | + sentence order, transitions, paragraph splits | Revised text + tracked changes + rationale for structural moves |
 | **academic** | more academic / ارفع المستوى | + register, hedging, nominal style where apt | Revised text, readability kept (no inflated vocabulary) |
+| **natural** | read naturally / less mechanical / less like AI / اجعله طبيعياً / أقل آلية | + removal of `natural-style.md` patterns, rhythm, voice match | Revised text + change list citing pattern ids + `compare` result |
 | **paraphrase** | paraphrase / أعد الصياغة | Full rewording, same meaning, citation kept | Two versions: simple and formal |
 | **translate** | translate / ترجم | Cross-language | Translation + term table + translator's notes |
 | **terms** | term consistency / توحيد المصطلحات / style check | None (diagnostic) | Report from `scripts/text_lint.py` |
 
 When the student says only "improve this", use **edit**; propose **revise** if structure is the real problem.
 
+## Disclosure in every wording-changing mode
+**edit, revise, academic, natural, paraphrase, translate** all end with one line reminding the student to review the text as their own and to disclose AI assistance per their policy (R5, R6). **proofread** adds it when the policy is `editing-only` or stricter.
+
 ## Tracking changes
 - Short text (≤ 1 page): show the result, then a numbered change list (original → new, reason). Group repetitive changes (e.g. "12 × «يتم + مصدر» → verb").
 - Word files: edit a copy with real tracked changes so the student can accept/reject; keep their formatting.
 - Never silently alter: numbers, citations, quotations, glossary terms, hedges ("may" → "does" changes the claim).
+
+## natural
+Only for the student's **own** text, under `allowed-with-disclosure` or `editing-only` (`prohibited` allows feedback only: run `style` and explain, without rewriting).
+1. If `thesis-profile.md` has a voice sample and no profile has been built in this conversation, build one (`natural-style.md` §8) and show it in 4–5 lines.
+2. Run `text_lint.py style` on the original and fix substance first (§3: claims without evidence, vague attribution, padding), then wording (§4), rhythm (§5), formatting (§6), and residue (§7). Never only swap synonyms: an empty sentence with new words is still empty.
+3. Keep meaning, claim strength, hedges matched to evidence, terms and citations. Do not add claims, sources, numbers, examples **or interpretations** the student did not supply (e.g. labelling a mean of 2.84 «مستوى متوسط» when the student did not). `compare` catches lost, changed or added citations (including the author of a narrative citation), numbers, statistic–value pairs written with a symbol or a common Arabic label (*M* = 2.84, «المتوسط 2.84») and glossary terms. It does not catch two values of the same statistic swapped with each other, added interpretations, changed hedges, or numbers that moved between non-statistical phrases: reread the edit sentence by sentence against the original for those. Do not add errors or roughness on purpose.
+4. Save original and edited versions and run `text_lint.py compare original edited --glossary thesis-profile.md`. If it fails, fix and re-run. Report the result line.
+5. Output: edited text, change list grouped by pattern id (e.g. "B4 × 9: «تمّ + مصدر» → فعل"), the `compare` result, and the disclosure reminder. Do not describe the result as undetectable or give any detection estimate.
 
 ## paraphrase
 After the integrity check: (1) **Simple** — plain, shorter sentences; (2) **Formal** — academic register. Both keep all meaning and the citation. Flag any sentence still close to the source as **[close paraphrase — cite or rewrite]**.
@@ -46,9 +60,14 @@ Follow `references/translation-guide.md`. Translate meaning and register, not wo
 python3 "<skill base>/scripts/text_lint.py" terms "/path/chapter.docx" --glossary "/path/thesis-profile.md"
 python3 "<skill base>/scripts/text_lint.py" style "/path/chapter.docx" [--lang ar|en]
 ```
-`terms` checks built-in drift sets (e.g. «الاستبانة/الاستبيان»، «أفراد العينة/المشاركين») and every glossary row that lists rejected variants in its third column; it matches common inflections (ين/ون، ة/ات، with/without ال). Terms outside these sets are not checked — say so. `style` reports long sentences, «تم/يتم», «قام بـ», overused connectors, Eastern/Persian numerals, informal English and doubled words. Inputs: .docx, .txt, .md. Treat output as a checklist; fix in **edit** mode if the student wants.
+`terms` checks built-in drift sets (e.g. «الاستبانة/الاستبيان»، «أفراد العينة/المشاركين») and every glossary row that lists rejected variants in its third column; it matches common inflections (ين/ون، ة/ات، with/without ال). Terms outside these sets are not checked — say so. `style` reports long sentences, «تم/يتم», «قام بـ», overused connectors, Eastern/Persian numerals, informal English and doubled words, then the `natural-style.md` patterns by id (with paragraph numbers and a fix) and sentence/paragraph rhythm. It gives no authorship or detection score. `compare` checks that an edit kept every citation, number and glossary term and added none:
+```bash
+python3 "<skill base>/scripts/text_lint.py" compare "/path/original.docx" "/path/edited.docx" --glossary "/path/thesis-profile.md"
+```
+Inputs: .docx, .txt, .md. Treat `style` output as a checklist; fix in **natural** or **edit** mode if the student wants.
 
 ## Quality bar
 - Meaning, data, citations and claim strength unchanged (unless flagged).
 - Register: clear before elaborate — "academic" means precise, not ornate.
+- Wording-changing modes pass `text_lint.py compare` before delivery.
 - Output language and numerals per profile.

@@ -1,5 +1,60 @@
 # Changelog
 
+## 1.4.0 — 2026-12-10
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+**Natural academic style.** The kit writes and edits for quality and for the student's own voice, never
+for undetectability. Many patterns typical of machine-generated text are also writing faults: inflated
+claims, filler, stock phrases, calques, vague attribution, monotonous rhythm. They are now prevented
+during drafting and can be removed from the student's own text, with checks that no meaning, citation
+or number is lost.
+
+- **R10 rewritten** (`shared/integrity-rules.md`) as an allowed / never table:
+  - **Allowed:** drafting in natural style from the student's material; the **natural** edit of the student's own text; flagging patterns in critique.
+  - **Never:** detector testing or score-driven rewriting; disguising text from another AI tool or person; deliberate errors to look human; weakening disclosure or promising non-detection.
+  - Disclosure is unchanged by style work.
+- **`shared/natural-style.md`** (new): a bilingual catalogue of 32 documented patterns in five families, each with examples, the reason it weakens the text, and a fix that works on substance first. The families are content (A), vocabulary and constructions (B), structure and rhythm (C), formatting (D), and chat residue (E).
+  - English items draw on Wikipedia's *Signs of AI writing* (WikiProject AI Cleanup).
+  - The Arabic items are stated to be the kit's editorial catalogue, because no published study of Arabic markers was found.
+  - It also covers: the voice-profile rules (§8), and the two-part reply to "beat the detector" requests (§9).
+- **`shared/natural-style-patterns.csv`** (new): 44 regular expressions for 21 pattern ids. This file is the single source for the script, and `tests/check_catalog.py` keeps it consistent with the document.
+- **`text_lint.py`**:
+  - `style` now reports natural-style patterns by id, with counts per 1,000 words, paragraph numbers, original-text snippets and fixes. It also reports sentence- and paragraph-length variation (C1, C5).
+  - It gives no authorship, "human-likeness" or detection score, by design.
+  - New `compare original edited [--glossary]`: fails (exit 1) if any citation, number or glossary term was lost, or if any was added.
+- **phd-language**:
+  - New **natural** mode for the student's own text: voice profile first, then fixes to substance before wording, tracked changes citing pattern ids, and a mandatory `compare` check.
+  - Explicit ban on added interpretations, which `compare` cannot detect. This was found when the kit's own sample edit added «وهو مستوى متوسط», and it was corrected.
+  - The description claims "read naturally" and "sound less like AI".
+- **phd-writing**: drafts to the catalogue from the start, follows the voice profile, runs `style` before showing drafts over ~300 words, and no longer forces one paragraph template.
+- **phd-review**: style becomes a critique dimension without "AI-sounding" labels. The `similarity` mode answers evasion requests as in §9 and offers the honest routes.
+- **phd-scoping, phd-analysis, phd-dissemination** point to the catalogue for submittable prose.
+- **`thesis-profile-template.md`**: optional **Voice sample — عينة الكتابة** section (500–1,000 words written without AI). It is used for style only and never reused as content.
+- **Routing**:
+  - "make my chapter sound less like AI" now goes to phd-language **natural**; it previously went to phd-review.
+  - New cases cover «أقل آلية», "read naturally", "make it undetectable" (to phd-review, R10) and "my AI detection score is high".
+  - `check_routing.py`: 61 cases, all passing (62 after validation).
+- **Tests**:
+  - `run_all.py` has 119 cases, all passing. The 13 new cases check that every planted pattern is found in Arabic and English, and that clean academic texts give no false alarm.
+  - They also check the rhythm flag, that no score or percentage is ever printed, the faithful and unfaithful `compare` pairs, and the realistic student paragraph before and after its natural edit.
+  - The catalogue consistency check is part of the suite.
+- **Independent validation** (`docs/validation/5-independent-validation-v1.4.0.md`):
+  - **Blind before/after rating:** the natural edit scored 5/5/4/5 on precision, concision, naturalness and faithfulness, and the original scored 2/1/2/2.
+  - **Verdict:** accept with conditions. All 11 findings are fixed with tests:
+    - `compare` now catches swapped narrative-citation authors, swapped statistic values and citations without a year.
+    - The "humanize" routing regression is fixed.
+    - Eastern digits are no longer deleted by `unify()`.
+    - False alarms were narrowed.
+    - Mixed-language text is checked paragraph by paragraph.
+    - A damaged .docx gives a clear message.
+    - The **natural** mode asks one provenance question first.
+    - Every wording-changing mode ends with the disclosure line.
+  - **Re-validation verdict:** accept. The remaining conditions were closed: Arabic-labelled statistics in `compare`, A2 limited to the clause, and exact limits stated.
+  - The suite now has 130 cases, all passing; routing has 62.
+- **Authorship:** the plugin manifest, LICENSE, README and guide name the author as بسام بن عبدالله أبو قصيدة, with https://bassamailab.xyz.
+- **Fixed:** README still said "الإصدار 1.2.1".
+
 ## 1.3.0 — 2026-12-10
 
 The literature stage, rebuilt as a **literature dossier**: a folder of linked files that ends in a readiness gate and a handoff to the methodology chapter.
