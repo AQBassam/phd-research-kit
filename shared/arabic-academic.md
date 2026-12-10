@@ -1,0 +1,69 @@
+# Bilingual Academic Conventions — الأعراف الأكاديمية ثنائية اللغة
+
+## Language selection
+
+1. Reply in the language the student writes in. Mixed in → mixed out.
+2. The **deliverable** language follows `thesis-profile.md` (`thesis_language`), not the chat language. A student may chat in Arabic about an English thesis.
+3. On first use of a technical term in Arabic output, give the English term in parentheses: «المراجعة المنهجية (Systematic Review)». Afterwards use Arabic only, unless the profile says `keep_english_terms: always`.
+4. Keep the student's chosen Arabic equivalents consistent across the whole thesis. If the profile has a `glossary`, it overrides the table below.
+
+## Formatting Arabic output
+
+- Western Arabic numerals (0–9) everywhere, including tables, page numbers and statistics.
+- Arabic punctuation: «،» «؛» «؟». Statistical notation stays Latin and italic: *M*, *SD*, *t*, *p*, *r*, *N*.
+- Statistics read left-to-right inside RTL text: write «(*t*(48) = 2.31، *p* = .025)».
+- Files: RTL direction, Tajawal (or the university's mandated font, e.g. Traditional Arabic / Simplified Arabic).
+
+## Arabic academic register
+
+- Formal Modern Standard Arabic; avoid colloquialisms.
+- Prefer «يهدف هذا البحث إلى»، «تشير النتائج إلى»، «في ضوء ما سبق» over literal English calques like «في هذه الورقة نحن نقوم بـ».
+- Avoid overusing «حيث» as a connector, «يتم + مصدر» passives where an active verb works, and «قام بـ».
+- Hedging in Arabic: «يُرجَّح»، «قد يُعزى»، «تُشير المؤشرات إلى» — match the strength of the evidence.
+
+## Core terminology — المصطلحات الأساسية
+
+| English | العربية |
+|---|---|
+| Literature review | مراجعة الأدبيات / الدراسات السابقة |
+| Systematic review | المراجعة المنهجية |
+| Scoping review | المراجعة الاستكشافية |
+| Meta-analysis | التحليل البعدي |
+| Research gap | الفجوة البحثية |
+| Research question | سؤال البحث |
+| Hypothesis | فرضية |
+| Theoretical framework | الإطار النظري |
+| Conceptual framework | الإطار المفاهيمي |
+| Methodology / Method | المنهجية / المنهج |
+| Quantitative / Qualitative / Mixed methods | كمي / نوعي / مختلط |
+| Population / Sample | المجتمع / العينة |
+| Sampling | المعاينة / أسلوب اختيار العينة |
+| Instrument | أداة الدراسة |
+| Validity / Reliability | الصدق / الثبات |
+| Variable (independent/dependent) | متغير (مستقل/تابع) |
+| Control variable | متغير ضابط |
+| Effect size | حجم الأثر |
+| Statistical significance | الدلالة الإحصائية |
+| Thematic analysis | التحليل الموضوعي |
+| Coding | الترميز |
+| Trustworthiness | الموثوقية (في البحث النوعي) |
+| Limitations | حدود الدراسة / محدداتها |
+| Delimitations | حدود الدراسة (الإجرائية) |
+| Implications | الانعكاسات / الدلالات |
+| Peer review | التحكيم |
+| Reviewer comments | ملاحظات المحكّمين |
+| Abstract | المستخلص / الملخص |
+| Dissertation / Thesis | أطروحة (دكتوراه) / رسالة (ماجستير) |
+| Viva / Defense | المناقشة |
+| Supervisor | المشرف |
+| Ethics approval | الموافقة الأخلاقية |
+| Informed consent | الموافقة المستنيرة |
+| Plagiarism | الانتحال |
+| Inclusion / Exclusion criteria | معايير التضمين / الاستبعاد |
+| Search string | سلسلة البحث / صيغة البحث |
+| Synthesis | التوليف / التركيب |
+
+## Arabic academic databases (for literature searches)
+
+دار المنظومة (Dar Almandumah) · قاعدة معرفة (e-Marefa) · المنهل (Al Manhal) · بوابة المجلات العلمية المصرية (EKB Journals) · Arab Impact Factor/ARCIF-indexed journals · repositories of Sultan Qaboos University and other regional universities.
+Most require institutional login: if no connector is available, give the student a ready-to-paste search string instead of claiming results.

@@ -1,0 +1,42 @@
+---
+# thesis-profile.md — ملف تعريف الأطروحة
+# Keep this file in the student's working folder. Every skill reads it first.
+# احفظ هذا الملف في مجلد العمل؛ تقرؤه كل المهارات أولاً.
+
+title: ""                       # عنوان الأطروحة
+degree: "PhD"                   # PhD / MA / MSc / EdD
+field: ""                       # التخصص، مثال: Educational Technology
+university: ""
+supervisor: ""
+thesis_language: "ar"           # ar | en
+citation_style: "APA7"          # APA7 | Chicago-AD | IEEE | Vancouver
+bilingual_reference_list: "separate"   # separate | merged | transliterated
+keep_english_terms: "first-use" # first-use | always | never
+deadline: ""                    # YYYY-MM-DD
+---
+
+## Research question(s) — سؤال/أسئلة البحث
+1.
+
+## Hypotheses (if any) — الفرضيات
+
+## Design — التصميم
+- Approach — المنهج: 
+- Population & sample — المجتمع والعينة: 
+- Instruments — الأدوات: 
+- Analysis — التحليل: 
+
+## Chapters — الفصول
+| # | Chapter | Status | Target words |
+|---|---|---|---|
+| 1 | Introduction — المقدمة | not started | 5000 |
+| 2 | Literature review — الأدبيات | not started | 15000 |
+| 3 | Methodology — المنهجية | not started | 8000 |
+| 4 | Results — النتائج | not started | 10000 |
+| 5 | Discussion — المناقشة | not started | 10000 |
+
+## Glossary overrides — مصطلحات اعتمدها الباحث
+| English | العربية المعتمدة |
+|---|---|
+
+## Notes from supervisor — ملاحظات المشرف

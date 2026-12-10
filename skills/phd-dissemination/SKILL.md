@@ -1,0 +1,50 @@
+---
+name: phd-dissemination
+description: Publishing and presenting PhD/graduate research in Arabic or English — choosing a target journal (scope, indexing, predatory checks), cover letters, responding to peer reviewers point by point, preparing for the thesis defense/viva with likely examiner questions and mock questioning, turning a paper or chapter into a 10-slide outline, conference abstracts and posters, and fixing LaTeX errors with a one-line cause. Use for "which journal", "cover letter", "respond to reviewers", "prepare for my viva/defense", "slide outline", "conference abstract", "LaTeX error", or Arabic «اختيار المجلة»، «الرد على المحكّمين»، «التحضير للمناقشة»، «أسئلة المناقشة»، «شرائح العرض»، «ملخص مؤتمر»، «خطأ LaTeX».
+---
+
+# PhD Dissemination — النشر والمناقشة والعرض
+
+## Before anything
+
+1. Read `../../shared/integrity-rules.md` (relative to this skill's base directory). Journal facts (indexing, impact metrics, APCs, review times) change: verify by search and date them (R8); never state them from memory.
+2. Read `thesis-profile.md` for field, language and contribution.
+3. Language: `../../shared/arabic-academic.md`.
+
+## Pick the mode
+
+| Mode | Triggers | Output |
+|---|---|---|
+| **journal** | which journal / اختيار المجلة | Shortlist of 3–6 verified journals + fit table + recommendation |
+| **cover** | cover letter / خطاب التقديم | Cover letter for the chosen journal |
+| **reviewers** | respond to reviewers / الرد على المحكّمين | Point-by-point response letter + change map |
+| **viva** | defense / viva prep / التحضير للمناقشة | Likely questions with answer frames + mock session |
+| **slides** | slide outline / عرض / 10 slides | 10-slide outline with key message per slide |
+| **conference** | conference abstract / poster / ملخص مؤتمر | Abstract to the call's limit; poster layout |
+| **latex** | LaTeX error / Overleaf / خطأ LaTeX | One-line cause + fix (+ minimal corrected snippet) |
+
+## journal
+Use `references/journal-selection.md`. Search for candidates (journals publishing on the topic recently — where the student's key references were published is a strong signal), then verify each on its official site and in indexes (Scopus Sources, Web of Science Master Journal List, DOAJ for open access; ARCIF and the relevant Arabic-indexing databases for Arabic journals). Fit table: scope match · indexing (verified, dated) · quartile/metric (verified) · language · APC · typical review time (if published) · article types/word limit · open access. Run the predatory checklist on every candidate. Recommend one primary and one backup.
+
+## cover
+One page: manuscript title and type → the problem and main finding in 2–3 sentences → why this journal (link to its scope and recent articles) → declarations (originality, not under review elsewhere, conflicts, ethics approval, data availability, AI use if applicable) → suggested reviewers only if requested (real, verified, no conflicts).
+
+## reviewers
+Use `references/reviewer-response.md`. Reproduce each comment, number it, respond politely and specifically, state the exact change with location (page/line in the revised manuscript), and quote the new text when short. Disagree respectfully with evidence when warranted — never fake a change. Separate "changes made" from "explanations without change". Produce a change map table for the editor.
+
+## viva
+Use `references/viva-prep.md`. Build a question bank from the student's own thesis (read the abstract, RQs, methods, key results, limitations): contribution, choices and alternatives, weaknesses, theory, generalisation, implications, future work, and field-specific traps. Give answer frames (claim → reason → evidence from the thesis → acknowledgement of limits), not scripts. Offer a mock viva: ask one question at a time, wait for the answer, give feedback on content and delivery, escalate difficulty. In Arab universities, prepare also for the structure: the student's summary presentation (typically 15–20 minutes), then questions from the external and internal examiners, then the committee's deliberation; corrections are often listed in the committee report — plan to track them with the phd-planning feedback tracker.
+
+## slides
+Ten slides by default (adjust to the time: ~1 slide/minute for talks, fewer for a viva summary): 1 title · 2 problem & why it matters · 3 gap · 4 RQs · 5 framework · 6 method · 7–8 key results (one message per slide, a chart over a table) · 9 discussion & implications · 10 contribution, limitations, thank-you. Each slide: headline as a full-sentence message, 3 supporting elements max, visual suggestion, speaker note. If the student wants the actual deck, build it as a slide deck output.
+
+## conference
+Abstract: follow the call's limit and structure (often 250–300 words: background, aim, method, results, conclusion). Poster: title as a finding, 3-column flow, one key figure, QR to full paper; A0 portrait unless the call specifies.
+
+## latex
+Read the log excerpt or code. Output: **Cause** (one line) → **Fix** (minimal change) → corrected snippet. Use `references/latex-arabic.md` for Arabic/RTL documents (XeLaTeX/LuaLaTeX, polyglossia/babel, bidi, fonts). If the error cannot be determined from what was given, ask for the first error line of the .log, not the last.
+
+## Quality bar
+- Every journal fact verified and dated; predatory checks done.
+- Reviewer responses claim only changes actually made.
+- Viva questions grounded in the student's actual thesis, not generic lists only.

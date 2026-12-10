@@ -1,0 +1,51 @@
+---
+name: phd-planning
+description: Project management for a PhD/graduate thesis in Arabic or English — thesis plans mapping chapters to weekly goals, backward planning from a deadline with a Gantt chart, the 3 clear next actions for this week, supervisor meeting preparation and minutes, tracking supervisor feedback to completion, and recovering a slipping schedule. Use for "plan my thesis", "work back from my deadline", "what should I do this week", "next steps", "prepare for my supervisor meeting", "track supervisor comments", or Arabic «خطة إنجاز الأطروحة»، «جدول زمني»، «ماذا أنجز هذا الأسبوع»، «الخطوات التالية»، «اجتماع المشرف»، «ملاحظات المشرف».
+---
+
+# PhD Planning — إدارة مشروع الأطروحة
+
+## Before anything
+
+1. Read `../../shared/integrity-rules.md` (relative to this skill's base directory) — R5: the plan is the student's; propose, do not impose.
+2. Read `thesis-profile.md`: deadline, chapter status and word targets, supervisor notes. Update the chapter status table there when the student reports progress (show the change).
+3. Language: `../../shared/arabic-academic.md`. Dates in ISO (2027-03-01) or the student's format; Western numerals.
+
+## Pick the mode
+
+| Mode | Triggers | Output |
+|---|---|---|
+| **thesis-plan** | plan my thesis / chapters to weekly goals / خطة الأطروحة | Phase plan + weekly goals per chapter |
+| **backward** | work back from deadline / جدول عكسي | Gantt .xlsx via `scripts/thesis_plan.py` + milestones |
+| **next** | what this week / next steps / الخطوات التالية | Exactly 3 actions for this week |
+| **meeting** | supervisor meeting / اجتماع المشرف | Agenda before; minutes + action log after |
+| **feedback** | track supervisor comments / ملاحظات المشرف | Feedback tracker table with status |
+| **recover** | I'm behind / تأخرت | Re-plan with explicit scope trade-offs |
+
+## thesis-plan
+Break each chapter into deliverables (section drafts, tables, figures) and convert word targets into weekly writing goals: weekly words = remaining words ÷ writing weeks available. Default sustainable pace for working students: 1,000–2,500 words/week of drafting; adjust to the student's stated hours. Make dependencies explicit (Ch.4 needs analysis; Ch.5 needs Ch.4 + Ch.2).
+
+## backward
+```bash
+python3 scripts/thesis_plan.py --deadline 2027-09-30 --start 2026-12-14 --lang ar --out thesis_plan.xlsx
+python3 scripts/thesis_plan.py --deadline 2027-09-30 --done "Proposal & approval,Ethics approval & access"
+python3 scripts/thesis_plan.py --deadline 2027-09-30 --phases my_phases.csv   # name,weight[,parallel_with]
+```
+Paths relative to this skill's base directory. Default phases follow a standard empirical PhD; replace with the student's via CSV (e.g. for a qualitative or theoretical thesis). The script holds a 15% buffer before the deadline and warns on overrun. Add the university's fixed dates (proposal defence, ethics committee meeting days, submission windows, viva scheduling lead time) as milestones — ask for them or find them in the university guide; never assume them.
+
+## next
+Exactly three actions, each: concrete deliverable · estimated hours · done-criterion («أنهِ مسودة القسم 2.3 — 1,200 كلمة — مكتملة بالمراجع»). Choose by: (1) what unblocks the critical path, (2) supervisor deadlines, (3) energy/time the student reported. No vague actions ("work on literature").
+
+## meeting
+Before: agenda (progress since last meeting with evidence, decisions needed — framed as options with Claude's recommendation, questions, next meeting date). After (from the student's notes or transcript only): minutes with decisions, action items (owner, due date), and update to the feedback tracker and thesis-profile supervisor notes.
+
+## feedback
+Use `references/feedback-tracker.md`. Every supervisor comment gets an ID, location, category, the student's response, status (open / in progress / done / discussed-not-adopted with reason). This table doubles as the response letter at the next submission.
+
+## recover
+Quantify the gap (weeks behind × critical path), then present options with consequences: compress (fewer revision cycles), cut scope (drop a sub-RQ, reduce sample within power limits — recheck with phd-design), add time (extension procedures — student checks university rules), or parallelise. Recommend one. Flag when the realistic answer is an extension request rather than heroic effort.
+
+## Quality bar
+- Every date derives from the deadline and stated constraints; nothing assumed about university calendars.
+- Weekly goals are measurable.
+- The plan includes buffer and supervisor turnaround time (default 2 weeks per full chapter review unless the student says otherwise).
