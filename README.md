@@ -1,5 +1,18 @@
 # PhD Research Kit — حزمة الباحث لطلبة الدراسات العليا
 
+> **English summary.** PhD Research Kit is a Claude plugin of 9 bilingual (Arabic/English) skills for graduate
+> research: scoping, literature, design, analysis, writing, language, review, planning and dissemination. They share
+> one research-integrity core (`shared/integrity-rules.md`): no fabricated references or data, participant data
+> protected, writing for quality and the student's own voice rather than for detector evasion.
+>
+> - **Install:** download `phd-research-kit-vX.Y.Z.plugin` from the
+>   [Releases](https://github.com/AQBassam/phd-research-kit/releases) page and upload it in
+>   Claude's plugin settings, or load it in Claude Code with `claude --plugin-dir <unzipped folder>`.
+> - **Scripts:** Python 3.10+ with `pip install -r requirements.txt`.
+> - **Tests:** `python tests/run_all.py`, `python tests/triggering/check_routing.py`, `python tests/check_catalog.py`.
+> - **Licence:** MIT (see `LICENSE` and `ATTRIBUTIONS.md`).
+> - **Author:** بسام بن عبدالله أبو قصيدة (Bassam Abu Qusaidah) · https://bassamailab.xyz
+
 حزمة ثنائية اللغة (عربي/إنجليزي) من 9 مهارات تغطي دورة البحث العلمي، تشترك في نواة واحدة للنزاهة البحثية وحماية البيانات.
 A bilingual (Arabic/English) toolkit of 9 skills covering the research cycle, with a shared research-integrity and data-protection core.
 
