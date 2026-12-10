@@ -281,6 +281,9 @@ def main():
         fail("--n must be at least 3.")
     if getattr(a, "cluster", 0) and a.cluster < 2:
         fail("--cluster must be at least 2.")
+    import platform
+    import scipy
+    print(f"Environment: Python {platform.python_version()} · scipy {scipy.__version__}")
     {"survey": cmd_survey, "ttest": cmd_ttest, "paired": cmd_paired, "anova": cmd_anova,
      "correlation": cmd_corr, "regression": cmd_reg, "chisq": cmd_chisq, "power": cmd_power,
      "inflate": cmd_inflate}[a.cmd](a)

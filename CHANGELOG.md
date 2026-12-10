@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.2.1 — 2026-12-10
+
+Response to the independent assessment of 1.2.0.
+
+- **Privacy by default** — when `apa_stats.py` stops on invalid cells it prints row numbers only; cell values are hidden unless `--show-values` is given. This also applies to the `--allow-coerce` warning. The local-run guide and phd-analysis were updated. Previously the script printed up to 5 cell values, which could contain personal text.
+- **Locked environment** — `requirements-lock.txt` lists the exact versions under which the suite passed (numpy 2.5.3, scipy 1.18.1, pandas 3.0.5, openpyxl 3.1.5; Python 3.13).
+- **First behavioural routing test** — six fresh Claude agents, without the expected answers, routed 54 requests (results in `tests/triggering/results-1.2.0.csv`). 50 of 52 scoreable cases went to the expected skill. Two mismatches were fixed:
+  - "make this sound less like AI" was captured by a general `humanizer` skill installed in the same environment. This would bypass R10. phd-review now claims "make my chapter sound less like AI" and "humanize my thesis text".
+  - University-template formatting went to phd-review. It is now named in phd-review's "Not for" clause as out of scope.
+  - Both need a behavioural re-run after installing 1.2.1.
+- **Tests** — `run_all.py`: 56 cases (2 new for value redaction), all pass. `check_routing.py`: 52 deterministic cases, all pass.
+
+## 1.2.0 — 2026-12-10
+
+Response to an independent assessment of 1.1.0. Its main point was that verification was claimed but could not be reproduced from the package.
+
+1. **Reproducible test suite** — `tests/run_all.py` runs 54 cases over the 6 scripts with synthetic fixtures (`tests/fixtures/`). The expected values were computed independently with pingouin, statsmodels, scipy and the G*Power reference results; sources are in `tests/EXPECTED.md`. Result: 54/54 pass. Against 1.0.0 the same suite gives 13 pass and 41 fail, which shows the tests catch the known defects.
+2. **Routing tests** — `tests/triggering/cases.csv` (54 requests) and `check_routing.py` check that each request is claimed by exactly one skill description. Results: 51/51 deterministic cases pass, with 3 skipped by design; 1.0.0 fails 31. The procedure for a behavioural check with Claude is in `tests/triggering/README.md`.
+3. **One AI-policy matrix** — shared R5 now defines once what `allowed-with-disclosure`, `editing-only`, `prohibited` and `unknown` permit. `editing-only` allows language editing of the student's own text; `prohibited` allows neither drafting nor editing; `unknown` is treated as `editing-only` until answered. phd-writing, phd-scoping and phd-analysis refer to the table instead of restating it.
+4. **Two data routes** — new `shared/local-run-guide.md` and an updated R9.
+   - Upload route: requires approval that covers AI processing, plus de-identified data.
+   - Local route: raw data never leave the student's computer and only aggregate output is pasted. The guide states explicitly that this does not replace the institutional approval's conditions, and gives de-identification and local-setup steps in Arabic and English.
+5. **Dependencies and reproducibility** — `requirements-advanced.txt` lists the optional packages and marks which were tested with the kit. `apa_stats.py` and `sample_size.py` print an `Environment:` line with library versions, and analysis reports must state package versions.
+6. **Validation record shipped** — `docs/validation/` contains the three independent reports behind every finding ID, with an index. The README gains installation steps (Claude and local), a test section, and an explicit statement that compatibility has been tested only with Claude.
+
 ## 1.1.0 — 2026-12-10
 
 Fixes after two independent reviews of 1.0.0: an academic review (findings A-01 to A-42) and an adversarial review (findings X-01 to X-36).

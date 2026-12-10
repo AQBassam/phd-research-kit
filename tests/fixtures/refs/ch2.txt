@@ -1,0 +1,19 @@
+الفصل الثاني
+تناولت دراسات عديدة هذا الموضوع (انظر: الحارثي، 2020). وأكدت ذلك دراسات أخرى (انظر الكندي، 2019؛ البلوشي، 2021أ، 2021ب).
+Prior work agrees (see Smith & Lee, 2020; cf. Kim, 2019). Others disagree (e.g., Brown et al., 2018).
+ويرى العمري (1440هـ) أن ... كما ذكر الزهراني وآخرون (2017) ... وفي تقرير (اليونسكو، 2022) ...
+According to the Ministry of Education (2020), and as Brown et al. (2018) and O'Neil (2016) showed.
+Data for the period (2015–2020) were used; see Table 2 (2019 data).
+المراجع
+الحارثي، سالم. (2020). عنوان الدراسة الأولى طويل. مجلة، 1(1)، 1-5.
+الكندي، محمد. (2019). عنوان دراسة الكندي الطويل. مجلة، 2(1)، 1-5.
+البلوشي، علي. (2021أ). الدراسة الأولى للبلوشي. مجلة، 3(1)، 1-5.
+البلوشي، علي. (2021ب). الدراسة الثانية للبلوشي. مجلة، 3(2)، 6-9.
+العمري، خالد. (1440هـ). دراسة بالتاريخ الهجري. مجلة، 1(1)، 1-9.
+الزهراني، أحمد، والغامدي، سعد، والقحطاني، علي. (2017). دراسة بثلاثة مؤلفين. مجلة، 1(1)، 1-9.
+اليونسكو. (2022). تقرير رصد التعليم العالمي. باريس.
+Brown, A., Green, B., & White, C. (2018). A study with three authors. Journal, 1(1), 1–9.
+Kim, S. (2019). A Korean study title long. Journal, 1(1), 1–9.
+Ministry of Education. (2020). Annual report on education. Muscat.
+O'Neil, P. (2016). Apostrophe surname study. Journal, 1(1), 1–9.
+Smith, J., & Lee, K. (2020). A two-author study title. Journal, 2(1), 1–9.

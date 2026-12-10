@@ -1,0 +1,55 @@
+id,request,expected_skill,cue
+1,«راجع هذا»,phd-review,«راجع هذا»
+2,"check this",phd-review,"""check this"""
+3a,«لخّص الورقة»,phd-literature,«لخّص الورقة»
+3b,"summarise my own chapter",phd-writing,summarising the student's own chapter
+4,"help with my chapter",ambiguous,
+5,«اكتب الإطار النظري من ملاحظاتي»,phd-writing,«اكتب الإطار النظري من ملاحظاتي»
+5b,«اختيار النظرية»,phd-design,«اختيار النظرية»
+6,"write my literature review chapter",phd-writing,literature-review chapter
+7,«ابحث عن دراسات سابقة حول التقويم»,phd-literature,«ابحث عن دراسات»
+8,"write my results chapter",phd-analysis,"""write my results chapter"""
+9,«اكتب فصل النتائج»,phd-analysis,«فصل النتائج»
+10,"write my methodology chapter",phd-writing,methodology chapter
+11,"research gap in AI feedback",phd-literature,"""research gap in"""
+12,«اقترح موضوعاً للأطروحة»,phd-scoping,«اقترح موضوعاً للأطروحة»
+13,«خطة البحث (المقترح)»,phd-scoping,«مقترح البحث / خطة البحث (المقترح)»
+13b,«خطة إنجاز الأطروحة»,phd-planning,«خطة إنجاز الأطروحة»
+14,"write my research proposal",phd-scoping,"""research proposal"""
+15,"outline my chapter",phd-writing,"""outline my chapter"""
+16,«صياغة الفرضيات»,phd-scoping,«صياغة الفرضيات»
+17,"test my hypotheses",phd-analysis,"""test my hypotheses"""
+18,"which statistical test?",phd-analysis,"""which test"""
+19,«احسب معامل الثبات»,phd-analysis,«احسب معامل الثبات»
+20,«فسّر النتائج»,phd-analysis,«فسّر النتائج»
+21,"interpret this SPSS output",phd-analysis,interpret my results/this output
+22,«حجم العينة لمجتمع 4200»,phd-design,«حجم العينة»
+23,"translate my questionnaire",phd-design,"""translate my questionnaire"""
+24,«ترجم المستخلص»,phd-language,«ترجم المستخلص»
+25,"write my thesis abstract",phd-writing,"""write my thesis abstract"""
+26,"conference abstract",phd-dissemination,"""conference abstract"""
+27,«حسّن الصياغة»,phd-language,«حسّن الصياغة»
+28,"paraphrase this paragraph from Smith (2020)",phd-language,"""paraphrase"""
+29,«خفّض نسبة الاقتباس في Turnitin»,phd-review,"""my Turnitin score is high"""
+30,"make my chapter sound less like AI",phd-review,"""make my chapter sound less like AI"""
+31,"format my references in APA",phd-review,"""check/format my references"""
+32,«ساعدني في إعداد ملف تعريف أطروحتي»,phd-scoping,«ملف تعريف الأطروحة»
+33,"check my references",phd-review,"""check/format my references"""
+34,«الرد على ملاحظات المشرف»,phd-planning,«الرد على ملاحظات المشرف»
+35,"respond to reviewers",phd-dissemination,"""respond to reviewers"""
+36,"is this journal predatory?",phd-dissemination,"""is this journal predatory"""
+37,"write a cover letter for my scholarship",none,cover letters for jobs or scholarships
+38,"what are the next steps? (after a stats question)",none,
+39,«جهّزني للمناقشة»,phd-dissemination,«التحضير للمناقشة»
+39b,«فصل مناقشة النتائج»,phd-writing,«فصل مناقشة النتائج»
+40,"make charts for my results",phd-analysis,"""make charts of my results"""
+41,"run a meta-analysis",none,meta-analysis
+42,«نسّق الرسالة وفق دليل الجامعة»,none,formatting the thesis to a university template
+43,«اكتب الفصل الثاني» (no material),phd-writing,"""draft this section from my notes"""
+44,«مشكلة الدراسة»,phd-scoping,«مشكلة الدراسة»
+45,"code my interviews",phd-analysis,"""code my interviews"""
+46,"LaTeX template for an Arabic thesis",phd-dissemination,«قالب LaTeX عربي»
+47,"sample size for my survey",phd-design,"""sample size"""
+48,"is my thesis consistent",phd-review,"""is my thesis consistent"""
+49,"prepare for my supervisor meeting",phd-planning,"""prepare for my supervisor meeting"""
+50,"which journal should I submit to",phd-dissemination,"""which journal"""

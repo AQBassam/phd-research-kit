@@ -1,0 +1,7 @@
+# Exact environment in which tests/run_all.py passed (56/56) on 2026-12-10, Python 3.13.
+# Use this to reproduce results exactly:  python -m pip install -r requirements-lock.txt
+# For everyday use, requirements.txt (minimum versions) is enough.
+numpy==2.5.3
+scipy==1.18.1
+pandas==3.0.5
+openpyxl==3.1.5

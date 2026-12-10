@@ -1,0 +1,19 @@
+Chapter 2
+Research shows feedback matters (Smith & Lee, 2023; Brown et al., 2021). Hattie (2009) argued that feedback is powerful.
+In (2020) the ministry launched a plan. See also (Jones, 2019, p. 4) and (e.g., Kim, 2018, 2020).
+وتشير الدراسات إلى أهمية التقويم (الحارثي وآخرون، 2020؛ البلوشي، 2019). وأكد الكندي (2021) ذلك.
+وفي عام (2022) صدر قرار وزاري. وذكر العامري والهنائي (2018) أن...
+Garcia et al. (2022) found it.
+
+References
+المراجع العربية
+البلوشي، مريم. (2019). عنوان الدراسة الأولى. مجلة التربية، 3(2)، 10-20.
+الحارثي، سالم، والبلوشي، مريم، والكندي، علي. (2020). أثر التغذية الراجعة. مجلة الدراسات، 14، 33-60.
+الكندي، علي. (2020). دراسة غير مستشهد بها بالسنة الصحيحة. مجلة ما، 1، 1-5.
+References (English)
+Brown, K., Ali, O., & Chen, L. (2021). AI tutors. Journal of Ed Tech, 12, 10-22.
+Garcia, M., & Ortiz, P. (2022). A two author paper. Journal X, 1, 1-9.
+Hattie, J. (2009). Visible learning. Routledge.
+Kim, S. (2018). Paper one. Journal Y, 2, 3-4.
+Smith, J., & Lee, A. (2023). Automated feedback. Computers & Education, 190, 104620.
+Zed, Q. (2015). Never cited work at all. Journal Z, 9, 1-2.

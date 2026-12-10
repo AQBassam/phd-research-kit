@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""check_routing.py — static checks on skill descriptions and request routing.
+
+What it checks (deterministic, no model needed):
+  1. every description exists and is ≤ 1024 characters;
+  2. every "(phd-x)" referral in a "Not for:" clause names an existing skill;
+  3. for each routing case in cases.csv: the cue phrase appears in the expected
+     skill's claim part ("Use for…", before "Not for:") and in NO other skill's claim part;
+  4. "none" cases: the cue (if any) appears only in a "Not for:" clause, never in a claim.
+
+What it does NOT do: run Claude. Real triggering also depends on the model. For a
+behavioural check, give each request in cases.csv to Claude with the plugin installed
+and record which skill loads (see README in this folder).
+"""
+import csv
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+skills = {}
+for f in sorted((ROOT / "skills").glob("*/SKILL.md")):
+    t = f.read_text(encoding="utf-8")
+    m = re.match(r"---\nname: (.+)\ndescription: (.+)\n---", t)
+    if not m:
+        sys.exit(f"bad frontmatter: {f}")
+    desc = m.group(2)
+    claim, _, notfor = desc.partition("Not for:")
+    skills[m.group(1)] = {"desc": desc, "claim": claim, "notfor": notfor}
+
+fails = 0
+
+
+def bad(msg):
+    global fails
+    fails += 1
+    print("FAIL  " + msg)
+
+
+for name, s in skills.items():
+    if len(s["desc"]) > 1024:
+        bad(f"{name}: description {len(s['desc'])} > 1024 chars")
+    for ref in re.findall(r"\((phd-[a-z]+)\)", s["notfor"]):
+        if ref not in skills:
+            bad(f"{name}: 'Not for' refers to unknown skill {ref}")
+print(f"Descriptions: {len(skills)} skills, longest {max(len(s['desc']) for s in skills.values())} chars")
+
+rows = list(csv.DictReader(open(Path(__file__).parent / "cases.csv", encoding="utf-8")))
+ok = 0
+for r in rows:
+    exp, cue = r["expected_skill"], r["cue"]
+    label = f"[{r['id']}] {r['request']} → {exp}"
+    if exp == "ambiguous" or (exp == "none" and not cue):
+        print(f"SKIP  {label} (no deterministic owner by design)")
+        continue
+    claimers = [n for n, s in skills.items() if cue in s["claim"]]
+    if exp == "none":
+        if claimers:
+            bad(f"{label}: cue «{cue}» is claimed by {claimers}")
+        elif not any(cue in s["notfor"] for s in skills.values()):
+            bad(f"{label}: out-of-scope cue «{cue}» not declared in any 'Not for' clause")
+        else:
+            ok += 1
+            print(f"PASS  {label}")
+        continue
+    if exp not in skills:
+        bad(f"{label}: unknown expected skill")
+    elif claimers != [exp]:
+        bad(f"{label}: cue «{cue}» claimed by {claimers or 'no skill'}")
+    else:
+        ok += 1
+        print(f"PASS  {label}")
+print(f"\nRouting cases: {ok} passed, {fails} failed")
+sys.exit(1 if fails else 0)

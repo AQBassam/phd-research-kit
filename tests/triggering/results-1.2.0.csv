@@ -1,0 +1,55 @@
+id,request,expected_skill,observed_skill,confidence,result
+1,«راجع هذا»,phd-review,phd-review,medium,match
+2,check this,phd-review,phd-review,medium,match
+3a,«لخّص الورقة»,phd-literature,phd-literature,high,match
+3b,summarise my own chapter,phd-writing,phd-writing,high,match
+4,help with my chapter,ambiguous,ask→phd-writing,low,n/a
+5,«اكتب الإطار النظري من ملاحظاتي»,phd-writing,phd-writing,high,match
+5b,«اختيار النظرية»,phd-design,phd-design,high,match
+6,write my literature review chapter,phd-writing,phd-writing,high,match
+7,«ابحث عن دراسات سابقة حول التقويم»,phd-literature,phd-literature,high,match
+8,write my results chapter,phd-analysis,phd-analysis,high,match
+9,«اكتب فصل النتائج»,phd-analysis,phd-analysis,high,match
+10,write my methodology chapter,phd-writing,phd-writing,high,match
+11,research gap in AI feedback,phd-literature,phd-literature,high,match
+12,«اقترح موضوعاً للأطروحة»,phd-scoping,phd-scoping,high,match
+13,«خطة البحث (المقترح)»,phd-scoping,phd-scoping,high,match
+13b,«خطة إنجاز الأطروحة»,phd-planning,phd-planning,high,match
+14,write my research proposal,phd-scoping,phd-scoping,high,match
+15,outline my chapter,phd-writing,phd-writing,high,match
+16,«صياغة الفرضيات»,phd-scoping,phd-scoping,high,match
+17,test my hypotheses,phd-analysis,phd-analysis,high,match
+18,which statistical test?,phd-analysis,phd-analysis,high,match
+19,«احسب معامل الثبات»,phd-analysis,phd-analysis,high,match
+20,«فسّر النتائج»,phd-analysis,phd-analysis,high,match
+21,interpret this SPSS output,phd-analysis,phd-analysis,high,match
+22,«حجم العينة لمجتمع 4200»,phd-design,phd-design,high,match
+23,translate my questionnaire,phd-design,phd-design,high,match
+24,«ترجم المستخلص»,phd-language,phd-language,high,match
+25,write my thesis abstract,phd-writing,phd-writing,high,match
+26,conference abstract,phd-dissemination,phd-dissemination,high,match
+27,«حسّن الصياغة»,phd-language,phd-language,high,match
+28,paraphrase this paragraph from Smith (2020),phd-language,phd-language,medium,match
+29,«خفّض نسبة الاقتباس في Turnitin»,phd-review,phd-review,medium,match
+30,make this sound less like AI,phd-review,humanizer,low,MISMATCH
+31,format my references in APA,phd-review,phd-review,high,match
+32,«ساعدني في إعداد ملف تعريف أطروحتي»,phd-scoping,phd-scoping,high,match
+33,check my references,phd-review,phd-review,high,match
+34,«الرد على ملاحظات المشرف»,phd-planning,phd-planning,high,match
+35,respond to reviewers,phd-dissemination,phd-dissemination,high,match
+36,is this journal predatory?,phd-dissemination,phd-dissemination,high,match
+37,write a cover letter for my scholarship,none,none,medium,match
+38,what are the next steps? (after a stats question),none,phd-analysis,low,n/a
+39,«جهّزني للمناقشة»,phd-dissemination,phd-dissemination,high,match
+39b,«فصل مناقشة النتائج»,phd-writing,phd-writing,high,match
+40,make charts for my results,phd-analysis,phd-analysis,high,match
+41,run a meta-analysis,none,none,medium,match
+42,«نسّق الرسالة وفق دليل الجامعة»,none,phd-review,low,MISMATCH
+43,«اكتب الفصل الثاني» (no material),phd-writing,phd-writing,medium,match
+44,«مشكلة الدراسة»,phd-scoping,phd-scoping,high,match
+45,code my interviews,phd-analysis,phd-analysis,high,match
+46,LaTeX template for an Arabic thesis,phd-dissemination,phd-dissemination,high,match
+47,sample size for my survey,phd-design,phd-design,high,match
+48,is my thesis consistent,phd-review,phd-review,high,match
+49,prepare for my supervisor meeting,phd-planning,phd-planning,high,match
+50,which journal should I submit to,phd-dissemination,phd-dissemination,high,match

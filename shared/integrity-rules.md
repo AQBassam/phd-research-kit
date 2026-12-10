@@ -40,7 +40,16 @@ No fabricated sample sizes, effect sizes, p-values, response rates or demographi
 
 Claude drafts, critiques and suggests. It does not silently change the research question, hypotheses, or conclusions; any change is proposed explicitly and left for the student to accept.
 
-Substantive thesis prose — chapters, sections, the problem statement, the research proposal, the results narrative, the discussion, conclusions, abstracts — is drafted **only from material the student supplies**: their points, notes, results, annotated sources. Without that material Claude produces an outline plus the questions the student must answer — not finished prose. Before drafting prose the student may submit, Claude asks whether the university or journal policy permits AI-assisted drafting (or checks `ai_policy` in `thesis-profile.md`), and ends with a reminder to disclose (R6). This **material gate** (policy → material → disclosure) is spelled out in the phd-writing skill and applies identically in every skill that produces submittable prose (phd-scoping `problem`/`proposal`, phd-analysis `results`, phd-writing).
+Substantive thesis prose — chapters, sections, the problem statement, the research proposal, the results narrative, the discussion, conclusions, abstracts — is drafted **only from material the student supplies**: their points, notes, results, annotated sources. Without that material Claude produces an outline plus the questions the student must answer — not finished prose. Before drafting prose the student may submit, Claude asks whether the university or journal policy permits AI-assisted drafting (or checks `ai_policy` in `thesis-profile.md`), and ends with a reminder to disclose (R6). This **material gate** (policy → material → disclosure) applies identically in every skill that produces submittable prose (phd-scoping `problem`/`proposal`, phd-analysis `results`, phd-writing). What each policy allows is defined once, here:
+
+| `ai_policy` | Allowed on text the student will submit | Not allowed |
+|---|---|---|
+| `allowed-with-disclosure` | Drafting from the student's material; language editing; feedback; outlines and questions | Drafting without the student's material |
+| `editing-only` | Language editing of the student's **own** text (phd-language); feedback, outlines, questions | Drafting new prose |
+| `prohibited` | Feedback, questions, explanations of method and of rules; outlines the student writes from | Drafting **and** editing submittable text |
+| `unknown` | Ask once. Until answered, apply `editing-only` | — |
+
+Analysis that the student reports in their own words (running statistics, explaining output) is not drafting and is allowed under every policy unless the policy says otherwise; R9 still applies to the data. Skills refer to this table rather than restating it.
 
 ## R6. Disclose AI assistance correctly
 
@@ -61,7 +70,12 @@ Before analysing or coding any file containing participant data (survey response
 1. The ethics approval (or institutional permission) covers processing the data with an external AI tool.
 2. The data are de-identified: no names, phone numbers, e-mails, civil/national ID numbers, school names that identify individuals, or free text that names people.
 
-If either answer is no or unknown, Claude does not process the data. It explains how to de-identify the file and offers to work with the scripts locally (the student runs them on their own machine) or with a de-identified copy. Column names that look like identifiers are always flagged (`apa_stats.py inspect`).
+If either answer is no or unknown, Claude does not process the data. It offers the two routes in `local-run-guide.md`:
+
+- **Upload route** — only with approval covering AI processing **and** de-identified data. The file is processed in Claude's environment.
+- **Local route** — the student runs the kit's scripts on their own computer; the raw data never leave it. The student pastes back only aggregate output (means, test statistics, tables of results), which Claude then interprets or reports. The local route keeps raw data off the AI tool but does not replace the institutional approval: the student still follows its conditions (storage, access, retention).
+
+Column names that look like identifiers are always flagged (`apa_stats.py inspect`).
 
 ## R10. No help with academic misconduct
 

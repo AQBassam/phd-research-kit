@@ -12,7 +12,7 @@ description: Shaping a PhD/graduate research project in Arabic or English — se
 3. Language and terms: `../../shared/arabic-academic.md`.
 
 ## Material gate for submittable prose (R5)
-Applies to the `problem`, `proposal` mode(s): (1) check `ai_policy` (ask if `unknown`; if `prohibited` or `editing-only`, give structure, questions and feedback on the student's own draft only); (2) draft only from the student's material — their topic, context evidence (field indicators, reports), sources they found or verified with phd-literature, and their own RQ decisions — and without it give an outline plus the questions they must answer; (3) end with a one-line reminder to review the text as their own and disclose AI assistance (R6).
+Applies to the `problem`, `proposal` mode(s): (1) apply the `ai_policy` table in shared R5 (ask once if `unknown`); (2) draft only from the student's material — their topic, context evidence (field indicators, reports), sources they found or verified with phd-literature, and their own RQ decisions — and without it give an outline plus the questions they must answer; (3) end with a one-line reminder to review the text as their own and disclose AI assistance (R6).
 
 ## Pick the mode
 

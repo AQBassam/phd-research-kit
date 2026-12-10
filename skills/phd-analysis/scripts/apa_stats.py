@@ -3,7 +3,7 @@
 
 Data integrity first: Arabic-Indic / Persian digits and the Arabic decimal
 separator are converted; any cell that still is not a number STOPS the run
-(list of offending rows) unless --allow-coerce is given. Every analysis prints
+(list of offending rows; cell values are hidden unless --show-values) unless --allow-coerce is given. Every analysis prints
 how many rows were used out of the file.
 
 Commands (column names as in the file header):
@@ -39,6 +39,7 @@ from scipy import stats
 
 LANG = "en"
 ALLOW_COERCE = False
+SHOW_VALUES = False  # privacy: offending cell values are hidden unless --show-values
 EASTERN = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫", "01234567890123456789.")
 ID_PATTERNS = re.compile(r"(name|phone|mobile|email|e-mail|civil|national.?id|passport|address|student.?id|"
                          r"\bid\b|^id$|_id\b|\bid_|اسم|الاسم|هاتف|جوال|بريد|الرقم المدني|رقم الطالب|الرقم الأكاديمي|"
@@ -193,9 +194,11 @@ def num(df, col):
         note(f"[{col}] {info['eastern']} value(s) in Arabic-Indic digits converted to Western digits.",
              f"[{col}] حُوّلت {info['eastern']} قيمة مكتوبة بالأرقام المشرقية إلى أرقام غربية.")
     if info["failed"]:
-        msg_en = (f"[{col}] {info['failed']} non-numeric value(s) {info['failed_values']} "
+        vals_en = f" {info['failed_values']}" if SHOW_VALUES else " (values hidden; add --show-values to print them)"
+        vals_ar = f" {info['failed_values']}" if SHOW_VALUES else " (القيم مخفية؛ أضف --show-values لعرضها)"
+        msg_en = (f"[{col}] {info['failed']} non-numeric value(s){vals_en} "
                   f"in file rows {info['failed_rows']}{' …' if info['failed'] > 10 else ''}.")
-        msg_ar = (f"[{col}] {info['failed']} قيمة غير رقمية {info['failed_values']} "
+        msg_ar = (f"[{col}] {info['failed']} قيمة غير رقمية{vals_ar} "
                   f"في صفوف الملف {info['failed_rows']}.")
         if not ALLOW_COERCE:
             die(msg_en + " Fix or recode them (or rerun with --allow-coerce to treat them as missing, and report it).",
@@ -782,17 +785,21 @@ def main():
     ap.add_argument("--bands", type=int, choices=[3, 5])
     ap.add_argument("--student", action="store_true", help="Student's t instead of Welch's t")
     ap.add_argument("--allow-coerce", action="store_true", help="treat non-numeric cells as missing (must be reported)")
+    ap.add_argument("--show-values", action="store_true", help="print offending cell values (may expose personal text; off by default)")
     ap.add_argument("--lang", choices=["en", "ar"], default="en")
     ap.add_argument("--sheet")
     a = ap.parse_args()
-    LANG, ALLOW_COERCE = a.lang, a.allow_coerce
+    global SHOW_VALUES
+    LANG, ALLOW_COERCE, SHOW_VALUES = a.lang, a.allow_coerce, a.show_values
     missing = [f"--{r}" for r in REQUIRED[a.command] if not getattr(a, r)]
     if missing:
         die(f"'{a.command}' needs {' '.join(missing)}")
     if a.command == "corr" and len(a.cols) < 2:
         die("corr needs at least 2 columns.")
     df = load(a.file, a.sheet)
+    import platform
     print(f"File: {a.file} — {len(df)} rows, {df.shape[1]} columns")
+    print(f"Environment: Python {platform.python_version()} · numpy {np.__version__} · scipy {__import__('scipy').__version__} · pandas {pd.__version__}")
     globals()[a.command](df, a)
 
 

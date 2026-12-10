@@ -13,11 +13,11 @@ description: Data analysis for PhD/graduate research in Arabic or English — ch
 
 ## Pre-flight for run and qual (R9)
 
-1. Ask (unless the profile already says `yes`): does the ethics approval cover processing the data with an AI tool, and are the files de-identified? If either is no/unknown, stop: explain de-identification (remove names, IDs, phone/e-mail, identifying school names; replace with codes such as T01) and offer to give the exact commands so the student runs the scripts on their own computer.
+1. Ask (unless the profile already says `yes`): does the ethics approval cover processing the data with an AI tool, and are the files de-identified? If either is no/unknown, do not open the data file. Offer the two routes in `../../shared/local-run-guide.md`: de-identify then upload, or run locally and paste back only aggregate output.
 2. Run `inspect` and show its result before any test. Identifier-like columns, MIXED columns, constant columns and Eastern-digit conversions are reported to the student.
 
 ## Material gate for submittable prose (R5)
-Applies to the `results` mode(s): (1) check `ai_policy` (ask if `unknown`; if `prohibited` or `editing-only`, give structure, questions and feedback on the student's own draft only); (2) draft only from the student's material — the statistics produced in this session from their data or their own pasted output, and their RQs — and without it give an outline plus the questions they must answer; (3) end with a one-line reminder to review the text as their own and disclose AI assistance (R6).
+Applies to the `results` mode(s): (1) apply the `ai_policy` table in shared R5 (ask once if `unknown`); (2) draft only from the student's material — the statistics produced in this session from their data or their own pasted output, and their RQs — and without it give an outline plus the questions they must answer; (3) end with a one-line reminder to review the text as their own and disclose AI assistance (R6).
 
 ## Pick the mode
 
@@ -35,7 +35,7 @@ Use `references/test-selection.md`. Ask only what is missing: RQ type, DV level,
 
 ## run
 1. Pre-flight (above), then data preparation in code, logged: reverse-scoring (a negative corrected item-total r usually means an item was not reversed), dimension scores (mean of items; prorate only when ≥ 80% of a dimension's items are answered), coding of groups.
-2. Missing data: report the amount and pattern per variable. Listwise deletion only if < 5% missing and missingness is plausibly random (Little's MCAR test where possible); otherwise multiple imputation (m ≥ 20) or FIML, run in code (statsmodels/`sklearn.impute`, or R `mice`/`lavaan` instructions). Never mean-substitute at variable level. The scripts refuse non-numeric cells unless `--allow-coerce`; if used, say how many cells were treated as missing.
+2. Missing data: report the amount and pattern per variable. Listwise deletion only if < 5% missing and missingness is plausibly random (Little's MCAR test where possible); otherwise multiple imputation (m ≥ 20) or FIML, run in code (statsmodels/`sklearn.impute`, or R `mice`/`lavaan` instructions). Never mean-substitute at variable level. The scripts refuse non-numeric cells unless `--allow-coerce`; if used, say how many cells were treated as missing. Offending cell values are hidden by default (row numbers only); `--show-values` prints them — use it only when the student runs locally and keeps that output to themselves (R9).
 3. Order: inspect → reliability per dimension → descriptives → assumption checks → inferential tests per RQ.
 ```bash
 S="<skill base>/scripts/apa_stats.py"; D="/path/to/student/data.csv"
@@ -52,7 +52,7 @@ python3 "$S" "$D" corr        --cols a b c --method spearman
 python3 "$S" "$D" chisq       --row gender --col choice
 python3 "$S" "$D" regression  --dv y --ivs x1 x2 x3            # numeric/dummy-coded predictors only
 ```
-For methods the script does not cover (EFA/CFA, measurement invariance, SEM, mediation/moderation, multilevel, mixed/repeated ANOVA, MANOVA, logistic regression, Dunn tests), write and run Python directly (pip install `statsmodels`, `pingouin`, `factor_analyzer`, `semopy` as needed) and report in the same APA format.
+For methods the script does not cover (EFA/CFA, measurement invariance, SEM, mediation/moderation, multilevel, mixed/repeated ANOVA, MANOVA, logistic regression, Dunn tests), write and run Python directly (packages in the plugin's `requirements-advanced.txt`) and report in the same APA format. Every analysis report states the package versions used (the kit's scripts print them on the `Environment:` line; for ad-hoc code print `package.__version__`), so results can be reproduced.
 4. **Multiplicity.** Define the hypothesis family (e.g. all demographic comparisons for one RQ). Prefer one model (factorial ANOVA/MANOVA) over many separate tests; Holm-adjust the remaining family and report how many tests were run.
 5. **Group comparisons on scale scores** with translated/adapted instruments: check whether measurement invariance was tested (phd-design); if not, state it as a limitation before comparing means.
 6. Deliver: APA text per RQ, APA tables (`references/apa-reporting.md`), and the full command log so the student can reproduce every number. Arabic theses: narrative in Arabic, statistics strings unchanged.

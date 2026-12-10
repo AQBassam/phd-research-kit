@@ -1,0 +1,12 @@
+Intro text cites prior work [1], then a range [2]–[4], and a list [5, 6]. Vancouver-like (7) and superscript-like text.
+More [1]. More [5]. More [6]. More [2]. More [8-9].
+References
+[1] A. Author, "Title one long enough," J., 2020.
+[2] B. Author, "Title two long enough," J., 2020.
+[3] C. Author, "Title three long enough," J., 2020.
+[4] D. Author, "Title four long enough," J., 2020.
+[5] E. Author, "Title five long enough," J., 2020.
+[6] F. Author, "Title six long enough," J., 2020.
+[7] G. Author, "Title seven long enough," J., 2020.
+[8] H. Author, "Title eight long enough," J., 2020.
+[9] I. Author, "Title nine long enough," J., 2020.

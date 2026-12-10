@@ -13,7 +13,7 @@ description: Helps PhD/graduate students turn their OWN notes, results and sourc
 
 ## The material gate (applies to draft, chapter, abstract, paper)
 
-1. **Check the policy.** If `ai_policy` is `unknown`, ask once: does the university/journal allow AI-assisted drafting, and with what disclosure? If `prohibited` or `editing-only`, do not draft prose: offer outlines, questions, feedback on the student's own draft, and language editing of the student's text.
+1. **Check the policy** with the `ai_policy` table in shared R5 (ask once if `unknown`, and apply `editing-only` until answered). Under `editing-only` and `prohibited` no prose is drafted; the table says what is offered instead.
 2. **Check the material.** Drafting needs the student's input for every paragraph: their points or notes, their results (for discussion), their annotated sources or synthesis matrix (for the literature chapter). If the request has no material («اكتب الفصل الثاني»، "write my discussion"), do not write the chapter. Produce the **outline** with, under each heading, the specific questions the student must answer and the material needed; draft only after they supply it.
 3. **Disclose.** End every drafted section with one line reminding the student to review it as their own work and to disclose AI assistance per their policy (R6).
 

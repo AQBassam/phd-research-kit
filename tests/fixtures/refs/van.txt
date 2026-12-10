@@ -1,0 +1,9 @@
+Obesity rose (1). Diet matters (2,3). Exercise helps (4-6). See also (7).
+References
+1. Smith AA, Lee BB. Title one long enough. J Med. 2020;1(1):1-2.
+2. Jones CC. Title two long enough here. J Med. 2019;2(1):3-4.
+3. Brown DD. Title three long enough. J Med. 2018;3(1):5-6.
+4. Green EE. Title four long enough. J Med. 2017;4(1):7-8.
+5. White FF. Title five long enough. J Med. 2016;5(1):9-10.
+6. Black GG. Title six long enough. J Med. 2015;6(1):11-12.
+7. Gray HH. Title seven long enough. J Med. 2014;7(1):13-14.
