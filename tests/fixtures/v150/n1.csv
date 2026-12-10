@@ -1,0 +1,5 @@
+﻿record_id,stage,decision,reviewer
+R1,full_text,not_retrieved,A
+R2,full_text,include,A
+R3,full_text,exclude,A
+R4,full_text,include,A

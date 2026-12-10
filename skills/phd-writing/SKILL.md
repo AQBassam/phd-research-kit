@@ -37,7 +37,7 @@ Each heading gets: target words (sum = chapter target from the profile), the one
 1. Input: the student's points, notes, sources, or results. Draft what the input supports; list what is missing; never fill gaps with invented content or with sources the student did not supply or that were not verified in this session.
 2. Every factual sentence carries a citation from the student's sources or a source verified in this session; otherwise it is marked `[citation needed — مرجع مطلوب]`.
 3. Paragraph shape follows the paragraph's job (argue, compare, report, concede). A common shape is claim → evidence synthesised across sources → what it means for this study, but do not force every paragraph into it (`natural-style.md` C2). No echo summaries at paragraph ends (C3).
-4. Before showing a draft longer than ~300 words, run `../phd-language/scripts/text_lint.py style` on it and fix the natural-style findings that apply. Never add errors or roughness on purpose, and never mention detection.
+4. Before showing a draft longer than ~300 words, run `../phd-language/scripts/text_lint.py style` on it and fix the natural-style findings that apply. For discussion and conclusion drafts, also run `text_lint.py claims --design <design>` and bring every claim to the strength the design allows (`../../shared/claim-strength.md`). Never add errors or roughness on purpose, and never mention detection.
 5. After the draft: points used, points not used and why, claims needing support, and the disclosure reminder.
 6. Deliver substantial drafts as a document, or as tracked changes in a copy of the student's Word file when they supply one.
 

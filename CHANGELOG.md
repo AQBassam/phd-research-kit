@@ -1,5 +1,49 @@
 # Changelog
 
+## 1.5.0 — 2026-12-10
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+**Strengths from six reviewed repositories, integrated where they raise the quality of the kit's output.**
+The reviewed projects were Academic Research Skills and its Codex port, academic-humanizer, AcademicForge,
+aipoch medical-research-skills, and hamuleite. Projects under non-commercial licenses were used for ideas only;
+all wording and code are the kit's own (`ATTRIBUTIONS.md`). hamuleite was not used, because it links to piracy
+sources.
+
+- **Claim strength** (`shared/claim-strength.md`, new): a ladder from description through association to effect under
+  conditions and interpretation, matched to the design. «دال إحصائياً» is allowed only next to its test. Includes an
+  Arabic and English over-claiming table.
+- **`text_lint.py claims --design …`** (new): reports causal wording under a non-causal design, over-claiming
+  ("proves", «أثبتت»), and "significant" with no test nearby, sentence by sentence, with no score.
+- **`text_lint.py xref`** (new): checks table and figure captions for duplicates, numbering gaps and order. It also
+  reports captions never cited and citations with no caption.
+- **`text_lint.py compare`**: now fails when an edit adds causal or over-claiming wording, and warns when it removes
+  hedges.
+- **Natural-style catalogue**: six new ids. A7 is over-claiming (checked by `claims`). A8 (novelty padding), B13
+  (empty intensifiers), B14 (boilerplate emphasis), B15 (hedging by vagueness) and C6 (citation dumping) are
+  machine-checked. There are now 38 ids, 26 with regular expressions, over 53 rows. A new §5a, "do not over-correct",
+  lists what an edit must keep.
+- **phd-review**:
+  - New **integrity** mode: an 11-item pre-submission gate (`references/integrity-gate.md`), from "every number
+    traces to an output" to "the blind version is blind", plus a frame-lock question.
+  - Fact-checking now uses a claim registry, risk-stratified sampling (all high-impact claims plus a 10% sentinel,
+    3–10) and a six-level verdict scale that separates minor from major distortion.
+  - Critique adds a devil's-advocate step and a concession threshold.
+- **phd-dissemination**:
+  - New **blind** mode with `scripts/blind_check.py`. It reports Word metadata, tracked-change and comment authors,
+    headers and footers, supplied names, self-references, and acknowledgement and funding lines. `--clean` writes a
+    copy with the metadata blanked.
+  - The reviewer response is now built from a traceability matrix with a status per comment, and follows a stated
+    concession rule.
+- **phd-literature**: new `lit_dossier.py agreement` for two independent screeners. It reports observed agreement,
+  Cohen's κ, PABAK and a prevalence note, and lists the disagreements to resolve. Seed-study and near-miss checks are
+  added to Stage 3.
+- **AI-use log** (`shared/ai-use-log-template.md`, new): a running record that the disclosure mode drafts from and that
+  integrity-gate item G10 checks.
+- **Wiring**: phd-analysis, phd-writing and phd-review point to `claim-strength.md` and run `claims` and `xref` where
+  relevant. New triggers cover the integrity check, blind review, claim strength and table numbering.
+- **Tests**: 177 script cases (was 130), including 30 regression cases from the two rounds of independent validation (Y-01 to Y-13, Z-01 to Z-08), and 68 routing cases (was 62).
+
 ## 1.4.0 — 2026-12-10
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz

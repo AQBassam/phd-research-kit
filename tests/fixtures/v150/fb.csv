@@ -1,0 +1,3 @@
+record_id,stage,decision,reviewer
+R1,title_abstract,include,B
+R2,title_abstract,exclude,B

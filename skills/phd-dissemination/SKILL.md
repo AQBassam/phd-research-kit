@@ -1,6 +1,6 @@
 ---
 name: phd-dissemination
-description: Publishing and presenting PhD/graduate research in Arabic or English — choosing a target journal (scope, verified indexing, predatory and hijacked-journal checks), journal cover letters, point-by-point responses to journal peer reviewers, preparing for the thesis defense/viva with likely examiner questions and a mock viva, 10-slide outlines for talks or the viva presentation, conference abstracts and posters, LaTeX errors and Arabic LaTeX thesis setup. Use for "which journal", "is this journal predatory", "journal cover letter", "respond to reviewers", "prepare for my viva/defense", "slide outline", "conference abstract", "LaTeX error", or «اختيار المجلة»، «الرد على المحكّمين»، «التحضير للمناقشة»، «أسئلة المناقشة»، «المناقشة العلنية للرسالة»، «شرائح العرض»، «ملخص مؤتمر»، «خطأ LaTeX»، «قالب LaTeX عربي». Not for: replying to supervisor comments (phd-planning), the thesis abstract (phd-writing), cover letters for jobs or scholarships.
+description: Publishing and presenting PhD/graduate research in Arabic or English — choosing a target journal (scope, verified indexing, predatory and hijacked-journal checks), journal cover letters, point-by-point responses to journal peer reviewers, preparing for the thesis defense/viva with likely examiner questions and a mock viva, 10-slide outlines for talks or the viva presentation, conference abstracts and posters, LaTeX errors and Arabic LaTeX thesis setup. Use for "which journal", "is this journal predatory", "journal cover letter", "respond to reviewers", "blind review check", "prepare for my viva/defense", "slide outline", "conference abstract", "LaTeX error", or «اختيار المجلة»، «الرد على المحكّمين»، «النسخة المعمّاة»، «التحضير للمناقشة»، «أسئلة المناقشة»، «المناقشة العلنية للرسالة»، «شرائح العرض»، «ملخص مؤتمر»، «خطأ LaTeX»، «قالب LaTeX عربي». Not for: replying to supervisor comments (phd-planning), the thesis abstract (phd-writing), cover letters for jobs or scholarships.
 ---
 
 # PhD Dissemination — النشر والمناقشة والعرض
@@ -17,7 +17,8 @@ description: Publishing and presenting PhD/graduate research in Arabic or Englis
 |---|---|---|
 | **journal** | which journal / اختيار المجلة | Shortlist of 3–6 verified journals + fit table + recommendation |
 | **cover** | cover letter / خطاب التقديم | Cover letter for the chosen journal |
-| **reviewers** | respond to reviewers / الرد على المحكّمين | Point-by-point response letter + change map |
+| **reviewers** | respond to reviewers / الرد على المحكّمين | Point-by-point response letter + traceability matrix |
+| **blind** | blind review / anonymise my manuscript / النسخة المعمّاة للتحكيم | Report from `scripts/blind_check.py` + list of fixes |
 | **viva** | defense / viva prep / التحضير للمناقشة | Likely questions with answer frames + mock session |
 | **slides** | slide outline / عرض / 10 slides | 10-slide outline with key message per slide |
 | **conference** | conference abstract / poster / ملخص مؤتمر | Abstract to the call's limit; poster layout |
@@ -30,7 +31,16 @@ Use `references/journal-selection.md`. Search for candidates (journals publishin
 One page: manuscript title and type → the problem and main finding in 2–3 sentences → why this journal (link to its scope and recent articles) → declarations as placeholders the student confirms: `[confirm: original and not under review elsewhere]`, `[confirm: conflicts of interest]`, `[confirm: ethics approval body and number]`, `[confirm: data availability]`, `[confirm: AI-use statement per journal policy]` (R11) → suggested reviewers only if requested (real, verified, no conflicts).
 
 ## reviewers
-Use `references/reviewer-response.md`. Reproduce each comment, number it, respond politely and specifically, state the exact change, and quote the new text when short. Locations are `[p. ?, lines ?]` placeholders unless the student supplies the line-numbered revised manuscript; then take them from that file only (R11). Disagree respectfully with evidence when warranted — never fake a change. Separate "changes made" from "explanations without change". Produce a change map table for the editor.
+Use `references/reviewer-response.md`. Reproduce each comment, number it, respond politely and specifically, state the exact change, and quote the new text when short. Locations are `[p. ?, lines ?]` placeholders unless the student supplies the line-numbered revised manuscript; then take them from that file only (R11). Disagree respectfully with evidence when warranted — never fake a change. Separate "changes made" from "explanations without change". Build the traceability matrix first (every comment, a status: Done / Partly done / Declined with reason / Pending), then write the letter from it; the letter is not final while any row is Pending. Apply the concession rule in the reference.
+
+## blind
+
+For journals with double-blind review. Run on the student's manuscript file:
+```bash
+python3 "<skill base>/scripts/blind_check.py" "/path/manuscript.docx" --names "<student name>|<supervisor>|<university>|<grant no.>"
+python3 "<skill base>/scripts/blind_check.py" "/path/manuscript.docx" --clean "/path/manuscript_blind.docx"
+```
+It reports Word metadata (author, last modified by, company), tracked-change and comment authors, headers and footers, the names the student supplies, self-identifying phrases («دراستنا السابقة»، "our previous study"), and acknowledgement, funding and approval-number lines. `--clean` writes a **copy** with the metadata blanked; tracked changes, comments and text stay for the student to resolve. Ask the student for the names to search; do not guess them. Then tell them what the script cannot see: text inside images and figures, self-citation patterns in the reference list, the file name, and the journal's own rule (some want self-citations as «[المؤلف، السنة]», others in the third person).
 
 ## viva
 Use `references/viva-prep.md`. Build a question bank from the student's own thesis (read the abstract, RQs, methods, key results, limitations): contribution, choices and alternatives, weaknesses, theory, generalisation, implications, future work, and field-specific traps. Give answer frames (claim → reason → evidence from the thesis → acknowledgement of limits), not scripts. Offer a mock viva: ask one question at a time, wait for the answer, give feedback on content and delivery, escalate difficulty. In Arab universities, prepare also for the structure: the student's summary presentation (typically 15–20 minutes), then questions from the external and internal examiners, then the committee's deliberation; corrections are often listed in the committee report — plan to track them with the phd-planning feedback tracker.

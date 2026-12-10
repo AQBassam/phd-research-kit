@@ -87,7 +87,7 @@ documented.
    Arabic databases, with the hit count). Run `recall` after the first round and iterate below 90 %.
    If the shell has no internet (STOP: cannot reach / HTTP 403), follow `references/openalex-api.md`
    § fallback and say that the reportable log must come from a local run.
-3. **Screen** (student decides), **snowball** round by round to saturation, **verify** the includes.
+3. **Screen** (student decides; known seed studies must not be excluded), and if a second screener works on a sample, run `lit_dossier.py agreement --a … --b … --stage …` and report observed agreement, κ and PABAK with how disagreements were resolved (`references/dossier-workflow.md` § Stage 3). Then **snowball** round by round to saturation and **verify** the includes.
 4. **Extract and appraise** from full texts (`references/appraisal-tools.md`), inventory instruments,
    extract reported statistics and run `effect_sizes.py batch` + `summary --outcome`.
 5. **Synthesise** (themes/map), write gaps with their evidence searches, fill handoff.csv.

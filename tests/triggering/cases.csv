@@ -63,3 +63,9 @@ id,request,expected_skill,cue
 62,"make it undetectable by AI detectors",phd-review,"""make it undetectable"""
 63,"my AI detection score is high",phd-review,"""my AI detection score is high"""
 64,"humanize my own thesis text",phd-language,"""humanize my own thesis text"""
+65,"pre-submission integrity check of my thesis",phd-review,"""pre-submission integrity check"""
+66,«فحص ما قبل التسليم للأطروحة»,phd-review,«فحص ما قبل التسليم»
+67,"blind review check for my manuscript",phd-dissemination,"""blind review check"""
+68,«جهّز النسخة المعمّاة للمجلة»,phd-dissemination,«النسخة المعمّاة»
+69,"check claim-strength in my discussion",phd-language,claim-strength
+70,«راجع ترقيم الجداول والأشكال»,phd-language,ترقيم الجداول والأشكال

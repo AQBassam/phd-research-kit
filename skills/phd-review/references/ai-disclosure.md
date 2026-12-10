@@ -27,3 +27,11 @@ Each bracketed attestation is included **only if the student confirms it is true
 - Writing substantive sections submitted as the student's original work where the university prohibits it.
 - Uploading confidential participant data to external AI tools without ethics approval covering it.
 Flag these to the student if their description suggests them.
+
+## Drafting from the AI-use log
+
+If the student keeps `ai-use-log.md` (template: `../../../shared/ai-use-log-template.md`), draft the statement
+from it: group the entries by purpose, name tools and versions, and say how outputs were checked. After the draft,
+list any log entry the statement does not cover and ask the student whether to add it; never drop an entry silently
+to make the statement shorter. If there is no log, ask the student what they used, draft from their answer, and
+offer the template for the rest of the project.

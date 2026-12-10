@@ -1,0 +1,8 @@
+As shown in Tables 1 and 2, the means differ.
+Table 1
+Descriptive statistics
+Table 2
+Correlations
+Figures 1–2 show the model.
+Figure 1. Model A.
+Figure 2. Model B.

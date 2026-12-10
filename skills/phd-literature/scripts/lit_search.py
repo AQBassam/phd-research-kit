@@ -49,7 +49,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bib_tools as bt  # noqa: E402  (same folder; shared parsing and normalisation)
 
-VERSION = "1.3.0"
+VERSION = "1.5.0"
 OPENALEX = "https://api.openalex.org"
 CROSSREF = "https://api.crossref.org"
 RECORD_COLS = ["record_id", "openalex_id", "doi", "title", "authors", "year", "venue", "type",

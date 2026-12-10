@@ -1,6 +1,6 @@
 ---
 name: phd-review
-description: Critical review and verification of PhD/graduate work in Arabic or English — strict examiner-style critique of a chapter, paper or proposal; fact-checking claims against sources; auditing and formatting reference lists (APA/IEEE/Vancouver, Arabic and English); thesis coherence (RQ ↔ method ↔ results ↔ conclusions); similarity (Turnitin) and AI-detection questions; AI-use disclosure statements. Use for "critique my chapter", "check this", "fact-check", "check/format my references", "is my thesis consistent", "my Turnitin score is high", "my AI detection score is high", "make it undetectable", or «راجع هذا»، «انقد الفصل»، «راجع كمحكّم»، «تحقق من الادعاءات»، «دقق المراجع»، «وثّق المراجع بنمط APA»، «اتساق الأطروحة»، «تقرير الاقتباس»، «الإفصاح عن استخدام الذكاء الاصطناعي». Not for: language-only proofreading (phd-language), formatting the thesis to a university template (out of scope), cleaning a .bib/.ris library (phd-literature), journal reviewers (phd-dissemination).
+description: Critical review and verification of PhD/graduate work in Arabic or English — examiner-style critique of a chapter, paper or proposal; fact-checking claims against sources; auditing and formatting reference lists (APA/IEEE/Vancouver); thesis coherence (RQ ↔ method ↔ results ↔ conclusions); similarity (Turnitin) and AI-detection questions; AI-use disclosure statements. Use for "critique my chapter", "check this", "fact-check", "check/format my references", "is my thesis consistent", "pre-submission integrity check", "my Turnitin score is high", "my AI detection score is high", "make it undetectable", or «راجع هذا»، «انقد الفصل»، «راجع كمحكّم»، «تحقق من الادعاءات»، «دقق المراجع»، «وثّق المراجع بنمط APA»، «اتساق الأطروحة»، «فحص ما قبل التسليم»، «تقرير الاقتباس»، «الإفصاح عن استخدام الذكاء الاصطناعي». Not for: language-only proofreading (phd-language), formatting the thesis to a university template, cleaning a .bib/.ris library (phd-literature), journal reviewers (phd-dissemination).
 ---
 
 # PhD Review — النقد والتحقق
@@ -19,6 +19,7 @@ description: Critical review and verification of PhD/graduate work in Arabic or 
 | **critique** | critique / review as reviewer / انقد / راجع كمحكّم | Reviewer report, issues ranked by severity, each with a fix |
 | **fact-check** | fact-check / verify claims / تحقق | Claim table with verdict and evidence |
 | **references** | check references / citations / دقق المراجع | Audit from `scripts/reference_audit.py` + style check |
+| **integrity** | pre-submission check / integrity check / before I submit / فحص ما قبل التسليم / فحص النزاهة | Gate report from `references/integrity-gate.md`: pass / fix / not checked per item |
 | **coherence** | consistent? / alignment / الاتساق | Alignment matrix RQ → method → results → conclusions |
 | **format** | format my references / وثّق المراجع | Reference list in the profile's style, missing fields flagged |
 | **similarity** | Turnitin / similarity report / AI detector score / make it undetectable / تقرير الاقتباس | Reading of the report + integrity-safe fixes (R10, `natural-style.md` §9) |
@@ -34,6 +35,9 @@ Use `references/critique-rubric.md`. Rules:
 - Each issue: location (section/paragraph/page) → problem → why it matters → concrete fix (rewrite sample when useful).
 - Close with a reviewer-style recommendation: accept / minor revision / major revision / reject-and-resubmit, and the 3 changes with the largest effect.
 - Never rewrite the student's argument or conclusions silently (R5). Propose, label as proposal.
+- **Devil's advocate.** Before writing the report, state the strongest objection an examiner could raise to the main conclusion (an alternative explanation, a confound, a disconfirming study) and check whether the text answers it. If it does not, it is a Major or Moderate issue.
+- **Concession threshold.** When the student argues back against an issue, withdraw it only if they give a reason grounded in the text, the data or a source; restate the issue if they only disagree. Say which.
+- Claim strength: run `../phd-language/scripts/text_lint.py claims "<file>" --design <design from the profile>` and treat wording stronger than the design as an issue (`../../shared/claim-strength.md`).
 - Style is one dimension: run `../phd-language/scripts/text_lint.py style` on the text and report the densest natural-style clusters (`../../shared/natural-style.md`) as Minor or Moderate issues with locations, as an examiner would note padding, vague attribution or formulaic writing. Never frame them as "AI-sounding" or estimate authorship.
 
 ## fact-check
@@ -41,7 +45,8 @@ Use `references/critique-rubric.md`. Rules:
 Follow `references/fact-check-protocol.md`.
 1. Extract checkable claims (statistics, attributions "X (2020) found…", definitions, historical/policy facts). Skip the student's own interpretations — mark them as interpretation, not as false.
 2. For each claim: locate the cited source (uploaded file, web search, DOI page). Compare wording, numbers, direction, population.
-3. Verdict per claim: **Supported — مدعوم** · **Partly supported — مدعوم جزئياً** · **Misrepresented — محرّف** · **Not found — لم يُعثر عليه** · **Unverifiable here — يتعذر التحقق هنا** (paywall/no access).
+   For more than about 20 claims, build the claim registry and check by risk tier (all high-impact claims + a 10% sentinel sample, min 3, max 10), as in the protocol §4; report the numbers checked.
+3. Verdict per claim (protocol §5): **Supported — مدعوم** · **Minor distortion — تحريف طفيف** · **Major distortion — تحريف جوهري** · **Not in source — غير موجود في المصدر** · **Source not accessible — تعذّر الوصول** · **Source not found — لم يُعثر على المصدر**.
 4. Table: claim · cited source · verdict · evidence (short paraphrase + locator) · suggested correction.
 5. "Not found" is never upgraded to "false" without evidence; say what was searched.
 
@@ -64,13 +69,17 @@ Convert the student's references (pasted list, .bib/.ris, or Word list) to the p
 
 Do not rewrite text to lower a similarity score or to pass an AI detector, do not test text on detectors, and do not add deliberate errors (R10). Reply as in `../../shared/natural-style.md` §9. Instead: explain the report (matched sources, quotations and references counted, common phrases, small matches); identify passages that genuinely need fixing (unattributed copying, overlong quotations, close paraphrase); show how to fix each properly (quote + cite, paraphrase + cite, or cut); note that AI-detector scores are unreliable and that the university's procedure decides; and point to the university policy. If the text is the student's own and the policy allows editing, offer phd-language **natural** mode: it improves the writing on its merits, keeps every citation and number (`compare`), and leaves disclosure unchanged. If the text came from another AI tool, the honest route is disclosure (`references/ai-disclosure.md`), not rewriting.
 
+## integrity
+
+Follow `references/integrity-gate.md` item by item. Run the tools it names on the student's files (`text_lint.py claims`, `xref`, `terms`; `scripts/reference_audit.py`; the phd-dissemination skill's `blind_check.py` for blind journal submissions). Items that need files the student has not supplied (analysis outputs, ethics approval, AI-use log) are reported as Not checked with what to supply; never as Pass. End with the frame-lock question.
+
 ## coherence
 
 Use `references/coherence-check.md`. Build the alignment matrix from the student's actual text (quote the RQ, state the method, summarise the corresponding result, the conclusion drawn). Flag: RQs with no matching analysis, results with no RQ, conclusions stronger than the evidence, methods that cannot answer the RQ type (e.g. causal claim from correlational design), terminology drift across chapters.
 
 ## disclosure
 
-Use `references/ai-disclosure.md`. Ask for (or look up by web search) the university's or target journal's policy if not supplied. Draft a statement in the thesis language describing tools, purposes and the student's verification — truthfully, from what the student says they used. AI is never an author or a cited source of facts.
+Use `references/ai-disclosure.md`. Ask for (or look up by web search) the university's or target journal's policy if not supplied. Draft a statement in the thesis language describing tools, purposes and the student's verification — truthfully, from what the student says they used. If the student keeps an AI-use log (`../../shared/ai-use-log-template.md`), draft from its entries and list any entry the statement leaves out; if not, offer the template for the rest of the project. AI is never an author or a cited source of facts.
 
 ## Output conventions
 

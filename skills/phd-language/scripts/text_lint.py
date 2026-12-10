@@ -5,6 +5,8 @@ Usage:
   python3 text_lint.py terms chapter.docx [--glossary thesis-profile.md] [--variants variants.csv]
   python3 text_lint.py style chapter.docx [--lang ar|en|auto]
   python3 text_lint.py compare before.docx after.docx [--glossary thesis-profile.md]
+  python3 text_lint.py claims chapter.docx --design correlational
+  python3 text_lint.py xref thesis.docx
 
 terms: reports competing variants of the same concept, with counts and the
        paragraphs where each appears. Variant sets come from:
@@ -20,7 +22,12 @@ style: long sentences, «يتم» passives, overused connectors, Eastern numeral
 compare: meaning-preservation check after an edit. Every citation, number and
        glossary term in BEFORE must still be in AFTER; new numbers or citations
        in AFTER are flagged (nothing may be added that the student did not supply).
-       Exit code 1 if anything was lost or added.
+       Exit code 1 if anything was lost or added, or if causal/over-claiming wording was added;
+       removed hedges are listed for checking.
+claims: claim strength vs design (shared/claim-strength.md): causal verbs under a non-causal
+       design, over-claiming words, "significant" without a nearby test.
+xref:  tables and figures: numbering gaps/duplicates/order, captions never cited in the text,
+       citations of tables/figures that have no caption. Exit code 1 on problems.
 """
 import argparse
 import csv
@@ -409,8 +416,46 @@ def cmd_compare(a):
             if cb and ca < cb:
                 problems += 1
                 print(f"    glossary term «{t}»: {cb} → {ca} (replaced by a variant?)")
-    print("\nNot checked by this tool: added interpretations or claims without numbers or citations, and changed hedges "
-          "(e.g. «قد يُسهم» → «يُسهم»). Reread the edit sentence by sentence against the original for those.")
+    HEDGES = [("قد + فعل", r"(?<![\u0600-\u06FF])قد\s+[يتنأ]"), ("ربما", r"(?<![\u0600-\u06FF])ربما"), ("يرجح", r"[يت]رجح"),
+              ("يحتمل", r"[يت]حتمل"), ("يبدو", r"(?<![\u0600-\u06FF])[يت]بدو"), ("تشير/يشير إلى", r"[يت]شير\s+(?:النتائج\s+)?إلى"),
+              ("لعل", r"(?<![\u0600-\u06FF])لعل"), ("may/might/could", r"\b(?:may(?!\s+\d)|might|could)\b"),
+              ("suggest(s)", r"\bsuggests?\b"), ("appear(s)", r"\bappears?\b"), ("likely/possibly/perhaps", r"\b(?:likely|possibly|perhaps)\b")]
+    nb, na = unify(before), unify(after)
+    lost_h = []
+    for label, rx in HEDGES:
+        cb, ca = len(re.findall(unify(rx), nb, re.I)), len(re.findall(unify(rx), na, re.I))
+        if ca < cb:
+            lost_h.append(f"{label} {cb} → {ca}")
+    if lost_h:
+        print("hedges: CHECK — fewer hedges after the edit (" + "; ".join(lost_h) + "). Removing a stacked hedge is fine "
+              "(natural-style B11); removing the only hedge on an interpretation raises the claim (claim-strength.md §1, rule 4).")
+    def strong_phrases(t):
+        c = Counter()
+        for rx in (CAUSAL_AR, CAUSAL_EN, OVER_AR, OVER_EN, r"\bowing to\b|\bas a result of\b"):
+            for m in re.finditer(unify(rx), t, re.I):
+                k = re.sub(r"\s+", " ", m.group(0).lower().strip())
+                k = re.sub(r"^(?:[وف])(?=[يتأ])", "", k)
+                if k in ("due to", "because of", "owing to", "as a result of"):
+                    k = "because-of"
+                k = re.sub(r"^(?:يؤدي|تؤدي|أدى|أدت|يؤديان|ادى|ادت)\b.*", "يؤدي…إلى", k)
+                k = re.sub(r"^(?:the )?(?:effect|impact|influence) of .*", "effect of … on", k)
+                k = re.sub(r"^ha(?:s|d|ve) an? .*", "effect of … on", k)
+                for stem, forms in (("lead to", r"leads? to|led to"), ("cause", r"causes?|caused"), ("result in", r"results? in|resulted in"),
+                                    ("improve", r"improves?|improved"), ("increase", r"increases?|increased"),
+                                    ("reduce", r"reduces?|reduced"), ("boost", r"boosts?"), ("prove", r"proves?|proved|proven")):
+                    if re.fullmatch(forms, k):
+                        k = stem
+                k = re.sub(r"^[وفل]?س?(?:يؤدي|تؤدي|ادى|ادت|يؤديان)\b.*", "يؤدي…إلى", k)
+                k = re.sub(r"^(?:[وفب]?ال)?(?:اثر|تاثير) .*", "أثر … في", k)
+                c[k] += 1
+        return c
+    added = strong_phrases(na) - strong_phrases(nb)
+    if added:
+        problems += 1
+        print("    STRONGER WORDING ADDED: " + "; ".join(f"«{k}» +{v}" for k, v in added.items())
+              + " (claim-strength.md). An edit must not raise a claim's strength.")
+    print("\nNot checked by this tool: added interpretations or claims without numbers, citations or causal wording. "
+          "Reread the edit sentence by sentence against the original for those.")
     if problems:
         print("\nMEANING-PRESERVATION CHECK: FAILED — restore what was lost, and remove anything added that the student did not supply.")
         sys.exit(1)
@@ -418,14 +463,223 @@ def cmd_compare(a):
           + " of the original is present, and nothing was added.")
 
 
+
+# ---------------------------------------------------------------- claims (claim strength vs design)
+
+NONCAUSAL_DESIGNS = {"descriptive", "correlational", "comparative", "causal-comparative", "cross-sectional",
+                     "qualitative", "survey", "mixed"}
+CAUSAL_DESIGNS = {"experimental", "quasi-experimental"}
+DESIGN_ALIASES = {
+    "وصفي": "descriptive", "وصفي مسحي": "survey", "مسحي": "survey", "ارتباطي": "correlational",
+    "وصفي ارتباطي": "correlational", "مقارن": "comparative", "سببي مقارن": "causal-comparative",
+    "علي مقارن": "causal-comparative", "مستعرض": "cross-sectional", "نوعي": "qualitative", "كيفي": "qualitative",
+    "مختلط": "mixed", "تجريبي": "experimental", "شبه تجريبي": "quasi-experimental",
+    "correlation": "correlational", "descriptive-correlational": "correlational", "ex post facto": "causal-comparative",
+    "quasi experimental": "quasi-experimental", "quasi": "quasi-experimental", "experiment": "experimental",
+    "mixed methods": "mixed", "mixed-methods": "mixed", "cross sectional": "cross-sectional",
+}
+AR_START = r"(?<![؀-ۿ])"
+CAUSAL_AR = (AR_START + r"(?:[وفل])?س?(?:يؤدي|تؤدي|أدى|أدت|يؤديان)(?:\s+[^\s.،؟]+){0,4}?\s+إلى(?!\s+(?:المدرسة|المدارس|الطريق|المنزل|مكان|موقع))|"
+             + AR_START + r"(?:[وفل])?س?(?:يسبب|تسبب|سببت)(?![؀-ۿ])|"
+             + AR_START + r"(?:[وفبل]|لل|[وفبل]?ال)?(?:أثر|تأثير)\s+[^\s.،؟]+\s+(?:في|على)|"
+             + AR_START + r"(?:[وفل])?س?(?:يحسن|تحسن|يرفع|ترفع|يزيد|تزيد|يخفض|تخفض)\s+(?:من\s+)?(?:مستوى|درجة|قدرة|أداء|التحصيل)|"
+             + AR_START + r"(?:[وف])?نتيجة\s+ل(?!ذلك|هذا)[؀-ۿ]|" + AR_START + r"(?:[وف])?بفضل")
+CAUSAL_EN = (r"\b(?:causes?|caused|leads? to|led to|(?<!the )(?<!our )(?<!study )results? in(?! (?:table|figure|chapter|section|turn|the (?:table|figure|appendix)|schools?))|"
+             r"resulted in|(?:the )?(?:effect|impact|influence) of [\w\s-]{1,40}? on|ha(?:s|d|ve) an? (?:\w+ )?(?:effect|impact|influence) on|"
+             r"improves?|improved|boosts?|(?:due to|because of)(?! (?:missing|attrition|incomplete|rounding|space|time constraints|time limits|the (?:small|limited)))|"
+             r"(?:increases?|increased|reduces?|reduced)(?! (?:from|between|over) (?:19|20)\d\d)(?! from \d))\b")
+OVER_AR = (r"(?:أثبتت|أثبت|يثبت|تثبت|برهنت|برهن)(?![؀-ۿ])|بشكل\s+قاطع|بما\s+لا\s+يدع\s+مجالا\s+للشك|حتما(?![؀-ۿ])|"
+           r"(?:جميع|كل)\s+(?:المعلمين|الطلبة|الطلاب|المشاركين|أفراد\s+العينة)\s+(?:يرون|يؤكدون|يمتلكون|يفتقرون)")
+OVER_EN = r"\b(?:proves?|proved|proven|conclusively|undoubtedly|unequivocally|clearly demonstrates?|beyond (?:any )?doubt)\b"
+SIG_AR = r"(?:دال(?:ة)?\s+إحصائيا|ذات\s+دلالة\s+إحصائية|فروق?\s+جوهرية)"
+SIG_EN = r"\bsignificant(?:ly)?\b"
+TEST_NEAR = (r"(?:\bp\s*[<=>≤≥]|\bt\s*\(|\bF\s*\(|\bχ²|\bchi-?square|\bz\s*=|\br\s*\(|\bU\s*=|\bH\s*\(|\bβ\s*=|\bb\s*=|"
+             r"\bα\s*=|مستوى\s+(?:الدلالة|دلالة)|عند\s+مستوى|قيمة\s+(?:ت|ف|كاي)|(?<![؀-ۿ])(?:ت|ف|ر|كا2?|د)\s*(?:\(\s*[\d٠-٩]+\s*\)\s*)?=\s*-?[\d٠-٩.٫]|\(\s*\d+\s*\)\s*=\s*-?\d)")
+
+
+def normalise_design(d):
+    d = re.sub(r"\s+", " ", unify((d or "").strip().lower())).replace("_", "-")
+    d = re.sub(r"^(?:ال)?منهج\s+(?:ال)?", "", d)
+    words = " ".join(re.sub(r"^ال", "", w) for w in d.split())
+    for cand in (d, words):
+        if cand in NONCAUSAL_DESIGNS or cand in CAUSAL_DESIGNS:
+            return cand
+        for k, v in DESIGN_ALIASES.items():
+            if cand == unify(k):
+                return v
+    return None
+
+
+def cmd_claims(a):
+    text = read_text(a.file)
+    raw = [p for p in text.split("\n") if p.strip()]
+    rules = []
+    design = ""
+    if a.design:
+        design = normalise_design(a.design)
+        if not design:
+            sys.exit(f"STOP: unknown --design '{a.design}'. Use one of: " + ", ".join(sorted(NONCAUSAL_DESIGNS | CAUSAL_DESIGNS))
+                     + " (Arabic names such as «وصفي ارتباطي»، «سببي مقارن»، «شبه تجريبي» are also accepted).")
+    if design in NONCAUSAL_DESIGNS:
+        rules += [("causal-under-noncausal-design", CAUSAL_AR, CAUSAL_EN,
+                   f"causal verb but the design is '{design}': use association («يرتبط بـ», \"is associated with\") "
+                   "unless this sentence reports another study's experimental finding (claim-strength.md §1)")]
+    elif not design:
+        print("Note: no --design given; causal-language check skipped. Use --design descriptive|correlational|comparative|"
+              "qualitative|mixed|quasi-experimental|experimental.")
+    rules += [("over-claiming", OVER_AR, OVER_EN, "empirical research does not prove: «أظهرت/تشير إلى» + the result (claim-strength.md §2)")]
+    found = Counter()
+    print(f"File: {a.file} — design: {design or 'not given'}\n")
+    for i, para in enumerate(raw, 1):
+        for s_orig in re.split(r"(?<=[.!?؟])\s+", para):
+            s_norm, idx = unify_map(s_orig)
+            snip = lambda m: s_orig[idx[max(0, m.start() - 30)]: idx[min(len(s_norm), m.end() + 40)]]
+            for name, rx_ar, rx_en, fix in rules:
+                hit = None
+                for rx in (rx_ar, rx_en):
+                    for m in re.finditer(unify(rx), s_norm, re.I):
+                        o = s_orig[idx[m.start()]: idx[min(len(s_norm), m.end())]]
+                        if re.match(r"\W*(?:[وفب]?ال)?[وف]?إثر", o):   # «على إثر» = following, not «أثر» = effect
+                            continue
+                        hit = m
+                        break
+                    if hit:
+                        break
+                if hit:
+                    found[name] += 1
+                    print(f"  [{name}] ¶{i}: …{snip(hit)}…\n      → {fix}")
+            for rx in (SIG_AR, SIG_EN):
+                m = re.search(unify(rx), s_norm, re.I)
+                if m and not re.search(unify(TEST_NEAR), s_norm, re.I):
+                    found["significance-without-test"] += 1
+                    print(f"  [significance-without-test] ¶{i}: …{snip(m)}…\n"
+                          "      → report the test (statistic, df, p) in the sentence, or drop «دال/significant»")
+    total = sum(found.values())
+    print(f"\nClaim-strength summary: {total} finding(s)" + (": " + ", ".join(f"{k} {v}" for k, v in found.items()) if total else "")
+          + ". A checklist judged in context (a causal verb can be right when it reports another study's experiment).")
+    if total:
+        sys.exit(1)
+
+
+# ---------------------------------------------------------------- xref (tables and figures)
+
+NUM = r"S?\d+(?:[.\-–]\d+)?"
+LABEL_SG = r"جدول|شكل|Table|Figure|Fig\."
+LABEL_PL = r"جداول|جدولان|جدولين|أشكال|شكلان|شكلين|Tables|Figures|Figs\."
+CAP_RX = re.compile(rf"^\s*(?:ال)?({LABEL_SG})\s*\(?\s*({NUM})\s*\)?", re.I)
+CITE_AFTER = re.compile(r"^\s*(?:presents?|shows?|displays?|summari[sz]es|illustrates?|reports?|lists?|gives?|contains?|indicates?|"
+                        r"compares?|provides?|depicts?|demonstrates?|reveals?|describes?|includes?|below|above|and\b|,|"
+                        r"(?:[وف]?(?:الآتي|التالي|أدناه|السابق|يبين|يوضح|يعرض|يلخص|يشير|تبين|توضح|تعرض|يظهر|تظهر|يتضح|يتبين|يكشف|يتضمن|يحتوي|نلاحظ|أن|و)(?![؀-ۿ])))", re.I)
+REF_RX = re.compile(rf"(?:ال)?(?:({LABEL_PL})|({LABEL_SG}))\s*\(?\s*({NUM})\s*\)?((?:\s*(?:,|،|and|&|to|و|إلى|–|-)\s*(?:ال)?\(?\s*{NUM}\s*\)?)*)", re.I)
+KIND = {"جدول": "table", "table": "table", "شكل": "figure", "figure": "figure", "fig.": "figure",
+        "جداول": "table", "جدولان": "table", "جدولين": "table", "tables": "table",
+        "أشكال": "figure", "شكلان": "figure", "شكلين": "figure", "figures": "figure", "figs.": "figure"}
+
+
+def _ref_numbers(first, rest, plural):
+    """'1' + ' and 2' → ['1','2'] for plural labels or bracketed numbers; ranges (1–3, 1 to 3, «(1) إلى (3)»)
+    expand only after a plural label or between bracketed numbers, so «الجدول (1) إلى 12 حالة» stays table 1."""
+    nums = [first]
+    for sep, br, n in re.findall(rf"\s*(,|،|and|&|to|و|إلى|–|-)\s*(?:ال)?(\(?)\s*({NUM})\s*\)?", rest or "", re.I):
+        if not (plural or br):
+            break
+        if sep.lower() in ("to", "إلى", "–", "-"):
+            lo, hi = nums[-1], n
+            if re.fullmatch(r"\d+", lo) and re.fullmatch(r"\d+", hi) and int(lo) < int(hi) <= int(lo) + 50:
+                nums += [str(k) for k in range(int(lo) + 1, int(hi) + 1)]
+                continue
+        nums.append(n)
+    return nums
+
+
+def _num_key(n):
+    sup = n.upper().startswith("S")
+    parts = [int(x) for x in re.split(r"[.\-–]", n.lstrip("Ss"))]
+    return ((1,) if sup else (0,)) + tuple(parts)
+
+
+def cmd_xref(a):
+    text = read_text(a.file).translate(str.maketrans("٠١٢٣٤٥٦٧٨٩٫", "0123456789."))
+    paras = [p for p in text.split("\n") if p.strip()]
+    caps, refs = {}, {}
+    problems = 0
+    for i, p in enumerate(paras, 1):
+        m = CAP_RX.match(p)
+        cap_span = None
+        rest = p[m.end():] if m else ""
+        latin = bool(m) and m.group(1)[0].isascii()
+        is_cap = bool(m) and len(p.split()) <= 40 and not CITE_AFTER.match(rest) and \
+            (not latin or not rest.strip() or re.match(r"\s*[:.\-–—]", rest) or re.match(r"\s*[A-Z]", rest))
+        if is_cap:
+            kind, num = KIND[m.group(1).lower()], re.sub(r"[\-–]", ".", m.group(2)).upper()
+            if (kind, num) in caps:
+                problems += 1
+                print(f"  DUPLICATE caption: {kind} {num} (¶{caps[(kind, num)]} and ¶{i})")
+            caps.setdefault((kind, num), i)
+            cap_span = m.span()
+        for r in REF_RX.finditer(p):
+            if cap_span and r.start() < cap_span[1]:
+                continue
+            plural = bool(r.group(1))
+            kind = KIND[(r.group(1) or r.group(2)).lower()]
+            first = r.group(3)
+            rng = re.fullmatch(r"(\d+)[\-–](\d+)", first)
+            if plural and rng and int(rng.group(1)) < int(rng.group(2)) <= int(rng.group(1)) + 50:
+                for k in range(int(rng.group(1)), int(rng.group(2)) + 1):
+                    refs.setdefault((kind, str(k)), []).append(i)
+                first = None
+            if first is None:
+                continue
+            if not plural:
+                first = re.sub(r"[\-–]", ".", first)
+            for num in _ref_numbers(first, r.group(4), plural):
+                refs.setdefault((kind, re.sub(r"[\-–]", ".", num).upper()), []).append(i)
+    for kind in ("table", "figure"):
+        nums = sorted([n for k, n in caps if k == kind], key=_num_key)
+        groups = {}
+        for n in nums:
+            k = _num_key(n)
+            groups.setdefault(k[:-1], []).append(k[-1])
+        for prefix, seq in groups.items():
+            expected = list(range(1, len(seq) + 1))
+            if sorted(seq) != expected:
+                problems += 1
+                pre = ("S" if prefix[0] else "") + (".".join(map(str, prefix[1:])) + "." if len(prefix) > 1 else "")
+                print(f"  GAP or out-of-range numbering in {kind}s {pre}*: found {sorted(seq)}, expected {expected}")
+        order = [n for (k, n), _ in sorted(caps.items(), key=lambda kv: kv[1]) if k == kind]
+        if order != sorted(order, key=_num_key):
+            problems += 1
+            print(f"  ORDER: {kind} captions appear as {order} in the document")
+        print(f"{kind.capitalize()}s: {len(nums)} caption(s)")
+    for key, where in sorted(caps.items(), key=lambda kv: kv[1]):
+        kind, num = key
+        r = refs.get(key, [])
+        if not r:
+            problems += 1
+            print(f"  NOT CITED in text: {kind} {num} (caption ¶{where})")
+        elif min(r) > where and not a.allow_after:
+            print(f"  note: {kind} {num} is first mentioned after it appears (¶{min(r)} > caption ¶{where}); APA asks to mention it first")
+    for key, where in refs.items():
+        if key not in caps and key[1].startswith("S"):
+            print(f"  note: supplementary {key[0]} {key[1]} is cited; its caption is expected in the supplement, not checked here")
+        elif key not in caps:
+            problems += 1
+            print(f"  CITED BUT NO CAPTION: {key[0]} {key[1]} (¶{', ¶'.join(map(str, where[:5]))})")
+    print(f"\nCross-reference check: {problems} problem(s)." + ("" if problems else " Numbering is sequential and every table/figure is cited."))
+    if problems:
+        sys.exit(1)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["terms", "style", "compare"])
+    ap.add_argument("command", choices=["terms", "style", "compare", "claims", "xref"])
     ap.add_argument("file")
     ap.add_argument("other", nargs="?", help="compare: the edited file")
     ap.add_argument("--glossary")
     ap.add_argument("--variants")
     ap.add_argument("--lang", choices=["ar", "en", "auto"], default="auto")
+    ap.add_argument("--design", help="claims: descriptive|correlational|comparative|causal-comparative|cross-sectional|survey|qualitative|mixed|quasi-experimental|experimental, or the Arabic name")
+    ap.add_argument("--allow-after", action="store_true", help="xref: do not note tables/figures first mentioned after they appear")
     a = ap.parse_args()
     files = [a.file] + ([a.other] if a.command == "compare" else [])
     if a.command == "compare" and not a.other:
@@ -435,7 +689,7 @@ def main():
             sys.exit(f"File not found: {f}")
         if Path(f).suffix.lower() not in (".docx", ".txt", ".md"):
             sys.exit("Unsupported file type: use .docx, .txt or .md (convert PDFs to Word first).")
-    {"terms": cmd_terms, "style": cmd_style, "compare": cmd_compare}[a.command](a)
+    {"terms": cmd_terms, "style": cmd_style, "compare": cmd_compare, "claims": cmd_claims, "xref": cmd_xref}[a.command](a)
 
 
 if __name__ == "__main__":

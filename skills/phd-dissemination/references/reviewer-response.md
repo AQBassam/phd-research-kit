@@ -24,8 +24,30 @@ Arabic version:
 - Conflicting reviewers: state the conflict to the editor and explain the chosen resolution.
 - Never claim a change not made; the change map must match the tracked-changes manuscript.
 
-## Change map (for the editor)
-| Comment | Action | Location |
-|---|---|---|
-| R1.1 | Added power analysis | §3.2, [p. ?] |
-| R2.4 | Explained; no change (reason) | — |
+## Change map (for the editor) — a traceability matrix
+
+Every comment gets one row, and every row has a status. Build it before writing the letter, from the
+student's tracked-changes manuscript, and keep it in step with the letter.
+
+| Comment | Reviewer asked | Status | What changed | Location | Evidence |
+|---|---|---|---|---|---|
+| R1.1 | Justify sample size | **Done — نُفّذ** | Added a priori power analysis | §3.2, [p. ?] | tracked change |
+| R1.2 | Add a qualitative strand | **Declined with reason — اعتُذر عنه مع التعليل** | Explained scope; added to future research | §5.4 | — |
+| R2.4 | Clarify Table 3 | **Partly done — نُفّذ جزئياً** | Renamed columns; did not split the table (reason) | Table 3 | tracked change |
+| R2.5 | Cite X (2024) | **Pending — معلّق** | Student to read the paper first | — | — |
+
+Statuses: Done · Partly done · Declined with reason · Pending. The letter is not ready while any row is Pending.
+Before sending, check that every *Done* row has a tracked change at its location, and that no comment is missing
+from the matrix (count the comments in the decision letter).
+
+## When to concede and when to hold
+
+Concede, and change the manuscript, when the reviewer points to an error, a missing analysis, an unclear passage,
+or a source the paper should engage with: these are almost always right, whatever the tone. Hold your position only
+with a reason the editor can check: the data, the design, a source, the journal's scope. "We prefer our version" is
+not a reason. A reviewer who is wrong about a fact gets a polite correction with the evidence; one who asks for a
+different study gets the scope explanation and a sentence in the limitations. Never concede in the letter without
+changing the manuscript, and never claim a change you did not make.
+
+*The traceability matrix and concession rule adapt ideas from Academic Research Skills (Cheng-I Wu, CC BY-NC 4.0),
+rewritten for this kit. See `ATTRIBUTIONS.md`.*

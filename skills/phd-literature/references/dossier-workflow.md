@@ -63,7 +63,23 @@ readiness` checks them against each other and says READY or NOT READY.
   `lit_dossier.py` use the same rule, so they always agree on which studies are included. Every full-text exclusion has a reason in
   short, reusable wording ("wrong population", "not empirical", "duplicate of R0012", "retracted").
 - Claude may propose decisions with the criterion that drives each one; the student decides. If a
-  second screener checks a sample (recommended: 20 %), record agreement in the methods.
+  second screener checks a sample (recommended: 20 %), each screener decides **without seeing the other's
+  decisions**, in a separate file with the same columns (`record_id, stage, decision, reason, reviewer`). Then:
+
+  ```bash
+  python3 "$L/lit_dossier.py" agreement --a screening_A.csv --b screening_B.csv --stage title_abstract --out disagreements.csv
+  ```
+
+  It treats include and maybe as "advance" and exclude as "stop", and reports the 2×2 table, observed agreement,
+  Cohen's κ and PABAK (prevalence- and bias-adjusted κ). Report all three in the methods: when nearly all records
+  are excluded (prevalence below 10 %), κ is low even when the screeners agree on almost everything, and PABAK
+  shows that; the script prints a note when this applies. It lists every disagreement; resolve each one by
+  discussion and add a `consensus` row to `screening.csv`. There is no universal κ threshold: report the values and
+  how disagreements were resolved, and if agreement is low, refine the criteria and screen a new pilot sample.
+- **Seed check.** Before screening, mark the known studies used for the recall test (C4). If any of them is
+  excluded at title/abstract, stop: the criteria or their reading are wrong, not the studies.
+- **Near-miss recheck.** At full text, reread the exclusions with the weakest reasons ("unclear population",
+  "maybe not empirical") before closing the stage; record the second decision.
 - `lit_search.py dedupe` lists possible leftover duplicates (thesis + article versions).
 
 ## Stage 4 — Citation chasing to saturation

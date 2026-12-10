@@ -9,6 +9,7 @@ templates, counts, cross-checks the files against each other, and says what is m
   prisma     PRISMA 2020 flow counts from search_log + records + screening
   readiness  13-criterion gate: READY to move to the methodology chapter, or what is missing
   build      one Excel workbook of the whole dossier (readiness and PRISMA sheets first)
+  agreement  two screeners: observed agreement, Cohen's kappa and PABAK, and the records to resolve
 
 Examples:
   python3 lit_dossier.py init --dir my_review --lang ar
@@ -28,7 +29,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lit_search as ls  # noqa: E402
 
-VERSION = "1.3.0"
+VERSION = "1.5.0"
 
 TEMPLATES = OrderedDict([
     ("protocol.csv", (["item", "value"], [
@@ -620,6 +621,83 @@ def cmd_build(a):
     wb.save(out)
     print(f"Workbook: {out.resolve()}  ({len(wb.sheetnames)} sheets; readiness: {v})")
 
+
+# ---------------------------------------------------------------- agreement (two screeners)
+
+
+def cmd_agreement(a):
+    """Observed agreement, Cohen's kappa and PABAK for advance (include/maybe) vs exclude."""
+    import unicodedata
+    def rid(x):
+        x = re.sub(r"[\u200B-\u200F\u2060\uFEFF\u00A0]", "", unicodedata.normalize("NFKC", x or "")).strip()
+        return x.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
+
+    def load(path):
+        if not Path(path).exists():
+            ls.die(f"file not found: {path}")
+        rows = ls.read_csv(path, required=["record_id", "stage", "decision"])
+        inv, _ = ls.screening_problems(rows)
+        if inv:
+            ls.die(f"{path}: {len(inv)} row(s) outside the screening vocabulary, e.g. {inv[0]}")
+        out, clash, nr = {}, set(), []
+        for r in rows:
+            if r["stage"].strip() != a.stage or ls.FINAL_REVIEWER.search(r.get("reviewer") or ""):
+                continue
+            k, d = rid(r["record_id"]), r["decision"].strip()
+            if d == "not_retrieved":
+                nr.append(k)
+                continue
+            if k in out and out[k] != d:
+                clash.add(k)
+            out[k] = d
+        if clash:
+            ls.die(f"{path}: {len(clash)} record(s) have two different decisions from this reviewer at stage {a.stage}: "
+                   + " ".join(sorted(clash)[:10]) + ". Keep one decision per record per stage in each screener's file.")
+        return out, nr
+    (A, nrA), (B, nrB) = load(a.a), load(a.b)
+    nr = sorted(set(nrA) | set(nrB))
+    for k in nr:
+        A.pop(k, None)
+        B.pop(k, None)
+    common = sorted(set(A) & set(B))
+    only = sorted(set(A) ^ set(B))
+    if not common:
+        ls.die(f"no record screened by both reviewers at stage {a.stage} (check the stage name and that record_id values match)")
+    if nr:
+        print(f"Not retrieved (left out of the table, report separately): {len(nr)} record(s): {' '.join(nr[:10])}")
+    adv = lambda d: d in ("include", "maybe")
+    n11 = sum(adv(A[r]) and adv(B[r]) for r in common)
+    n10 = sum(adv(A[r]) and not adv(B[r]) for r in common)
+    n01 = sum(not adv(A[r]) and adv(B[r]) for r in common)
+    n00 = sum(not adv(A[r]) and not adv(B[r]) for r in common)
+    n = len(common)
+    po = (n11 + n00) / n
+    pe = ((n11 + n10) / n) * ((n11 + n01) / n) + ((n00 + n01) / n) * ((n00 + n10) / n)
+    kappa = (po - pe) / (1 - pe) if pe < 1 else None
+    pabak = 2 * po - 1
+    print(f"Screening agreement — stage {a.stage}: {n} record(s) screened by both"
+          + (f"; {len(only)} screened by only one reviewer (not counted): {' '.join(only[:10])}" if only else ""))
+    print(f"                    reviewer B advance   reviewer B exclude")
+    print(f"reviewer A advance  {n11:>18}   {n10:>18}")
+    print(f"reviewer A exclude  {n01:>18}   {n00:>18}")
+    ktxt = f"{kappa:.3f}" if kappa is not None else "undefined (both reviewers used one category only)"
+    print(f"Observed agreement = {po:.3f}; Cohen's kappa = {ktxt}; PABAK = {pabak:.3f}")
+    prev = ((n11 + n10) / n + (n11 + n01) / n) / 2      # mean share advanced by the two reviewers
+    if kappa is not None and (prev < 0.1 or prev > 0.9):
+        print("  Note: one decision dominates (prevalence effect), so kappa is deflated even when agreement is high. "
+              "Report all three values with the counts.")
+    dis = [r for r in common if adv(A[r]) != adv(B[r])]
+    if dis:
+        print(f"Disagreements to resolve ({len(dis)}): " + " ".join(dis[:30]) + (" ..." if len(dis) > 30 else ""))
+        print("  Resolve each by discussion and add one row per record with reviewer 'consensus' to screening.csv.")
+    if a.out:
+        with open(a.out, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["record_id", "stage", "reviewer_a", "reviewer_b"])
+            for r in dis:
+                w.writerow([r, a.stage, A[r], B[r]])
+        print(f"Written: {a.out}")
+
 # ---------------------------------------------------------------- CLI
 
 
@@ -630,14 +708,17 @@ def main():
     s = sub.add_parser("prisma"); s.add_argument("--dir", required=True)
     s = sub.add_parser("readiness"); s.add_argument("--dir", required=True)
     s.add_argument("--lang", dest="lang_override", help="override protocol languages, e.g. 'ar; en'")
+    s = sub.add_parser("agreement"); s.add_argument("--a", required=True, help="reviewer A screening CSV")
+    s.add_argument("--b", required=True, help="reviewer B screening CSV"); s.add_argument("--stage", default="title_abstract",
+                   choices=["title_abstract", "full_text"]); s.add_argument("--out", help="write disagreements to CSV")
     s = sub.add_parser("build"); s.add_argument("--dir", required=True); s.add_argument("--out", default="dossier.xlsx")
     s.add_argument("--lang", choices=["ar", "en"], default="en")
     a = p.parse_args()
-    if a.cmd != "init" and not Path(a.dir).is_dir():
+    if a.cmd not in ("init", "agreement") and not Path(a.dir).is_dir():
         print(f"STOP: folder not found: {a.dir}. Create it with: lit_dossier.py init --dir {a.dir}", file=sys.stderr)
         sys.exit(2)
     print(f"Environment: lit_dossier {VERSION}, Python {platform.python_version()}")
-    {"init": cmd_init, "prisma": cmd_prisma, "readiness": cmd_readiness, "build": cmd_build}[a.cmd](a)
+    {"init": cmd_init, "prisma": cmd_prisma, "readiness": cmd_readiness, "build": cmd_build, "agreement": cmd_agreement}[a.cmd](a)
 
 
 if __name__ == "__main__":

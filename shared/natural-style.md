@@ -4,8 +4,8 @@ The shared style reference for every skill that writes or edits prose the studen
 (phd-writing, phd-language, phd-scoping `problem`/`proposal`, phd-analysis `results`), and for
 phd-review when it critiques style. Patterns are machine-checked by `phd-language/scripts/text_lint.py
 style`, which reads them from `natural-style-patterns.csv`. That CSV is the single source for both the
-script and this document. Of the 32 pattern ids, 21 have regular expressions and are reported by
-`style`. Some others are covered elsewhere: B8 by `text_lint.py terms`, B12 by the connector counts, C1/C5 by the rhythm
+script and this document. Of the 38 pattern ids, 26 have regular expressions and are reported by
+`style`. Some others are covered elsewhere: A7 by `text_lint.py claims` (see `claim-strength.md`), B8 by `text_lint.py terms`, B12 by the connector counts, C1/C5 by the rhythm
 measures, and D6 by the Latin-comma check. B7, C2, C4 and D2–D4 are judged by reading.
 
 ## 1. What this is for, and what it is not for
@@ -43,6 +43,7 @@ Sources:
 
 - *Wikipedia: Signs of AI writing* (WikiProject AI Cleanup, advice page). Most English items in
   sections 3 to 6 come from it, reworded, with academic examples.
+- *academic-humanizer* (AIScientists-Dev, MIT): the ideas behind A7, A8, B13–B15, C6 and §5a, reworded and adapted to Arabic. See `ATTRIBUTIONS.md`.
 - The kit's `arabic-academic.md` (Arabic register norms).
 - The Arabic items are **the kit's editorial catalogue**: recurring calques, stock phrases and
   bureaucratic padding in Arabic academic prose, many of them from translation from English. No
@@ -68,6 +69,8 @@ Sources:
 | A4 | **Promotional tone** | «رائد»، «متميز»، «غني»، «آفاق رحبة» | groundbreaking, vibrant, rich, renowned, seamless | Neutral description; let numbers and findings carry the weight. |
 | A5 | **Formulaic "challenges and prospects" endings** | «وعلى الرغم من التحديات… إلا أن المستقبل يبشّر…» | Despite these challenges…, Future outlook | Name the specific limitations and what follows for the study's design or for future research. |
 | A6 | **Generic upbeat conclusion** | «وفي الختام، يتضح أن… يسهم في تحقيق التنمية المستدامة» | In conclusion, … paves the way for a brighter future | End on the paragraph's actual point, or on the implication for the research question. |
+| A7 | **Over-claiming:** wording stronger than the design or the evidence | «تؤدي إلى»، «أثبتت»، «تؤكد بما لا يدع مجالاً للشك» after a correlational design | proves, demonstrates conclusively, leads to (from correlations) | Match the verb to the design: `shared/claim-strength.md`. Checked by `text_lint.py claims --design`. |
+| A8 | **Novelty padding** | «لأول مرة»، «على حد علم الباحث»، «دراسة فريدة من نوعها» | to the best of our knowledge, the first study to, novel approach, unprecedented | A priority claim needs the search behind it: name the databases and date searched, or delete it. |
 
 ## 4. Vocabulary and constructions
 
@@ -85,6 +88,9 @@ Sources:
 | B10 | **Signposting inside paragraphs** | «دعونا نستعرض»، «وسنتناول الآن» | Let's explore, Now let's look at, Here's what you need to know | Do it instead of announcing it. *Exception:* the conventional roadmap paragraph at the start of a chapter («يتناول هذا الفصل…») is legitimate. |
 | B11 | **Stacked hedges** | «قد يُحتمل أن… إلى حدٍّ ما ربما» | may potentially, could possibly, somewhat arguably | One hedge, matched to the strength of evidence (`arabic-academic.md` § register). |
 | B12 | **Connector chains** | «علاوة على ذلك… بالإضافة إلى ذلك… فضلاً عن ذلك» in consecutive sentences; overuse of «حيث» | Additionally… Furthermore… Moreover… | Let the logic connect sentences; keep a connector only where the relation needs marking. |
+| B13 | **Empty intensifiers** | «دراسات عديدة»، «أبحاث كثيرة» with no citation | numerous studies, a growing body of research, extensive experiments | Cite them, or give the number («ثلاث دراسات (…)»). |
+| B14 | **Boilerplate emphasis flags** | «والجدير بالملاحظة أن»، «ومما يلفت الانتباه» at sentence start | Notably, Importantly, Interestingly, at sentence start | Delete the flag; if the point matters, its place in the paragraph shows it. |
+| B15 | **Hedging by vagueness** | «نوعاً ما»، «إلى حد ما»، «بشكل أو بآخر» | somewhat, to some extent, more or less | Replace with the limit itself: the value, the range, the condition under which it holds. A real hedge on an interpretation stays (§5a). |
 
 ## 5. Structure and rhythm
 
@@ -95,6 +101,29 @@ Sources:
 | C3 | **Echo summaries** | Paragraph-final «وبذلك يتضح أن…»، «وخلاصة القول…»، "In summary,", "Overall," restating the paragraph | Delete, or replace with the inference that is *not* yet stated. |
 | C4 | **Heading echo** | A heading followed by a one-line paragraph that repeats it | Start with the content. |
 | C5 | **Uniform paragraph length** | Coefficient of variation of paragraph length < 0.2 over ≥ 6 paragraphs | Let length follow content. |
+| C6 | **Citation dumping** | Four or more sources in one parenthesis with no word on what each shows | Split them by what each supports, or discuss the two or three that matter. A list is fine where the sentence really claims that all of them agree. |
+
+## 5a. Do not over-correct: keep these
+
+Removing patterns can damage a thesis as easily as improve it. Keep:
+
+- **Hedges that carry meaning.** One hedge on an interpretation («قد يُعزى ذلك إلى…»، "this may reflect") is
+  required by the design; removing it turns an interpretation into a finding. `text_lint.py compare` warns when an
+  edit reduces the number of hedges.
+- **Disciplinary terms**, even when they look like inflated vocabulary: «منظومة» in systems theory, *landscape* in
+  ecology, *robust* for a statistical estimator.
+- **Conventional structure**: the chapter roadmap paragraph, the limitations section, the formal acknowledgement of
+  a scale's authors, required phrases such as «حصلت الدراسة على موافقة لجنة الأخلاقيات».
+- **Exact quotations** and the student's own deliberate repetition of a key term (B8 is for drifting synonyms, not
+  for a term used consistently).
+- **Statistical reporting** in its required form (APA), even when it is formulaic.
+- **Facts that happen to match a pattern**: a dated historical first («استُخدم لأول مرة عام 1878»), a Likert anchor
+  quoted from the instrument («موافق إلى حد ما», "agree to some extent"), "somewhat skewed (skewness = 1.2)" where the
+  value is given, and a citation list after a sentence that really says all the listed sources agree (C6). The
+  script skips the first three; judge C6 by reading.
+- **The student's voice markers** in §8: preferred connectors, sentence length, first-person use if their field allows it.
+
+If a fix would change what the sentence claims, do not make it; flag it for the student instead.
 
 ## 6. Formatting and punctuation
 
