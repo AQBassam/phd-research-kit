@@ -1,0 +1,25 @@
+{
+ "status": "ok",
+ "message-type": "work",
+ "message": {
+  "title": [
+   "Inside the black box of classroom grading"
+  ],
+  "author": [
+   {
+    "family": "Black",
+    "given": "A."
+   }
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2009
+    ]
+   ]
+  },
+  "container-title": [
+   "Journal of Test Education"
+  ]
+ }
+}

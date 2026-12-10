@@ -1,0 +1,45 @@
+{
+ "meta": {
+  "count": 500,
+  "next_cursor": null
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W12",
+   "doi": "https://doi.org/10.9999/test.12",
+   "display_name": "Assessment literacy training: a meta-analysis",
+   "publication_year": 2023,
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Ravi Kumar"
+     }
+    }
+   ],
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of Test Education"
+    }
+   },
+   "type": "article",
+   "language": "en",
+   "cited_by_count": 120,
+   "is_retracted": false,
+   "abstract_inverted_index": {
+    "Synthetic": [
+     0
+    ],
+    "abstract": [
+     1
+    ],
+    "for": [
+     2
+    ],
+    "testing": [
+     3
+    ]
+   },
+   "referenced_works": []
+  }
+ ]
+}

@@ -53,3 +53,8 @@ id,request,expected_skill,cue
 48,"is my thesis consistent",phd-review,"""is my thesis consistent"""
 49,"prepare for my supervisor meeting",phd-planning,"""prepare for my supervisor meeting"""
 50,"which journal should I submit to",phd-dissemination,"""which journal"""
+55,«أريد مراجعة شاملة للدراسات السابقة قبل كتابة المنهجية»,phd-literature,«مراجعة شاملة للدراسات السابقة»
+56,"do a full literature review on teacher assessment literacy",phd-literature,"""full literature review"""
+57,«هل أنا جاهز للمنهجية بعد هذه الدراسات؟»,phd-literature,«هل أنا جاهز للمنهجية»
+58,"am I ready for methodology with these studies?",phd-literature,"""am I ready for methodology"""
+59,"get effect sizes from the previous studies I included",phd-literature,effect sizes

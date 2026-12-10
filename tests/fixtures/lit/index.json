@@ -1,0 +1,17 @@
+{
+ "https://api.openalex.org/works?cursor=*&filter=from_publication_date:2015-01-01,to_publication_date:2025-12-31&per-page=200&search=assessment+literacy&select=id,doi,display_name,publication_year,authorships,primary_location,type,language,cited_by_count,is_retracted,abstract_inverted_index,referenced_works": "r001.json",
+ "https://api.openalex.org/works?cursor=*&filter=language:en&per-page=200&search=teacher+assessment&select=id,doi,display_name,publication_year,authorships,primary_location,type,language,cited_by_count,is_retracted,abstract_inverted_index,referenced_works": "r002.json",
+ "https://api.openalex.org/works?cursor=*&filter=language:ar&per-page=200&search=%D8%A7%D9%84%D8%AB%D9%82%D8%A7%D9%81%D8%A9+%D8%A7%D9%84%D8%AA%D9%82%D9%8A%D9%8A%D9%85%D9%8A%D8%A9&select=id,doi,display_name,publication_year,authorships,primary_location,type,language,cited_by_count,is_retracted,abstract_inverted_index,referenced_works": "r003.json",
+ "https://api.openalex.org/works?cursor=*&per-page=2&search=assessment+literacy&select=id,doi,display_name,publication_year,authorships,primary_location,type,language,cited_by_count,is_retracted,abstract_inverted_index,referenced_works": "r004.json",
+ "https://api.openalex.org/works/W1?select=id,referenced_works": "r005.json",
+ "https://api.openalex.org/works/W2?select=id,referenced_works": "r006.json",
+ "https://api.openalex.org/works?cursor=*&filter=cites:W1&per-page=200&select=id,doi,display_name,publication_year,authorships,primary_location,type,language,cited_by_count,is_retracted,abstract_inverted_index,referenced_works": "r007.json",
+ "https://api.openalex.org/works?cursor=*&filter=cites:W2&per-page=200&select=id,doi,display_name,publication_year,authorships,primary_location,type,language,cited_by_count,is_retracted,abstract_inverted_index,referenced_works": "r008.json",
+ "https://api.openalex.org/works?filter=openalex_id:W10|W11&per-page=50&select=id,doi,display_name,publication_year,authorships,primary_location,type,language,cited_by_count,is_retracted,abstract_inverted_index,referenced_works": "r009.json",
+ "https://api.openalex.org/works/W10?select=id,referenced_works": "r010.json",
+ "https://api.openalex.org/works?cursor=*&filter=cites:W10&per-page=200&select=id,doi,display_name,publication_year,authorships,primary_location,type,language,cited_by_count,is_retracted,abstract_inverted_index,referenced_works": "r011.json",
+ "https://api.crossref.org/works/10.9999/test.1": "r012.json",
+ "https://api.crossref.org/works/10.9999/test.2": "r013.json",
+ "https://api.crossref.org/works/10.9999/test.10": "r014.json",
+ "https://api.crossref.org/works/10.9999/test.11": null
+}

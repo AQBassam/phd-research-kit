@@ -1,0 +1,9 @@
+record_id,stage,decision,reason
+R0001,title_abstract,include,
+R0001,full_text,include,
+R0002,full_text,include,
+R0003,full_text,exclude,wrong population
+R0004,title_abstract,exclude,retracted
+R0005,full_text,exclude,not empirical
+R0006,full_text,include,
+R0007,full_text,exclude,wrong outcome

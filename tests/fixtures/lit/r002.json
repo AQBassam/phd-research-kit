@@ -1,0 +1,89 @@
+{
+ "meta": {
+  "count": 2,
+  "next_cursor": null
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W2",
+   "doi": "https://doi.org/10.9999/test.2",
+   "display_name": "Measuring assessment literacy of in-service teachers",
+   "publication_year": 2020,
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sara Lee"
+     }
+    }
+   ],
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of Test Education"
+    }
+   },
+   "type": "article",
+   "language": "en",
+   "cited_by_count": 20,
+   "is_retracted": false,
+   "abstract_inverted_index": {
+    "Synthetic": [
+     0
+    ],
+    "abstract": [
+     1
+    ],
+    "for": [
+     2
+    ],
+    "testing": [
+     3
+    ]
+   },
+   "referenced_works": [
+    "https://openalex.org/W10"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W5",
+   "doi": "https://doi.org/10.9999/test.5",
+   "display_name": "Teacher assessment identity: a longitudinal study",
+   "publication_year": 2022,
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Lina Park"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ken Ito"
+     }
+    }
+   ],
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of Test Education"
+    }
+   },
+   "type": "article",
+   "language": "en",
+   "cited_by_count": 50,
+   "is_retracted": false,
+   "abstract_inverted_index": {
+    "Synthetic": [
+     0
+    ],
+    "abstract": [
+     1
+    ],
+    "for": [
+     2
+    ],
+    "testing": [
+     3
+    ]
+   },
+   "referenced_works": []
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+record_id,outcome,stat,m1,sd1,n1,m2,sd2,n2,t,n,f,r,or,or_lo,or_hi,a,b,c,d,eta2
+W1,literacy,means,103,5.5,50,100,4.5,50,,,,,,,,,,,,
+W2,literacy,t,,,30,,,30,2.84,,,,,,,,,,,
+W3,literacy,f2groups,,,40,,,40,,,6.25,,,,,,,,,
+W4,literacy,r,,,,,,,,100,,0.3,,,,,,,,
+W5,literacy,or,,,,,,,,,,,2.0,1.2,3.33,,,,,
+W6,practice,means,3.2,0.8,25,,,,,,,,,,,,,,,
+W7,practice,paired,,,,,,,3,25,,,,,,,,,,

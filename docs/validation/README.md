@@ -7,6 +7,7 @@ These are the reports behind every finding ID (A-xx, X-xx, N-xx) cited in `CHANG
 | `1-academic-review-v1.0.0.md` | Independent academic/methodological reviewer | 1.0.0 | 2 Critical, 13 Major, 27 Minor |
 | `2-adversarial-review-v1.0.0.md` | Independent adversarial reviewer ("prove it is not ready") | 1.0.0 | Not ready: 3 Critical, 17 Major, 16 Minor |
 | `3-independent-validation-v1.1.0.md` | Independent validator, not involved in building or fixing | 1.1.0 | Accept with conditions → conditions re-validated; the last one (LaTeX numbering) fixed afterwards |
+| `4-independent-validation-v1.3.0.md` | Independent validator of the literature dossier (V-xx findings) | 1.3.0 | Accept with conditions: 1 Critical, 6 Major, 7 Minor. All fixed with regression tests. This file is a faithful condensation of the report plus the fix map, not the unedited report |
 
 **Paths:** the reports mention working paths such as `/tmp/adv/` and `/tmp/val/`. Those were the reviewers' scratch folders and are not shipped. The inputs that matter are now in `tests/fixtures/`, and the checks are automated in `tests/run_all.py` and `tests/triggering/check_routing.py`. Version 1.2.0 was not re-reviewed by an independent agent; its evidence is the test suite (see `tests/EXPECTED.md`).
 

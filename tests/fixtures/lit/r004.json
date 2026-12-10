@@ -1,0 +1,93 @@
+{
+ "meta": {
+  "count": 4,
+  "next_cursor": "c2"
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W1",
+   "doi": "https://doi.org/10.9999/test.1",
+   "display_name": "Teacher assessment literacy in classroom practice",
+   "publication_year": 2018,
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Amal Rahman"
+     }
+    },
+    {
+     "author": {
+      "display_name": "John Smith"
+     }
+    }
+   ],
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of Test Education"
+    }
+   },
+   "type": "article",
+   "language": "en",
+   "cited_by_count": 10,
+   "is_retracted": false,
+   "abstract_inverted_index": {
+    "Synthetic": [
+     0
+    ],
+    "abstract": [
+     1
+    ],
+    "for": [
+     2
+    ],
+    "testing": [
+     3
+    ]
+   },
+   "referenced_works": [
+    "https://openalex.org/W2",
+    "https://openalex.org/W10",
+    "https://openalex.org/W11"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2",
+   "doi": "https://doi.org/10.9999/test.2",
+   "display_name": "Measuring assessment literacy of in-service teachers",
+   "publication_year": 2020,
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Sara Lee"
+     }
+    }
+   ],
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of Test Education"
+    }
+   },
+   "type": "article",
+   "language": "en",
+   "cited_by_count": 20,
+   "is_retracted": false,
+   "abstract_inverted_index": {
+    "Synthetic": [
+     0
+    ],
+    "abstract": [
+     1
+    ],
+    "for": [
+     2
+    ],
+    "testing": [
+     3
+    ]
+   },
+   "referenced_works": [
+    "https://openalex.org/W10"
+   ]
+  }
+ ]
+}

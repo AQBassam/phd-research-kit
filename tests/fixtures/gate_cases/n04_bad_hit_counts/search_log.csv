@@ -1,0 +1,7 @@
+﻿query_id,date,database,query,filters,hits_reported,retrieved,new_records,notes
+Q1,2026-12-10,OpenAlex,assessment literacy,"from_publication_date:2015-01-01,to_publication_date:2025-12-31",many,4,4,
+Q2,2026-12-10,OpenAlex,teacher assessment,language:en,2,2,1,
+Q3,2026-02-01,Dar Almandumah,الثقافة التقييمية AND معلم,,-5,2,2,imported from arabic.ris
+Q4,2026-02-02,ERIC (EBSCO),"""assessment literacy"" AND teacher*",,0,1,1,imported from eric.csv
+SNOW1,2026-12-10,OpenAlex citations,3 seed(s): R0001 R0006 R0008,both,503,3,3,backward 2 new; forward 1 new; not in OpenAlex: R0006 R0008
+SNOW2,2026-12-10,OpenAlex citations,1 seed(s): R0009,both,2,1,0,backward 0 new; forward 0 new

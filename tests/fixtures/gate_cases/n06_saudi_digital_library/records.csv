@@ -1,0 +1,12 @@
+﻿record_id,openalex_id,doi,title,authors,year,venue,type,language,cited_by,is_retracted,abstract,source,database,round,query_id,added_on
+R0001,W1,10.9999/test.1,Teacher assessment literacy in classroom practice,Amal Rahman; John Smith,2018,Journal of Test Education,article,en,10,no,Synthetic abstract for testing,search,OpenAlex,0,Q1,2026-12-10
+R0002,W2,10.9999/test.2,Measuring assessment literacy of in-service teachers,Sara Lee,2020,Journal of Test Education,article,en,20,no,Synthetic abstract for testing,search,OpenAlex,0,Q1,2026-12-10
+R0003,W3,10.9999/test.3,Feedback cultures in secondary schools,Omar Haddad,2016,Journal of Test Education,article,en,30,no,Synthetic abstract for testing,search,OpenAlex,0,Q1,2026-12-10
+R0004,W4,10.9999/test.4,A fabricated study of grading practices,X. Fake,2019,Journal of Test Education,article,en,40,yes,Synthetic abstract for testing,search,OpenAlex,0,Q1,2026-12-10
+R0005,W5,10.9999/test.5,Teacher assessment identity: a longitudinal study,Lina Park; Ken Ito,2022,Journal of Test Education,article,en,50,no,Synthetic abstract for testing,search,OpenAlex,0,Q2,2026-12-10
+R0006,,,Teacher feedback study R0006,الهنائي، سالم,2021,مجلة العلوم التربوية التجريبية,article,,,,,manual,المكتبة الرقمية السعودية,0,Q3,2026-12-10
+R0007,,,Teacher feedback study R0007,البلوشي، مريم,2019,,dissertation,,,,,manual,المكتبة الرقمية السعودية,0,Q3,2026-12-10
+R0008,,,Assessment literacy of Gulf teachers: a survey,Nadia Saleh,2021,Gulf Education Review,article,,,,,manual,ERIC (EBSCO),0,Q4,2026-12-10
+R0009,W10,10.9999/test.10,Classroom assessment: foundations,Paul Black,2015,Journal of Test Education,article,en,100,no,Synthetic abstract for testing,backward,OpenAlex,1,SNOW1,2026-12-10
+R0010,W11,10.9999/test.11,Formative assessment and self-regulation,Mia Chen,2017,Journal of Test Education,article,en,110,no,Synthetic abstract for testing,backward,OpenAlex,1,SNOW1,2026-12-10
+R0011,W12,10.9999/test.12,Assessment literacy training: a meta-analysis,Ravi Kumar,2023,Journal of Test Education,article,en,120,no,Synthetic abstract for testing,forward,OpenAlex,1,SNOW1,2026-12-10

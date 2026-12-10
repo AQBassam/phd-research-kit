@@ -47,3 +47,22 @@ The `inspect` command prints column names and counts but no individual values fr
 
 **Arabic summary — خلاصة بالعربية**
 في المسار المحلي تبقى البيانات الخام على جهازك، ولا يرى Claude إلا المخرجات المجمّعة التي تلصقها (متوسطات ونتائج اختبارات). هذا المسار يحمي البيانات من الرفع، لكنه لا يُغني عن الالتزام بشروط الموافقة المؤسسية في التخزين والوصول ومدة الاحتفاظ.
+
+## Literature searching on your computer — البحث في الأدبيات على جهازك
+
+The literature scripts handle no participant data; they run locally because they need internet access
+to OpenAlex and Crossref, which a sandboxed session may not have. Same setup as above, then:
+
+```bash
+cd "C:\Users\me\thesis\literature"          # your dossier folder
+python <kit>/skills/phd-literature/scripts/lit_dossier.py init --dir . --lang ar
+python <kit>/skills/phd-literature/scripts/lit_search.py --mailto you@uni.edu search --query "\"assessment literacy\" AND teacher" --from 2015 --to 2025 --query-id Q1
+python <kit>/skills/phd-literature/scripts/lit_search.py recall
+python <kit>/skills/phd-literature/scripts/lit_dossier.py readiness --dir .
+```
+Global options (`--mailto`, `--save-fixtures`) go **before** the command name. Add
+`--save-fixtures responses` to keep every raw response: anyone can later replay your searches with
+`--fixtures responses` and get the same records (useful for your examiners). Paste the printed summaries
+to Claude; share the CSV files when you want Claude to draft the matrix, appraisal or gaps.
+
+في هذه المرحلة لا توجد بيانات مشاركين؛ سبب التشغيل المحلي هو حاجة البحث إلى الإنترنت فقط. احتفظ بمجلد `responses` فهو دليل قابلية إعادة البحث.

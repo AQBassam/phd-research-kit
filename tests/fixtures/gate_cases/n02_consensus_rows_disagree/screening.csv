@@ -1,0 +1,15 @@
+﻿record_id,stage,decision,reason,reviewer
+R0001,title_abstract,include,,B
+R0001,full_text,include,,B
+R0002,full_text,exclude,retracted,B
+R0003,full_text,exclude,wrong population,B
+R0004,title_abstract,exclude,,B
+R0005,full_text,exclude,not empirical,B
+R0006,full_text,include,,B
+R0007,full_text,exclude,wrong outcome,B
+R0008,full_text,include,,B
+R0009,full_text,include,,B
+R0010,full_text,exclude,not empirical,B
+R0011,full_text,exclude,wrong population,B
+R0001,full_text,exclude,wrong population,consensus
+R0001,full_text,include,,consensus

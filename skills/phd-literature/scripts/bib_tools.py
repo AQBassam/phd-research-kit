@@ -310,7 +310,9 @@ def norm_text(t):
 
 def norm_doi(d):
     d = (d or "").strip().lower()
-    return re.sub(r"^(https?://(dx\.)?doi\.org/|doi:\s*)", "", d)
+    d = re.sub(r"^(https?://)?(www\.)?(dx\.)?doi\.org/", "", d)
+    d = re.sub(r"^doi:\s*", "", d)
+    return d.rstrip(".,;")
 
 
 def first_author_key(e):

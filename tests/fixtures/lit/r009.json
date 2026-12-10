@@ -1,0 +1,84 @@
+{
+ "meta": {
+  "count": 2,
+  "next_cursor": null
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W10",
+   "doi": "https://doi.org/10.9999/test.10",
+   "display_name": "Classroom assessment: foundations",
+   "publication_year": 2015,
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Paul Black"
+     }
+    }
+   ],
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of Test Education"
+    }
+   },
+   "type": "article",
+   "language": "en",
+   "cited_by_count": 100,
+   "is_retracted": false,
+   "abstract_inverted_index": {
+    "Synthetic": [
+     0
+    ],
+    "abstract": [
+     1
+    ],
+    "for": [
+     2
+    ],
+    "testing": [
+     3
+    ]
+   },
+   "referenced_works": [
+    "https://openalex.org/W1"
+   ]
+  },
+  {
+   "id": "https://openalex.org/W11",
+   "doi": "https://doi.org/10.9999/test.11",
+   "display_name": "Formative assessment and self-regulation",
+   "publication_year": 2017,
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Mia Chen"
+     }
+    }
+   ],
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of Test Education"
+    }
+   },
+   "type": "article",
+   "language": "en",
+   "cited_by_count": 110,
+   "is_retracted": false,
+   "abstract_inverted_index": {
+    "Synthetic": [
+     0
+    ],
+    "abstract": [
+     1
+    ],
+    "for": [
+     2
+    ],
+    "testing": [
+     3
+    ]
+   },
+   "referenced_works": []
+  }
+ ]
+}

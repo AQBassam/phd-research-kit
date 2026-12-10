@@ -1,6 +1,6 @@
 ---
 name: phd-literature
-description: Finding and synthesising the literature for PhD/graduate research in Arabic or English — searching for recent studies, mapping agreements, debates and research gaps, grouping studies by theme, 5-line summaries of papers, side-by-side comparison of theories or models, synthesis matrices, systematic and scoping review protocols (PRISMA 2020, PRISMA-ScR), and auditing or de-duplicating .bib/.ris libraries. Use for "find studies on", "what does the literature say", "summarize this paper", "compare theories", "research gap in", "synthesis matrix", "PRISMA", "clean my bibliography", or «ابحث عن دراسات»، «الدراسات السابقة حول»، «لخّص الورقة»، «الفجوة البحثية»، «قارن بين النظريات»، «مصفوفة الدراسات»، «مراجعة منهجية». Not for: writing the literature-review chapter prose from notes (phd-writing), choosing a thesis topic (phd-scoping), formatting a reference list (phd-review).
+description: Finding and synthesising the literature for PhD/graduate research in Arabic or English — searching for studies, mapping agreements, debates and gaps, themes, 5-line paper summaries, comparing theories, synthesis matrices, systematic and scoping review protocols (PRISMA 2020), cleaning .bib/.ris libraries, and a full literature dossier (logged searches, recall check, citation chasing, retraction checks, appraisal, instruments, effect sizes) with a readiness gate before methodology. Use for "find studies on", "what does the literature say", "summarize this paper", "compare theories", "research gap in", "synthesis matrix", "PRISMA", "clean my bibliography", "full literature review", "am I ready for methodology", or «ابحث عن دراسات»، «الدراسات السابقة حول»، «لخّص الورقة»، «الفجوة البحثية»، «مصفوفة الدراسات»، «مراجعة منهجية»، «مراجعة شاملة للدراسات السابقة»، «هل أنا جاهز للمنهجية». Not for: chapter prose (phd-writing), topic choice (phd-scoping), formatting references (phd-review).
 ---
 
 # PhD Literature — الأدبيات والدراسات السابقة
@@ -25,6 +25,8 @@ Choose from the student's wording. If two modes fit, run the narrower first.
 | **matrix** | synthesis matrix / مصفوفة | Table or .xlsx/.csv of papers × dimensions |
 | **protocol** | systematic / scoping review / PRISMA | Protocol: question, criteria, strings, screening plan, flow-diagram placeholders |
 | **library** | clean my .bib / duplicates / missing fields | Run `scripts/bib_tools.py`; report (and cleaned file only on request) |
+| **dossier** | comprehensive / complete literature review, everything I need before methodology, am I ready to move on / مراجعة شاملة، ملف الدراسات السابقة، هل أنا جاهز للمنهجية | The literature dossier: 7 stages, readiness gate, workbook, handoff to phd-design |
+| **effects** | effect sizes from previous studies / convert means or t to d / أحجام الأثر من الدراسات السابقة | `scripts/effect_sizes.py` conversions with CIs + a planning value for `sample_size.py` |
 
 ## Mode procedures
 
@@ -74,9 +76,44 @@ python3 "$S" matrix "/path/library.ris" --out "/path/matrix.csv"
 ```
 Duplicates are only works with the same DOI, or the same title + year + first author + entry type. Works that share a title but differ in author or type (common for Arab-university theses) are listed as "same title, different works" and never merged. `--apply` fills empty fields only and never changes author, title or year; show the student the merge log. Report the audit in plain language; never fill missing fields by guessing (R1) — offer to look up each missing DOI by web search and add only what is found.
 
+### dossier
+The stage that turns "I read a lot" into "I can defend every methodological choice". Follow
+`references/dossier-workflow.md` stage by stage; do not skip ahead to synthesis before the search is
+documented.
+1. **Set up** in the student's folder: `python3 "$L/lit_dossier.py" init --dir "<folder>/literature" --lang ar|en`
+   (`L` = this skill's `scripts`). Fill protocol.csv and concepts.csv with the student (bilingual terms;
+   a role per concept). Ask for 5–10 known studies **before** any search.
+2. **Search** with `lit_search.py search` (OpenAlex) and `import` (exports from Scopus/WoS/ERIC/ProQuest and
+   Arabic databases, with the hit count). Run `recall` after the first round and iterate below 90 %.
+   If the shell has no internet (STOP: cannot reach / HTTP 403), follow `references/openalex-api.md`
+   § fallback and say that the reportable log must come from a local run.
+3. **Screen** (student decides), **snowball** round by round to saturation, **verify** the includes.
+4. **Extract and appraise** from full texts (`references/appraisal-tools.md`), inventory instruments,
+   extract reported statistics and run `effect_sizes.py batch` + `summary --outcome`.
+5. **Synthesise** (themes/map), write gaps with their evidence searches, fill handoff.csv.
+6. **Gate**: `lit_dossier.py readiness --dir …`; report each criterion in the student's language, the
+   three FAILs to fix first, and what the gate cannot judge. Then `lit_dossier.py build --out dossier.xlsx
+   --lang ar|en` and `lit_dossier.py prisma` for the flow-diagram numbers.
+When READY, tell the student phd-design reads handoff.csv, instruments.csv and effects.csv.
+
+Never write a cell the sources do not support: unknown values are `[missing]`; screening, appraisal and
+handoff are proposals the student confirms (R1, R2, R11).
+
+### effects
+```bash
+E="<skill base>/scripts/effect_sizes.py"
+python3 "$E" means --m1 103 --sd1 5.5 --n1 50 --m2 100 --sd2 4.5 --n2 50   # d, g, CIs (Borenstein et al., 2009)
+python3 "$E" t --t 2.84 --n1 30 --n2 30 ;  python3 "$E" r --r .30 --n 100 ;  python3 "$E" or --or 2 --lo 1.2 --hi 3.33
+python3 "$E" batch --in effects_input.csv --out effects.csv ;  python3 "$E" summary --in effects.csv --outcome NAME
+```
+Copy statistics exactly as printed in the paper (note the table/page). Paired-design dz is reported
+separately from independent-groups d. The summary is a planning guide (lower quartile when k ≥ 4),
+not a meta-analysis; hand the value to phd-design `sample_size.py`.
+
 ## Quality bar
 
 - Each study listed was actually seen in a tool result or file this session.
 - Recency claims carry a search date.
 - Arabic literature was searched (or its absence explained) when the context is Arab/Gulf.
+- Dossier work: every number in the readiness report comes from the script, not from Claude's count.
 - The output ends with what the student should do next in their review, in one or two lines.

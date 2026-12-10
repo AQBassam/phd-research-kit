@@ -1,0 +1,25 @@
+{
+ "status": "ok",
+ "message-type": "work",
+ "message": {
+  "title": [
+   "Teacher Assessment Literacy in Classroom Practice"
+  ],
+  "author": [
+   {
+    "family": "Rahman",
+    "given": "A."
+   }
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2018
+    ]
+   ]
+  },
+  "container-title": [
+   "Journal of Test Education"
+  ]
+ }
+}

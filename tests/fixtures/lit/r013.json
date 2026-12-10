@@ -1,0 +1,31 @@
+{
+ "status": "ok",
+ "message-type": "work",
+ "message": {
+  "title": [
+   "Measuring assessment literacy of in-service teachers"
+  ],
+  "author": [
+   {
+    "family": "Lee",
+    "given": "A."
+   }
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2020
+    ]
+   ]
+  },
+  "container-title": [
+   "Journal of Test Education"
+  ],
+  "updated-by": [
+   {
+    "type": "retraction",
+    "DOI": "10.9999/notice"
+   }
+  ]
+ }
+}

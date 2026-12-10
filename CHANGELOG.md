@@ -1,5 +1,67 @@
 # Changelog
 
+## 1.3.0 — 2026-12-10
+
+The literature stage, rebuilt as a **literature dossier**: a folder of linked files that ends in a readiness gate and a handoff to the methodology chapter.
+
+- **`lit_search.py`** (new, standard library only):
+  - `search`: OpenAlex, with every run logged (date, exact string, filters, hits reported, retrieved, new).
+  - `import`: RIS/BibTeX/CSV exports from other databases, including Arabic ones, with the hit count the database showed.
+  - `snowball`: backward and forward citation chasing from full-text includes, round by round to saturation.
+  - `verify`: checks the DOI against Crossref (title, year, first author) and flags retractions from OpenAlex `is_retracted` and Crossref notices.
+  - `recall`: what share of the studies the student already knew the searches found.
+  - `export` (RIS) and `dedupe` (report only).
+  - Records are de-duplicated by DOI, or by title + year + first author. Empty fields are filled only from a database response.
+  - `--save-fixtures` stores raw responses; `--fixtures` replays them offline.
+- **`lit_dossier.py`** (new):
+  - `init`: creates 13 template files.
+  - `prisma`: PRISMA 2020 counts, with citation searching under "other methods".
+  - `readiness`: a 13-criterion gate (protocol, sources including Arabic, search log, recall ≥ 90 % on ≥ 5 known studies, snowball saturation, screening with reasons, verification and retractions, extraction matrix, appraisal, instruments inventory, effect sizes, evidence-backed gaps, methodology handoff). Verdict READY or NOT READY, with a fix for each failure.
+  - `build`: Excel workbook, RTL with Arabic sheet names and statuses under `--lang ar`.
+- **`effect_sizes.py`** (new):
+  - Converts means/SDs, t, F, paired t, r, odds ratios and η² to d, g, r and f with 95 % CIs, using Borenstein et al. (2009).
+  - `batch` converts a whole extraction file. `summary --outcome` gives a planning value for `sample_size.py`: the lower quartile when k ≥ 4, otherwise the smallest. Paired dz is kept separate from independent-groups d.
+- **phd-literature**:
+  - New `dossier` and `effects` modes, and new references `dossier-workflow.md` (7 stages + gate), `appraisal-tools.md` (RoB 2, ROBINS-I, JBI, AXIS, CASP, MMAT, AACODS, COSMIN) and `openalex-api.md` (URL patterns and a fetch-tool fallback with its limits).
+  - The description adds dossier triggers (988 characters).
+- **phd-design**: sampling, instrument and framework modes now start from the dossier's `effects.csv`, `instruments.csv` and `handoff.csv` when they exist.
+- **shared/local-run-guide.md**: new section on running the literature scripts locally.
+- **Tests**:
+  - `run_all.py` grows from 56 to 80 cases (106 after the validation fixes), all passing: 9 effect-size cases against Borenstein's worked example and pingouin, 10 offline-replay `lit_search` cases, and 5 `lit_dossier` cases (READY 13/13; NOT READY with 8 named failures; PRISMA counts; Arabic workbook).
+  - Fixtures are synthetic. The DOI prefix 10.9999 is not a real registrant. The builders are `tests/fixtures/lit/make_fixtures.py` and `make_dossier.py`.
+  - `check_routing.py` grows to 57 cases, all passing.
+- **Independent validation** (`docs/validation/4-independent-validation-v1.3.0.md`):
+  - Verdict: accept with conditions. Formulas and API handling were confirmed correct, and 14 findings were reported.
+  - All 14 are fixed, and each has a regression test:
+    - V-01: a snowball round without seeds is now a STOP, and C5 requires a seeded round 1.
+    - V-02: screening vocabulary is strict, and reviewer disagreements fail C6 until a `consensus` row settles them.
+    - V-03: database names are normalised before counting, and an Arabic source must be an Arabic database.
+    - V-04: "not appraised" and unrecognised tools fail C9; missing roles fail C10. The tool names match as whole words.
+    - V-05: truncated forward chasing is logged and warned about.
+    - V-06: PRISMA uses the hits each database reported and shows how many records were not exported.
+    - V-07: paired dz is excluded from `summary --metric r` too.
+    - V-08: SD ≤ 0 and n < 2 are refused.
+    - V-09: tracebacks were replaced by STOP messages, and reversed OR confidence intervals are refused.
+    - V-10: a missing or empty import file is refused, and nothing is logged.
+    - V-11: the docstring shows the right option order, and wildcards trigger a warning.
+    - V-12: DOI URL forms are normalised, and DOIs are URL-encoded in request paths.
+    - V-13: no-DOI duplicates are compared on surname plus first initial.
+    - V-14: Crossref `update-to` notices are no longer called retractions; effects and handoff IDs must exist; C1 requires the protocol date.
+  - Year filters now use the documented `from_publication_date`/`to_publication_date`.
+  - Re-validation: all 14 confirmed fixed. Six new issues in the new checks (N-01 to N-06) were found and fixed, each with a test:
+    - N-01: a truncated snowball round no longer counts as saturation.
+    - N-02: contradictory consensus rows fail C6.
+    - N-03: one shared screening rule for both scripts.
+    - N-04: hit counts are validated.
+    - N-05: appraisal names and Arabic judgements are matched more reliably.
+    - N-06: two more Arabic databases are recognised.
+  - Third pass:
+    - R-01: a truncated earlier round now blocks C5 too. This exposed that the synthetic ready dossier itself had a truncated round, which is now corrected.
+    - R-02: a re-run replaces a truncated round.
+    - R-03: appraisal tool names are matched as whole words.
+  - The suite now has 106 cases, all passing.
+- **Limit**: live OpenAlex/Crossref calls were not exercised from the build environment, where those hosts are blocked. The offline fixtures follow the published response schemas.
+
 ## 1.2.1 — 2026-12-10
 
 Response to the independent assessment of 1.2.0.
