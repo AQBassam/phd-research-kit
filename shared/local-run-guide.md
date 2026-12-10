@@ -66,3 +66,43 @@ Global options (`--mailto`, `--save-fixtures`) go **before** the command name. A
 to Claude; share the CSV files when you want Claude to draft the matrix, appraisal or gaps.
 
 في هذه المرحلة لا توجد بيانات مشاركين؛ سبب التشغيل المحلي هو حاجة البحث إلى الإنترنت فقط. احتفظ بمجلد `responses` فهو دليل قابلية إعادة البحث.
+
+## Optional tools added in 1.6.0 — أدوات اختيارية أُضيفت في 1.6.0
+
+None of these is needed for the kit to work. Each one runs on your computer, and only files you choose are exchanged.
+
+**Do my references exist? — هل مراجعي موجودة فعلاً؟** (no extra install; needs internet)
+```bash
+python <kit>/skills/phd-review/scripts/ref_exists.py references.docx --mailto you@uni.edu --out ref_check.csv
+```
+It checks every entry against Crossref, OpenAlex and Semantic Scholar and gives VERIFIED, METADATA_MISMATCH,
+NOT_FOUND or UNREACHABLE. NOT_FOUND means "not found in these indexes", never "fabricated": Arabic sources are often
+indexed only in Dar Almandumah, Al Manhal or E-Marefa. Add `--save-fixtures responses` to keep the raw answers.
+An optional Semantic Scholar key (`SEMANTIC_SCHOLAR_API_KEY`) avoids its rate limit.
+
+**ASReview LAB (prioritised screening)** — `pip install asreview`, then `asreview lab`. Use
+`lit_dossier.py asreview-export` to make the file it imports, and `asreview-import` to bring the decisions back to
+`screening_log.csv`. Write the stopping rule in `protocol.csv` **before** screening.
+
+**PaperQA2 (evidence from your PDFs)** — needs Python 3.11+, `pip install paper-qa`, and an LLM API key (by default
+OpenAI). The PDF text is sent to the model provider you configure, so check your institution's policy first. See
+`skills/phd-literature/references/paperqa-guide.md`.
+
+**CAMeL Tools (Arabic morphology for `text_lint.py terms --morph camel`)** — needs Python 3.11 to 3.14 in its own
+environment:
+```bash
+python -m venv camelenv
+camelenv\Scripts\python -m pip install camel-tools        # macOS/Linux: camelenv/bin/python
+camelenv\Scripts\camel_data -i light
+camelenv\Scripts\python <kit>/skills/phd-language/scripts/text_lint.py terms chapter.docx --morph camel
+```
+The install brings in PyTorch and transformers (about 1 GB on disk), and the "light" data package is larger than its
+name suggests: {{CAMEL_SIZE}}. On some systems pip needs a Rust compiler to build one dependency. If anything is
+missing, the script says so in one line and uses its built-in rules.
+
+**QualCoder (qualitative coding)** — install it from its own site. `qual_exchange.py export-codebook` writes a
+REFI-QDA codebook (`.qdc`) that QualCoder, NVivo, ATLAS.ti and MAXQDA can import; `import-coded` reads QualCoder's
+"Report codes" CSV export. Export with **pseudonyms** as case or file names, never real names.
+
+هذه الأدوات كلها اختيارية، وتعمل على جهازك. وما يُرسل إلى خدمات خارجية (نصوص ملفات PDF في PaperQA2، ومدخلات المراجع في
+فحص الوجود) لا يتضمن بيانات مشاركين؛ ومع ذلك راجع سياسة جامعتك قبل إرسال نصوص غير منشورة إلى مزوّد نموذج لغوي.

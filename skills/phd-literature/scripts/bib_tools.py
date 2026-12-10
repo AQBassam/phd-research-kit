@@ -16,6 +16,11 @@ import argparse
 import csv
 import re
 import sys
+for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and pipes (P-01)
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 import unicodedata
 from pathlib import Path
 

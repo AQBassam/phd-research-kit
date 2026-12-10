@@ -1,0 +1,5 @@
+code,definition,theme,include_when,exclude_when,example,color
+عبء التصحيح,شكوى المعلم من الوقت الذي يستغرقه تصحيح المهام,الإصلاح المفروض,ذكر الوقت أو الجهد,شكوى عامة من العمل,«أقضي الليل في التصحيح» (م2),#E57373
+غياب التدريب,عدم تلقي تدريب على أدوات التقويم الجديدة,الإصلاح المفروض,ذكر التدريب صراحة,,«لم يدربنا أحد» (م1),
+Peer moderation,Teachers comparing marks with colleagues,Shared practice,Explicit comparison of grades,,"""We sit together and compare"" (P3)",#64B5F6
+Student voice,Students' views shaping assessment,,,,,

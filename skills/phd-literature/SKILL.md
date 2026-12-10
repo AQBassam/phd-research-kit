@@ -1,6 +1,6 @@
 ---
 name: phd-literature
-description: Finding and synthesising the literature for PhD/graduate research in Arabic or English — searching for studies, mapping agreements, debates and gaps, themes, 5-line paper summaries, comparing theories, synthesis matrices, systematic and scoping review protocols (PRISMA 2020), cleaning .bib/.ris libraries, and a full literature dossier (logged searches, recall check, citation chasing, retraction checks, appraisal, instruments, effect sizes) with a readiness gate before methodology. Use for "find studies on", "what does the literature say", "summarize this paper", "compare theories", "research gap in", "synthesis matrix", "PRISMA", "clean my bibliography", "full literature review", "am I ready for methodology", or «ابحث عن دراسات»، «الدراسات السابقة حول»، «لخّص الورقة»، «الفجوة البحثية»، «مصفوفة الدراسات»، «مراجعة منهجية»، «مراجعة شاملة للدراسات السابقة»، «هل أنا جاهز للمنهجية». Not for: chapter prose (phd-writing), topic choice (phd-scoping), formatting references (phd-review).
+description: Finding and synthesising the literature for PhD/graduate research (Arabic/English) — searching for studies, mapping agreements, debates and gaps, themes, 5-line paper summaries, comparing theories, synthesis matrices, systematic and scoping review protocols (PRISMA 2020), cleaning .bib/.ris libraries, and a literature dossier (logged searches, recall, citation chasing, retractions, appraisal, instruments, effect sizes; ASReview screening and PaperQA evidence bridges) with a readiness gate before methodology. Use for "find studies on", "what does the literature say", "summarize this paper", "compare theories", "research gap in", "synthesis matrix", "PRISMA", "clean my bibliography", "full literature review", "am I ready for methodology", or «ابحث عن دراسات»، «الدراسات السابقة حول»، «لخّص الورقة»، «الفجوة البحثية»، «مصفوفة الدراسات»، «مراجعة منهجية»، «مراجعة شاملة للدراسات السابقة»، «هل أنا جاهز للمنهجية». Not for: chapter prose (phd-writing), topic choice (phd-scoping), formatting references (phd-review).
 ---
 
 # PhD Literature — الأدبيات والدراسات السابقة
@@ -87,9 +87,16 @@ documented.
    Arabic databases, with the hit count). Run `recall` after the first round and iterate below 90 %.
    If the shell has no internet (STOP: cannot reach / HTTP 403), follow `references/openalex-api.md`
    § fallback and say that the reportable log must come from a local run.
-3. **Screen** (student decides; known seed studies must not be excluded), and if a second screener works on a sample, run `lit_dossier.py agreement --a … --b … --stage …` and report observed agreement, κ and PABAK with how disagreements were resolved (`references/dossier-workflow.md` § Stage 3). Then **snowball** round by round to saturation and **verify** the includes.
+3. **Screen** (student decides; known seed studies must not be excluded). For large title/abstract sets the
+   student may use **ASReview LAB** to order the records (`asreview-export` / `asreview-import`; dossier-workflow
+   § Prioritised screening): it only orders them, every decision stays the student's, and a stopping rule must be
+   written in protocol.csv before screening starts and reported in the methods. If a second screener works on a sample, run `lit_dossier.py agreement --a … --b … --stage …` and report observed agreement, κ and PABAK with how disagreements were resolved (`references/dossier-workflow.md` § Stage 3). Then **snowball** round by round to saturation and **verify** the includes.
 4. **Extract and appraise** from full texts (`references/appraisal-tools.md`), inventory instruments,
-   extract reported statistics and run `effect_sizes.py batch` + `summary --outcome`.
+   extract reported statistics and run `effect_sizes.py batch` + `summary --outcome`. Optionally, **PaperQA2**
+   on the included PDFs only (`paperqa-manifest`, then `paperqa-import`; `references/paperqa-guide.md`): its
+   passages arrive tagged [غير متحقق] and enter the matrix only after the student confirms the page (R1, R7).
+   The PDFs' text goes to the student's model provider: never with participant data, and only PDFs the student
+   may process that way.
 5. **Synthesise** (themes/map), write gaps with their evidence searches, fill handoff.csv.
 6. **Gate**: `lit_dossier.py readiness --dir …`; report each criterion in the student's language, the
    three FAILs to fix first, and what the gate cannot judge. Then `lit_dossier.py build --out dossier.xlsx

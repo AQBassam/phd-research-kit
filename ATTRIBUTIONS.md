@@ -1,6 +1,6 @@
 # Attributions — الإسناد
 
-The PhD Research Kit is MIT-licensed (`LICENSE`). Version 1.5.0 adapts **ideas** from the open projects below.
+The PhD Research Kit is MIT-licensed (`LICENSE`). Versions 1.5.0 and 1.6.0 adapt **ideas** from the open projects below and exchange files with some of them.
 All wording, examples, Arabic adaptations and code in this kit were written for it. No text or code was copied
 from a project whose license does not allow it; projects under non-commercial (NC) licenses were used for ideas
 only, which copyright does not cover, and are credited here as a matter of scholarly practice.
@@ -12,6 +12,21 @@ only, which copyright does not cover, and are credited here as a matter of schol
 | [medical-research-skills](https://github.com/aipoch/medical-research-skills) | aipoch | MIT | Ideas for a blind-review sanitiser and a figure/table reference checker | `phd-dissemination/scripts/blind_check.py`; `text_lint.py xref` |
 | [AcademicForge](https://github.com/HughYau/AcademicForge) | HughYau | MIT | The catalogue of academic skill repositories was used to find other projects; nothing was taken into the kit | — |
 | [Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) | WikiProject AI Cleanup | CC BY-SA 4.0 | Ideas for the English items in the natural-style catalogue (credited since 1.4.0) | `shared/natural-style.md` |
+
+## Added in 1.6.0 (verified 2026-12-10)
+
+Code was written for the kit in every case. For the GPL/LGPL/AGPL projects the kit only reads or writes the files
+they exchange (CSV, XML); no code was copied and nothing of theirs is bundled.
+
+| Project | Version checked | License | What the kit took | Where |
+|---|---|---|---|---|
+| [RefChecker](https://github.com/markrussinovich/refchecker) (Mark Russinovich) | 3.1.21 | MIT | Ideas: verdict classes for a reference that exists, differs or is not found; the rule that fewer than 60% of cited authors matching (3+ authors) is a mismatch; suggesting the indexed value as a labelled correction. Its CLI is described as an optional second check | `phd-review/scripts/ref_exists.py`, `references/ref-existence.md` |
+| [CheckIfExist](https://github.com/zabbonat/References-Validation) (zabbonat; arXiv 2602.15871) | main, 2026 | MIT | Ideas: querying Crossref, Semantic Scholar and OpenAlex in turn, and reporting which fields differ | `ref_exists.py` |
+| [ASReview LAB](https://github.com/asreview/asreview) (Utrecht University) | 3.1 | Apache-2.0 | File interchange only: the kit writes a CSV that ASReview imports and reads ASReview's export columns (`asreview_label`, `asreview_time`) | `lit_dossier.py asreview-export`, `asreview-import` |
+| [CAMeL Tools](https://github.com/CAMeL-Lab/camel_tools) (NYU Abu Dhabi) | 1.6.0 | MIT | Called as an optional library (morphological analyser, normalisation) when the student has installed it; not bundled | `text_lint.py terms --morph camel` |
+| [PaperQA2](https://github.com/Future-House/paper-qa) (FutureHouse) | v2026.08.12 | Apache-2.0 | File interchange only: a manifest CSV in its documented columns, and a short export script the student runs; answers come back as unverified evidence | `lit_dossier.py paperqa-manifest`, `paperqa-import`; `phd-literature/references/paperqa-guide.md` |
+| [QualCoder](https://github.com/ccbogel/QualCoder) (Colin Curtain) | 4.0 | LGPL-3.0 | File interchange only: reads its "Report codes" CSV export; nothing copied | `phd-analysis/scripts/qual_exchange.py import-coded` |
+| REFI-QDA Codebook standard (qdasoftware.org) | Codebook.xsd 1.0 | Open standard | The kit writes `.qdc` files in the published codebook schema. The XSD was read from a public mirror in openqda/refi-tools (that repository is AGPL; only the standard schema was used for validation, and it is not bundled) | `qual_exchange.py export-codebook` |
 
 ## Reviewed and not used
 

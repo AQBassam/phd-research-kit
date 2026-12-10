@@ -2,7 +2,7 @@
 """text_lint.py — terminology consistency and academic style checks (Arabic/English).
 
 Usage:
-  python3 text_lint.py terms chapter.docx [--glossary thesis-profile.md] [--variants variants.csv]
+  python3 text_lint.py terms chapter.docx [--glossary thesis-profile.md] [--variants variants.csv] [--morph camel]
   python3 text_lint.py style chapter.docx [--lang ar|en|auto]
   python3 text_lint.py compare before.docx after.docx [--glossary thesis-profile.md]
   python3 text_lint.py claims chapter.docx --design correlational
@@ -14,6 +14,10 @@ terms: reports competing variants of the same concept, with counts and the
          - --variants CSV: preferred,variant1|variant2|...
          - --glossary thesis-profile.md: rows of the "Glossary overrides" table are
            treated as preferred terms (reported if found alongside built-in variants)
+       --morph camel: when CAMeL Tools (MIT, NYU Abu Dhabi) and its light data are installed,
+           Arabic tokens are also matched by lemma, so inflected forms beyond the built-in
+           suffix rules are found (duals, attached pronouns). Without it, one line says the
+           built-in rules were used and the check continues.
 style: long sentences, «يتم» passives, overused connectors, Eastern numerals,
        informal English, doubled words, plus the natural-style patterns of
        shared/natural-style.md (read from shared/natural-style-patterns.csv) and
@@ -31,9 +35,15 @@ xref:  tables and figures: numbering gaps/duplicates/order, captions never cited
 """
 import argparse
 import csv
+import os
 import re
 import statistics
 import sys
+for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and pipes (P-01)
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 import zipfile
 from collections import Counter
 from pathlib import Path
@@ -149,29 +159,92 @@ def load_sets(a):
     return uniq, preferred
 
 
+NOMINAL = {"noun", "noun_prop", "noun_quant", "noun_num", "adj", "adj_comp", "adj_num"}
+
+
+def camel_matcher():
+    """(lemmas(token) -> set, normaliser) from CAMeL Tools, or (None, reason) if it cannot be used."""
+    if os.environ.get("PHDKIT_DISABLE_CAMEL"):
+        return None, "disabled for this run"
+    try:
+        from camel_tools.morphology.analyzer import Analyzer
+        from camel_tools.morphology.database import MorphologyDB
+        from camel_tools.utils.dediac import dediac_ar
+        from camel_tools.utils.normalize import normalize_alef_ar, normalize_alef_maksura_ar, normalize_teh_marbuta_ar
+    except ImportError:
+        return None, "camel_tools is not installed (pip install camel-tools)"
+    try:
+        analyzer = Analyzer(MorphologyDB.builtin_db())
+    except Exception as e:  # data not downloaded, or a broken install
+        return None, f"its data is not installed ({type(e).__name__}; run: camel_data -i light)"
+
+    def nz(x):
+        return normalize_teh_marbuta_ar(normalize_alef_maksura_ar(normalize_alef_ar(dediac_ar(x))))
+    cache = {}
+
+    def lemmas(tok):
+        if tok not in cache:
+            cache[tok] = {nz(an["lex"]) for an in analyzer.analyze(tok) if an.get("lex") and an.get("pos") in NOMINAL}
+        return cache[tok]
+    return lemmas, nz
+
+
+def lemma_hits(term, para_tokens, lemmas):
+    """Number of places where the term's words appear in sequence, matched by lemma; and the surface forms."""
+    words = re.findall(f"[{AR}]+", term)
+    want = [lemmas(w) for w in words]
+    if not words or not all(want):
+        return 0, []
+    n, forms, k = 0, [], len(words)
+    for i in range(len(para_tokens) - k + 1):
+        win = para_tokens[i:i + k]
+        if all(lemmas(t) & w for t, w in zip(win, want)):
+            n += 1
+            forms.append(" ".join(win))
+    return n, forms
+
+
 def cmd_terms(a):
     text = read_text(a.file)
     paras = [norm(p) for p in text.split("\n")]
     sets, preferred = load_sets(a)
     found_any = False
+    lemmas = None
+    if a.morph == "camel":
+        lemmas, why = camel_matcher()
+        if lemmas is None:
+            print(f"Morphology: CAMeL Tools not used — {why}. The built-in suffix rules were used.")
+        else:
+            print("Morphology: CAMeL Tools lemma matching is on (in addition to the built-in suffix rules).")
+            raw_tokens = [re.findall(f"[{AR}]+", p) for p in text.split("\n")]
     print(f"File: {a.file} — {len(paras)} paragraphs\n")
     for s in sets:
         counts = {}
         for term in s:
             rx = term_regex(term)
-            locs = [i + 1 for i, p in enumerate(paras) if rx.search(p)]
-            n = sum(len(rx.findall(p)) for p in paras)
+            per = [len(rx.findall(p)) for p in paras]
+            extra = []
+            if lemmas and re.search(f"[{AR}]", term):
+                for i, toks in enumerate(raw_tokens):
+                    k, forms = lemma_hits(term, toks, lemmas)
+                    if k > per[i]:
+                        extra += [f for f in forms if not rx.search(norm(f))]
+                        per[i] = k
+            locs = [i + 1 for i, k in enumerate(per) if k]
+            n = sum(per)
             if n:
-                counts[term] = (n, locs)
+                counts[term] = (n, locs, sorted(set(extra)))
         if len(counts) > 1:
             found_any = True
             pref = next((t for t in s if norm(t) in preferred), None)
             label = " (glossary)" if pref else " (most frequent — not set in glossary)"
             pref = pref or max(counts, key=lambda t: counts[t][0])
             print(f"● Competing variants — preferred: «{pref}»{label}")
-            for t, (n, locs) in sorted(counts.items(), key=lambda kv: -kv[1][0]):
+            for t, (n, locs, extra) in sorted(counts.items(), key=lambda kv: -kv[1][0]):
                 where = ", ".join(map(str, locs[:6])) + (" …" if len(locs) > 6 else "")
                 print(f"    {t}: {n} × (paragraphs {where})")
+                if extra:
+                    print(f"      + forms found by lemma (CAMeL): {'، '.join(extra[:8])}")
     if not found_any:
         print(f"No competing variants found among the {len(sets)} checked sets "
               f"({'; '.join(' / '.join(x) for x in sets[:6])} …). Terms outside these sets were not checked.")
@@ -680,6 +753,8 @@ def main():
     ap.add_argument("--lang", choices=["ar", "en", "auto"], default="auto")
     ap.add_argument("--design", help="claims: descriptive|correlational|comparative|causal-comparative|cross-sectional|survey|qualitative|mixed|quasi-experimental|experimental, or the Arabic name")
     ap.add_argument("--allow-after", action="store_true", help="xref: do not note tables/figures first mentioned after they appear")
+    ap.add_argument("--morph", choices=["builtin", "camel"], default="builtin",
+                    help="terms: also match Arabic words by lemma with CAMeL Tools (optional install)")
     a = ap.parse_args()
     files = [a.file] + ([a.other] if a.command == "compare" else [])
     if a.command == "compare" and not a.other:

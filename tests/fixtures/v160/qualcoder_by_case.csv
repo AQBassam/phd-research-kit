@@ -1,0 +1,8 @@
+﻿"Case","Filename","Coder","Coded","Id","Codename","Coded_Memo","Category","Category","CaseVar_school","Links"
+"م1","interview_m1.txt","researcher","لم يدربنا أحد على البوابة الجديدة","ctid:1","غياب التدريب","memo text","الإصلاح المفروض","","المدرسة أ",""
+"م1","interview_m1.txt","researcher","أقضي الليل كله في التصحيح","ctid:2","عبء التصحيح","","الإصلاح المفروض","","المدرسة أ",""
+"م2","interview_m2.txt","researcher","التصحيح يأخذ وقتي في نهاية الأسبوع","ctid:3","عبء التصحيح","","الإصلاح المفروض","","المدرسة ب",""
+"م2","interview_m2.txt","researcher","نجلس معاً ونقارن الدرجات","ctid:4","Peer moderation","","Shared practice","","المدرسة ب",""
+"P3","interview_p3.txt","researcher","You can reach me at 99887766 if needed","ctid:5","Peer moderation","","Shared practice","","School C",""
+"P3","interview_p3.txt","researcher","image","imid:6","Student voice","","","","School C",""
+"Ahmed Salim","interview_x.txt","researcher","We never got any training","ctid:7","غياب التدريب","","Sub-theme","الإصلاح المفروض","School D",""

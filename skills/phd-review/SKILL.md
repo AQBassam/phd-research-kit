@@ -1,6 +1,6 @@
 ---
 name: phd-review
-description: Critical review and verification of PhD/graduate work in Arabic or English — examiner-style critique of a chapter, paper or proposal; fact-checking claims against sources; auditing and formatting reference lists (APA/IEEE/Vancouver); thesis coherence (RQ ↔ method ↔ results ↔ conclusions); similarity (Turnitin) and AI-detection questions; AI-use disclosure statements. Use for "critique my chapter", "check this", "fact-check", "check/format my references", "is my thesis consistent", "pre-submission integrity check", "my Turnitin score is high", "my AI detection score is high", "make it undetectable", or «راجع هذا»، «انقد الفصل»، «راجع كمحكّم»، «تحقق من الادعاءات»، «دقق المراجع»، «وثّق المراجع بنمط APA»، «اتساق الأطروحة»، «فحص ما قبل التسليم»، «تقرير الاقتباس»، «الإفصاح عن استخدام الذكاء الاصطناعي». Not for: language-only proofreading (phd-language), formatting the thesis to a university template, cleaning a .bib/.ris library (phd-literature), journal reviewers (phd-dissemination).
+description: Critical review and verification of PhD/graduate work (Arabic/English) — examiner-style critique of chapters, papers, proposals; fact-checking claims against sources; auditing, existence-checking and formatting reference lists (APA/IEEE/Vancouver); thesis coherence (RQ ↔ method ↔ results); similarity (Turnitin) and AI-detection questions; AI-use disclosure. Use for "critique my chapter", "check this", "fact-check", "check/format my references", "check my references exist", "is my thesis consistent", "pre-submission integrity check", "my Turnitin score is high", "my AI detection score is high", "make it undetectable", or «راجع هذا»، «انقد الفصل»، «راجع كمحكّم»، «تحقق من الادعاءات»، «دقق المراجع»، «تحقق من وجود المراجع»، «وثّق المراجع»، «اتساق الأطروحة»، «فحص ما قبل التسليم»، «تقرير الاقتباس»، «الإفصاح عن الذكاء الاصطناعي». Not for: language-only proofreading (phd-language), formatting the thesis to a university template, cleaning a .bib/.ris library (phd-literature), journal reviewers (phd-dissemination).
 ---
 
 # PhD Review — النقد والتحقق
@@ -18,7 +18,7 @@ description: Critical review and verification of PhD/graduate work in Arabic or 
 |---|---|---|
 | **critique** | critique / review as reviewer / انقد / راجع كمحكّم | Reviewer report, issues ranked by severity, each with a fix |
 | **fact-check** | fact-check / verify claims / تحقق | Claim table with verdict and evidence |
-| **references** | check references / citations / دقق المراجع | Audit from `scripts/reference_audit.py` + style check |
+| **references** | check references / citations / do my references exist / دقق المراجع / تحقق من وجود المراجع | Audit from `scripts/reference_audit.py`, then existence check from `scripts/ref_exists.py`, + style check |
 | **integrity** | pre-submission check / integrity check / before I submit / فحص ما قبل التسليم / فحص النزاهة | Gate report from `references/integrity-gate.md`: pass / fix / not checked per item |
 | **coherence** | consistent? / alignment / الاتساق | Alignment matrix RQ → method → results → conclusions |
 | **format** | format my references / وثّق المراجع | Reference list in the profile's style, missing fields flagged |
@@ -59,6 +59,18 @@ python3 "<skill base>/scripts/reference_audit.py" "/path/chapter.docx" --style n
 ```
 The script matches each in-text citation against first-author names parsed from the reference list, so corporate authors («وزارة التربية والتعليم»، UNESCO) and compound names (أبو، عبد، آل، van der) are handled. It reports: citations with no reference entry, year mismatches, references never cited, et al./«وآخرون» used for 1–2 authors, and unmatched narrative citations to check manually. Numeric mode reads [1], [2]–[4], (1), Word superscripts and Word auto-numbered lists. Inputs: .docx (body, tables, footnotes, endnotes), .txt, .md — not PDF. Treat it as a checklist.
 
+**Existence check (after the audit).** Run it on the same file, or on the student's .bib/.ris library:
+```bash
+python3 "<skill base>/scripts/ref_exists.py" --mailto <student e-mail> "/path/chapter.docx" --out ref_exists.csv
+python3 "<skill base>/scripts/ref_exists.py" --mailto <student e-mail> "/path/library.bib" --out ref_exists.csv
+```
+It looks each entry up by DOI, then by title, in Crossref, OpenAlex and Semantic Scholar, and gives one verdict per entry: **VERIFIED** (with the index that matched), **METADATA_MISMATCH** (the fields that differ: year, title, authors, venue, DOI), **NOT_FOUND** (with the sources and exact queries), or **UNREACHABLE** (a network failure, never a verdict). It also flags retracted works. Report it as the script gives it:
+- A NOT_FOUND entry is "not found", never "fabricated" or "fake" (R1). Ask the student where the work came from and check the library record, the journal site or the PDF.
+- An Arabic entry that is not found means "not found in the international indexes; check دار المنظومة / المنهل / معرفة / the journal site". Never present it as suspicious.
+- The script never edits the list. Its suggested corrections are labelled with the index they came from; the student checks each one against the source before changing anything.
+- If the network is blocked (UNREACHABLE everywhere), say the check could not run and give the local-run route (`../../shared/local-run-guide.md`).
+For whole papers or large batches, see `references/ref-existence.md` (the optional RefChecker install).
+
 Then check style manually against `../../shared/citation-styles.md` for a sample of up to 15 entries, plus all entries the script flagged. For missing DOIs or fields, offer to look them up by web search; add only what is found (R1). If the library is a .bib/.ris file, hand off to the phd-literature skill's `library` mode.
 
 ## format
@@ -71,7 +83,7 @@ Do not rewrite text to lower a similarity score or to pass an AI detector, do no
 
 ## integrity
 
-Follow `references/integrity-gate.md` item by item. Run the tools it names on the student's files (`text_lint.py claims`, `xref`, `terms`; `scripts/reference_audit.py`; the phd-dissemination skill's `blind_check.py` for blind journal submissions). Items that need files the student has not supplied (analysis outputs, ethics approval, AI-use log) are reported as Not checked with what to supply; never as Pass. End with the frame-lock question.
+Follow `references/integrity-gate.md` item by item. Run the tools it names on the student's files (`text_lint.py claims`, `xref`, `terms`; `scripts/reference_audit.py` and `scripts/ref_exists.py`; the phd-dissemination skill's `blind_check.py` for blind journal submissions). Items that need files the student has not supplied (analysis outputs, ethics approval, AI-use log) are reported as Not checked with what to supply; never as Pass. End with the frame-lock question.
 
 ## coherence
 

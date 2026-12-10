@@ -82,6 +82,44 @@ readiness` checks them against each other and says READY or NOT READY.
   "maybe not empirical") before closing the stage; record the second decision.
 - `lit_search.py dedupe` lists possible leftover duplicates (thesis + article versions).
 
+### Prioritised screening with ASReview LAB (optional, for large title/abstract sets)
+
+ASReview LAB (Apache-2.0) learns from the student's decisions and shows the most likely relevant records first.
+**It only orders the records: every include and exclude is the student's decision.** Its value is that the
+student can stop before reading every record, and that is exactly what must be planned and reported.
+
+1. **Pre-register a stopping rule** in `protocol.csv → stopping_rule` before screening starts, and name the tool
+   in `prioritisation_tool`. A defensible rule combines three parts: (a) stop after a fixed number of consecutive
+   irrelevant records (for example 100, or 5 % of the set, whichever is larger); (b) and only once every known and
+   seed study (C4) has been found; (c) then screen a random sample of the remaining records (for example 10 %) and
+   restart if any relevant record appears. Report the rule, when it was met, and the random check.
+2. Export the unscreened records and import them into ASReview LAB (Create → Review → add the file):
+   ```bash
+   python3 "$L/lit_dossier.py" asreview-export --dir literature --stage title_abstract --out asreview_input.csv
+   ```
+   Columns: kit_record_id, title, abstract, authors, doi, year. Keep kit_record_id: it brings the decisions back.
+3. Screen in ASReview. Then export the dataset (Collection → Export, CSV/TSV/Excel). The label column is
+   `asreview_label` (1 = relevant, 0 = irrelevant, empty = not seen).
+4. Bring the decisions back:
+   ```bash
+   python3 "$L/lit_dossier.py" asreview-import --dir literature --file asreview_export.csv --reviewer A --stage title_abstract
+   python3 "$L/lit_dossier.py" asreview-import --dir literature --file asreview_export.csv --reviewer A --stage title_abstract --stop-rule-met
+   ```
+   Only labelled records are written to `screening.csv` (reason «screened in ASReview LAB (prioritised order)»);
+   unlabelled ones stay unscreened. The import stops, writing nothing, if the file has ids this dossier does not
+   have, label values other than 1/0/blank, or a decision that contradicts one the same reviewer already made.
+   ASReview's user name and e-mail columns are not copied. `--stop-rule-met` (allowed only when a stopping rule is
+   in the protocol) records the unlabelled records in `prioritisation_stop.csv`; PRISMA then reports them in their
+   own box, "not screened — prioritisation stop", and C6 counts them as legitimately unscreened.
+5. Readiness C6 **warns** when ASReview was used and no stopping rule is logged, even if every record was screened.
+
+Methods wording (adapt; the decisions remain the student's): «استُخدم برنامج ASReview LAB لترتيب السجلات حسب
+احتمال صلتها بناءً على قرارات الباحث، وظلت قرارات الإدراج والاستبعاد كلها للباحث. وتوقف الفرز وفق قاعدة توقف
+مسجلة مسبقاً: [القاعدة]، وتحققت بعد التوقف من عينة عشوائية من [ن] سجلاً متبقياً فلم يظهر فيها سجل ذو صلة.» /
+"Records were prioritised with ASReview LAB [version], which ordered them by predicted relevance learned from the
+reviewer's decisions; all inclusion and exclusion decisions were made by the reviewer. Screening stopped under a
+pre-registered rule ([rule]); a random check of [n] of the remaining records found no relevant record."
+
 ## Stage 4 — Citation chasing to saturation
 
 `lit_search.py snowball --screening screening.csv --round 1` chases references (backward) and citing
@@ -114,6 +152,10 @@ was available, say so in the row):
   η²) and the outcome name. Run `effect_sizes.py batch --in effects_input.csv --out effects.csv`, then
   `effect_sizes.py summary --in effects.csv --outcome NAME`. Qualitative or descriptive study: write
   the reason in protocol.csv → `effect_fallback`.
+- Optional, for many PDFs: **PaperQA2** can point to passages across the included studies (evidence for a
+  matrix column, contradictions between studies). Follow `paperqa-guide.md`. Its output goes to
+  `evidence_paperqa.csv`, tagged [غير متحقق]; a cell enters the matrix only after the student has opened the PDF
+  and confirmed the page.
 
 ## Stage 7 — Synthesis, gaps and the handoff
 
@@ -141,7 +183,7 @@ counts only if it supplied Arabic-language records; otherwise write it in protoc
 | C3 | Search log | every search has date, database, exact string, and hits as a whole number ≥ the records retrieved |
 | C4 | Recall | ≥ 5 known studies and ≥ 90 % found |
 | C5 | Saturation | round 1 started from included studies; no round's latest run was truncated (a re-run replaces it); added no new record or no new include, and is fully screened |
-| C6 | Screening | every record has a final decision; every full-text exclusion has a reason; ≥ 1 include |
+| C6 | Screening | every record has a final decision (or is a recorded prioritisation stop under a pre-registered rule); every full-text exclusion has a reason; ≥ 1 include. WARN if ASReview LAB was used and no stopping rule is logged |
 | C7 | Verification | every include VERIFIED or manually confirmed; none retracted |
 | C8 | Matrix | every include has design, participants, key findings |
 | C9 | Appraisal | every include has a recognised tool (appraisal-tools.md) and an overall judgement |

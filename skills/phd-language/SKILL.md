@@ -69,6 +69,13 @@ python3 "<skill base>/scripts/text_lint.py" compare "/path/original.docx" "/path
 ```
 Inputs: .docx, .txt, .md. Treat `style` output as a checklist; fix in **natural** or **edit** mode if the student wants.
 
+**Optional Arabic morphology (`terms --morph camel`).** When the student has installed CAMeL Tools (MIT, NYU Abu Dhabi)
+and its data (`pip install camel-tools`, then `camel_data -i light`; Python 3.11+ and several hundred MB, see
+`../../shared/local-run-guide.md`), `terms --morph camel` also finds inflected forms by lemma («الاستبانات»،
+«باستبانتين») and lists them on a separate line, «+ forms found by lemma (CAMeL)». Without the module or its data the
+script prints one line saying so and uses the built-in rules; it never fails for that reason. The built-in rules
+stay the default.
+
 ## Quality bar
 - Meaning, data, citations and claim strength unchanged (unless flagged).
 - Register: clear before elaborate — "academic" means precise, not ornate.

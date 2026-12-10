@@ -1,6 +1,6 @@
 ---
 name: phd-analysis
-description: Data analysis for PhD/graduate research in Arabic or English — choosing the right statistical test, testing hypotheses, running analyses on the student's de-identified data (inspection, descriptives, reliability α, t tests, ANOVA, ANCOVA, non-parametric tests, correlation, regression, chi-square), interpreting statistical results and SPSS/JASP/R output, writing the results chapter in APA 7, results charts, and qualitative analysis (reflexive thematic analysis or codebook approaches). Use for "which test", "test my hypotheses", "analyze my data", "calculate reliability", "interpret my results/this output", "write my results chapter", "make charts of my results", "code my interviews", or «أي اختبار إحصائي»، «حلّل البيانات»، «احسب معامل الثبات»، «فسّر النتائج»، «فسّر مخرجات SPSS»، «فصل النتائج»، «التحليل الموضوعي»، «ترميز المقابلات». Not for: sample size or instruments (phd-design), discussing results against the literature (phd-writing), meta-analysis.
+description: Data analysis for PhD/graduate research (Arabic/English) — choosing the right statistical test, testing hypotheses, running analyses on the student's de-identified data (inspection, descriptives, reliability α, t tests, ANOVA, ANCOVA, non-parametric tests, correlation, regression, chi-square), interpreting statistical results and SPSS/JASP/R output, writing the results chapter in APA 7, results charts, and qualitative analysis (reflexive thematic analysis or codebook approaches; QualCoder/REFI-QDA codebook exchange). Use for "which test", "test my hypotheses", "analyze my data", "calculate reliability", "interpret my results/this output", "write my results chapter", "make charts of my results", "code my interviews", "export my codebook", or «أي اختبار إحصائي»، «حلّل البيانات»، «احسب معامل الثبات»، «فسّر النتائج»، «فسّر مخرجات SPSS»، «فصل النتائج»، «التحليل الموضوعي»، «ترميز المقابلات». Not for: sample size or instruments (phd-design), discussing results against the literature (phd-writing), meta-analysis.
 ---
 
 # PhD Analysis — التحليل
@@ -73,6 +73,17 @@ Use `references/qualitative-guide.md`. First confirm the approach, because deliv
 - **IPA, grounded theory (name the variant)**: follow the guide's procedure for that approach.
 
 Work only from transcripts the student supplied (after the R9 pre-flight). AI-assisted coding is a first pass: say so, and recommend the student verify every code and extract.
+
+**The student's own coding: QualCoder.** Recommend QualCoder (free, desktop, works offline, so transcripts stay on the student's computer) for the coding itself. The kit exchanges files with it; it does not use or ship QualCoder's code:
+```bash
+Q="<skill base>/scripts/qual_exchange.py"
+python3 "$Q" export-codebook --in codebook.csv --out codebook.qdc      # → QualCoder: Project → Import codebook (also NVivo, ATLAS.ti, MAXQDA)
+python3 "$Q" import-coded --in Report_codes.csv --out-dir qual_out --approach codebook|reflexive
+```
+- `export-codebook` turns the kit's codebook (code, definition, theme, include_when, exclude_when, example) into a REFI-QDA codebook: themes become categories, codes their children, Arabic stays UTF-8. Pass `--xsd Codebook.xsd` to validate against the REFI-QDA schema when the student has it (needs lxml).
+- `import-coded` reads QualCoder's *Reports → Code text* CSV export and writes code frequencies per participant, a theme × participant matrix and a quotation file. Quotations keep the participant pseudonym only; coder names, memos, file/case variables and links are not copied, and the script warns when a participant label looks like a real name or a quotation contains an e-mail or phone/ID number (R9).
+- With `--approach reflexive` the matrix shows presence (✓) only: counts are not evidence in reflexive TA. In codebook/framework analysis and content analysis the counts can be reported as coding density.
+- QualCoder's own AI-assisted coding, if the student uses it, is the same as any AI first pass: disclose it, and verify every code and extract against the transcript.
 
 ## Quality bar
 - Every statistic was produced by code run in this session or comes from the student's own output; the command log is provided.
