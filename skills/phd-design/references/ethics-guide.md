@@ -31,4 +31,9 @@ Declare the dual role; use a neutral person for recruitment/consent where possib
 **Consent / الموافقة:** ☐ I have read and agree to participate / ☐ قرأت ما سبق وأوافق على المشاركة — signature/date
 
 ## Online surveys
-First page = information sheet; "I agree" button = consent; no required fields that force disclosure; avoid collecting IP/email unless necessary and declared.
+First page = information sheet; "I agree" button = consent (adults only); no required fields that force disclosure; avoid collecting IP/email unless necessary and declared.
+
+## Minors and school records
+- Online surveys of under-18s need **prior** parental consent obtained outside the survey (a click-through cannot be parental consent), plus the child's assent; screen age at the start.
+- Existing student records (grades, attendance) need the data owner's permission (school/directorate), de-identification **before** transfer to the researcher, and a statement of how linkage keys are protected.
+- AI tools: participant data go to an external AI service only if the approval covers it and the data are de-identified (R9).

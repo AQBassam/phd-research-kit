@@ -36,7 +36,7 @@ BUILTIN_SETS = [
     ["دالة إحصائياً", "ذات دلالة إحصائية", "دالة إحصائيا"],
     ["الإطار النظري", "الخلفية النظرية"],
     ["المنهج الوصفي", "الأسلوب الوصفي"],
-    ["participants", "respondents", "subjects"],
+    ["participants", "respondents", "research subjects"],
     ["questionnaire", "survey instrument"],
     ["pre-test", "pretest", "pre test"],
     ["post-test", "posttest", "post test"],
@@ -63,14 +63,32 @@ def norm(s):
     return s.lower()
 
 
+def inflections(term):
+    """Common number/case forms of the last word: ين/ون, ة→ات, +ات."""
+    t = norm(term)
+    forms = {t}
+    if t.endswith("ين"):
+        forms.add(t[:-2] + "ون")
+    if t.endswith("ة"):
+        forms.add(t[:-1] + "ات")
+    elif re.search(f"[{AR}]$", t) and not t.endswith(("ون", "ين", "ات")):
+        forms.add(t + "ات")
+    if " " not in t and t.startswith("ال"):
+        forms |= {f[2:] for f in list(forms)}
+    return forms
+
+
 def term_regex(term):
-    t = re.escape(norm(term)).replace(r"\ ", r"\s+")
     if re.match(f"[{AR}]", term):
-        alt = t
-        if norm(term).startswith("ال"):
-            alt = f"(?:{t}|لل{re.escape(norm(term)[2:])})"
-        return re.compile(rf"(?<![{AR}])[وف]?[بكل]?{alt}(?![{AR}])")
-    return re.compile(rf"\b{t}\b", re.I)
+        alts = []
+        for f in sorted(inflections(term), key=len, reverse=True):
+            e = re.escape(f).replace(r"\ ", r"\s+")
+            alts.append(e)
+            if f.startswith("ال"):
+                alts.append("لل" + re.escape(f[2:]).replace(r"\ ", r"\s+"))
+        return re.compile(rf"(?<![{AR}])[وف]?[بكل]?(?:{'|'.join(alts)})(?![{AR}])")
+    t = re.escape(norm(term)).replace(r"\ ", r"\s+")
+    return re.compile(rf"\b{t}s?\b", re.I)
 
 
 def load_sets(a):
@@ -90,8 +108,24 @@ def load_sets(a):
                 break
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
             if len(cells) >= 2 and cells[1] and not set(cells[1]) <= set("-: ") and cells[0].lower() != "english":
-                preferred.add(cells[1])
-    return sets, preferred
+                preferred.add(norm(cells[1]))
+                if len(cells) >= 3 and cells[2] and not set(cells[2]) <= set("-: "):
+                    variants = [v.strip() for v in re.split(r"[،,;؛/|]", cells[2]) if v.strip()]
+                    sets.append([cells[1]] + variants)
+                elif not any(norm(cells[1]) in {norm(x) for x in st} for st in sets):
+                    print(f"NOTE: glossary term «{cells[1]}» has no variants listed (add them in a third column to check them).")
+    uniq, seen = [], set()
+    for st in sets:
+        members, mseen = [], set()
+        for t in st:
+            if norm(t) not in mseen:
+                mseen.add(norm(t))
+                members.append(t)
+        key = frozenset(mseen)
+        if len(members) > 1 and key not in seen:
+            seen.add(key)
+            uniq.append(members)
+    return uniq, preferred
 
 
 def cmd_terms(a):
@@ -110,13 +144,16 @@ def cmd_terms(a):
                 counts[term] = (n, locs)
         if len(counts) > 1:
             found_any = True
-            pref = next((t for t in s if t in preferred), None) or max(counts, key=lambda t: counts[t][0])
-            print(f"● Competing variants — preferred: «{pref}»" + (" (glossary)" if pref in preferred else " (most frequent)"))
+            pref = next((t for t in s if norm(t) in preferred), None)
+            label = " (glossary)" if pref else " (most frequent — not set in glossary)"
+            pref = pref or max(counts, key=lambda t: counts[t][0])
+            print(f"● Competing variants — preferred: «{pref}»{label}")
             for t, (n, locs) in sorted(counts.items(), key=lambda kv: -kv[1][0]):
                 where = ", ".join(map(str, locs[:6])) + (" …" if len(locs) > 6 else "")
                 print(f"    {t}: {n} × (paragraphs {where})")
     if not found_any:
-        print("No competing variants found in the checked sets.")
+        print(f"No competing variants found among the {len(sets)} checked sets "
+              f"({'; '.join(' / '.join(x) for x in sets[:6])} …). Terms outside these sets were not checked.")
     print("\nNote: some pairs are not always synonyms (e.g. «المستخلص/الملخص», «المعلمين/المدرسين» may be"
           " intended differently). Decide per context, then record the choice in the thesis-profile glossary.")
 
@@ -159,9 +196,6 @@ def cmd_style(a):
         qaama = len(re.findall(r"(?<![" + AR + r"])(قام|قامت|يقوم|تقوم)\s+\S*\s*ب", text))
         if qaama:
             print(f"\n«قام بـ» constructions: {qaama} — use the main verb directly")
-        east = len(re.findall(r"[٠-٩]", text))
-        if east:
-            print(f"\nEastern Arabic numerals found: {east} digits — convert to Western (0–9)")
         latin_comma = len(re.findall(rf"[{AR}]\s*,\s*[{AR}]", text))
         if latin_comma:
             print(f"Latin commas between Arabic words: {latin_comma} — use «،»")
@@ -174,6 +208,10 @@ def cmd_style(a):
         fp = len(re.findall(r"\b(I|we)\s+(think|believe|feel)\b", text, re.I))
         if fp:
             print(f"    'I/we think/believe/feel': {fp} — replace with evidence-based hedging")
+
+    east = len(re.findall(r"[٠-٩۰-۹]", text))
+    if east:
+        print(f"\nEastern Arabic/Persian numerals found: {east} digits — convert to Western (0–9)")
 
     doubled = re.findall(rf"(?<![{AR}\w])([{AR}\w]+)\s+\1(?![{AR}\w])", text)
     doubled = [d for d in doubled if not d.isdigit()]
@@ -196,6 +234,8 @@ def main():
     a = ap.parse_args()
     if not Path(a.file).exists():
         sys.exit(f"File not found: {a.file}")
+    if Path(a.file).suffix.lower() not in (".docx", ".txt", ".md"):
+        sys.exit("Unsupported file type: use .docx, .txt or .md (convert PDFs to Word first).")
     cmd_terms(a) if a.command == "terms" else cmd_style(a)
 
 

@@ -10,15 +10,16 @@
 ## Sentence templates
 
 **Independent t**
-EN: Teachers in the experimental group (*M* = 4.12, *SD* = 0.51) scored higher than those in the control group (*M* = 3.70, *SD* = 0.63), *t*(58) = 2.84, *p* = .006, *d* = 0.73, 95% CI [0.12, 0.72].
-AR: أظهرت النتائج وجود فرق دال إحصائياً بين متوسط المجموعة التجريبية (*M* = 4.12، *SD* = 0.51) ومتوسط المجموعة الضابطة (*M* = 3.70، *SD* = 0.63)، *t*(58) = 2.84، *p* = .006، لصالح المجموعة التجريبية، بحجم أثر متوسط (*d* = 0.73).
+EN: Teachers in the experimental group (*M* = 4.12, *SD* = 0.51) scored higher than those in the control group (*M* = 3.70, *SD* = 0.63), *t*(58) = 2.84, *p* = .006, *M*diff = 0.42, 95% CI [0.12, 0.72], *d* = 0.73, 95% CI [0.21, 1.26].
+(Each CI is labelled with the parameter it estimates: the first is for the mean difference, the second for *d*. With Welch's t, df are fractional, e.g. *t*(55.37).)
+AR: أظهرت النتائج وجود فرق دال إحصائياً بين متوسط المجموعة التجريبية (*M* = 4.12، *SD* = 0.51) ومتوسط المجموعة الضابطة (*M* = 3.70، *SD* = 0.63)، *t*(58) = 2.84، *p* = .006، لصالح المجموعة التجريبية؛ إذ بلغ فرق المتوسطين 0.42 بفاصل ثقة 95% [0.12، 0.72]، وبحجم أثر متوسط (*d* = 0.73، 95% CI [0.21، 1.26]).
 
 **One-way ANOVA**
 EN: There was a significant effect of experience on scores, *F*(2, 87) = 6.43, *p* = .002, η² = .13. Tukey post hoc tests showed …
-AR: توجد فروق دالة إحصائياً تُعزى إلى متغير سنوات الخبرة، *F*(2، 87) = 6.43، *p* = .002، η² = .13، وأظهرت المقارنات البعدية (Tukey) أن …
+AR: توجد فروق دالة إحصائياً تبعاً لمتغير سنوات الخبرة (وتُستخدم «تُعزى إلى» في كثير من الرسائل عُرفاً، لكنها صيغة سببية؛ «تبعاً لـ» أدق في التصميم الوصفي)، *F*(2، 87) = 6.43، *p* = .002، η² = .13، وأظهرت المقارنات البعدية (Tukey) أن …
 
 **ANCOVA**
-EN: After controlling for pre-test scores, there was a significant effect of group on post-test scores, *F*(1, 57) = 9.12, *p* = .004, partial η² = .14. Adjusted means were … 
+EN: After adjusting for pre-test scores, there was a significant effect of group on post-test scores, *F*(1, 57) = 9.12, *p* = .004, partial η² = .14. Adjusted means were … (With intact groups, add: ANCOVA reduces but does not eliminate pre-existing differences.)
 
 **Correlation**
 EN: Assessment literacy was positively correlated with years of experience, *r*(88) = .34, *p* = .001.

@@ -31,7 +31,22 @@ Arabic references: surname first followed by Arabic comma «،», full given nam
 
 ## Ordering a bilingual reference list
 
-Default: two sections — **المراجع العربية** first, then **References (English)** — each alphabetized in its own script. Ignore «ال» when alphabetizing Arabic surnames only if the university guide says so; otherwise alphabetize as written. If the university requires a single merged list or transliteration of Arabic references (common in English-language theses), follow the profile setting `bilingual_reference_list`.
+The default depends on the thesis language (profile `thesis_language`), unless the profile's `bilingual_reference_list` or the university guide says otherwise:
+
+| Thesis | Default | Why |
+|---|---|---|
+| Arabic (`ar`) | Two sections: **المراجع العربية** first, then **المراجع الأجنبية**, each alphabetized in its own script | Common local convention in Arab universities |
+| English (`en`) + APA 7 | **One** alphabetical list; Arabic works **transliterated** into the Roman alphabet, with an English translation of the title in square brackets | APA 7 rule for non-Roman-script works (APA Style, "Transliterated titles") |
+
+APA 7 transliterated example (ALA-LC romanization; confirm the system your university prefers):
+`Al-Harthi, S. (2020). Darajat mumārasat muʿallimī al-riyāḍiyyāt lil-taqwīm al-badīl [The degree to which mathematics teachers practise alternative assessment]. *Majallat al-ʿUlūm al-Tarbawiyya*, *5*(1), 1–20.`
+In text: (Al-Harthi, 2020).
+
+Ignore «ال» when alphabetizing Arabic surnames only if the university guide says so; otherwise alphabetize as written.
+
+## Formatting a reference list (not only auditing it)
+
+When the student asks to format references, convert only the fields present in their source (a .bib/.ris file, a pasted list, or verified records). Missing fields stay `[missing: …]` (R1). Report every entry that could not be formatted completely.
 
 ## Chicago (Author-Date)
 

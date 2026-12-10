@@ -1,6 +1,6 @@
 ---
 name: phd-review
-description: Critical review and verification for PhD/graduate work in Arabic or English — strict peer-reviewer critique of a chapter, paper or proposal; claim-by-claim fact-checking against sources; reference-list audit (in-text citations vs. reference list, missing fields, style); thesis coherence check (RQ ↔ method ↔ results ↔ conclusions); AI-use disclosure statements. Use for "critique my chapter", "review like a reviewer", "fact-check", "check my references", "is my thesis consistent", or Arabic «انقد الفصل»، «راجع كمحكّم»، «تحقق من الادعاءات»، «دقق المراجع»، «اتساق الأطروحة»، «الإفصاح عن استخدام الذكاء الاصطناعي».
+description: Critical review and verification of PhD/graduate work in Arabic or English — strict reviewer/examiner critique of a chapter, paper or proposal; claim-by-claim fact-checking against sources; reference-list audit and reference formatting (APA/IEEE/Vancouver, Arabic and English); thesis coherence check (RQ ↔ method ↔ results ↔ conclusions); questions about similarity (Turnitin) reports and AI-detection; AI-use disclosure statements. Use for "critique my chapter", "review like an examiner", "check this", "fact-check", "check/format my references", "is my thesis consistent", "my Turnitin score is high", or «راجع هذا»، «انقد الفصل»، «راجع كمحكّم»، «تحقق من الادعاءات»، «دقق المراجع»، «وثّق المراجع بنمط APA»، «اتساق الأطروحة»، «تقرير الاقتباس»، «الإفصاح عن استخدام الذكاء الاصطناعي». Not for: language-only proofreading (phd-language), cleaning a .bib/.ris library (phd-literature), responding to journal reviewers (phd-dissemination).
 ---
 
 # PhD Review — النقد والتحقق
@@ -20,9 +20,11 @@ description: Critical review and verification for PhD/graduate work in Arabic or
 | **fact-check** | fact-check / verify claims / تحقق | Claim table with verdict and evidence |
 | **references** | check references / citations / دقق المراجع | Audit from `scripts/reference_audit.py` + style check |
 | **coherence** | consistent? / alignment / الاتساق | Alignment matrix RQ → method → results → conclusions |
+| **format** | format my references / وثّق المراجع | Reference list in the profile's style, missing fields flagged |
+| **similarity** | Turnitin / similarity report / AI detector / تقرير الاقتباس | Reading of the report + integrity-safe fixes |
 | **disclosure** | AI disclosure / الإفصاح | Disclosure statement fitted to the policy |
 
-If the student says only "review this", run **critique**, then offer **references** if the text has citations.
+If the request is only «راجع هذا» / "check this" / "review this": ask once whether the student wants content critique (this skill) or language proofreading (phd-language). If they do not answer, run **critique** and offer proofreading at the end.
 
 ## critique
 
@@ -45,13 +47,21 @@ Follow `references/fact-check-protocol.md`.
 ## references
 
 ```bash
-python3 scripts/reference_audit.py chapter.docx                  # text + reference list in one file
-python3 scripts/reference_audit.py chapter.txt --refs refs.txt   # separate reference list
-python3 scripts/reference_audit.py chapter.docx --style numeric  # IEEE/Vancouver
+python3 "<skill base>/scripts/reference_audit.py" "/path/chapter.docx"                       # text + list in one file
+python3 "<skill base>/scripts/reference_audit.py" "/path/chapter.txt" --refs "/path/refs.txt"
+python3 "<skill base>/scripts/reference_audit.py" "/path/chapter.docx" --style numeric       # IEEE/Vancouver
 ```
-Run from this skill's base directory (or pass absolute paths). The script reports: in-text citations with no reference entry, references never cited, year mismatches between text and list, and et al./«وآخرون» usage. It handles Arabic (الحارثي، 2020) and English (Smith & Lee, 2020) author-date citations and numeric [1] citations.
+The script matches each in-text citation against first-author names parsed from the reference list, so corporate authors («وزارة التربية والتعليم»، UNESCO) and compound names (أبو، عبد، آل، van der) are handled. It reports: citations with no reference entry, year mismatches, references never cited, et al./«وآخرون» used for 1–2 authors, and unmatched narrative citations to check manually. Numeric mode reads [1], [2]–[4], (1), Word superscripts and Word auto-numbered lists. Inputs: .docx (body, tables, footnotes, endnotes), .txt, .md — not PDF. Treat it as a checklist.
 
 Then check style manually against `../../shared/citation-styles.md` for a sample of up to 15 entries, plus all entries the script flagged. For missing DOIs or fields, offer to look them up by web search; add only what is found (R1). If the library is a .bib/.ris file, hand off to the phd-literature skill's `library` mode.
+
+## format
+
+Convert the student's references (pasted list, .bib/.ris, or Word list) to the profile's style using `../../shared/citation-styles.md`, including the bilingual-list rule for the thesis language. Use only the fields present; missing ones stay `[missing: …]` and are listed after the output (R1). Offer to look up missing DOIs/fields by web search and add only what is found. Transliteration of Arabic references (English APA theses) follows the profile's system; flag uncertain romanizations for the student.
+
+## similarity
+
+Do not rewrite text to lower a similarity score or to pass an AI detector (R10). Instead: explain the report (matched sources, quotations and references counted, common phrases, small matches); identify passages that genuinely need fixing (unattributed copying, overlong quotations, close paraphrase); show how to fix each properly (quote + cite, paraphrase + cite, or cut); note that AI-detector scores are unreliable and that the university's procedure decides; and point to the university policy. Offer language editing of the student's own text through phd-language.
 
 ## coherence
 

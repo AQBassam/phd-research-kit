@@ -17,7 +17,7 @@
 | Quasi-experimental | شبه التجريبي | Non-equivalent groups; pretest essential; most common in schools |
 | Single-case | تصميم الحالة الواحدة | Special education, behaviour |
 | Case study | دراسة الحالة | Bounded system; multiple data sources (Yin, Stake) |
-| Phenomenology | الظاهراتي | Lived experience; IPA |
+| Phenomenology | الظاهراتي | Lived experience — name the variant: descriptive (Giorgi; Colaizzi), hermeneutic (van Manen) or IPA (Smith et al.) |
 | Grounded theory | النظرية المجذّرة | Theory building; theoretical sampling |
 | Ethnography | الإثنوغرافي | Culture, prolonged engagement |
 | Narrative | السردي | Life stories |
@@ -33,7 +33,7 @@ Note: Arab-university theses often name the approach as «المنهج الوص�
 ## Threats to validity (experiments)
 | Threat | Mitigation |
 |---|---|
-| Selection | Random assignment; pretest + ANCOVA; matching |
+| Selection | Random assignment (best); otherwise matching and pretest + ANCOVA, which *reduce* but do not remove selection bias with intact groups (unmeasured differences, covariate unreliability); report pretest equivalence and state the limitation |
 | History | Concurrent control group; short duration |
 | Maturation | Control group |
 | Testing | Solomon design; parallel forms |
@@ -41,12 +41,12 @@ Note: Arab-university theses often name the approach as «المنهج الوص�
 | Regression to the mean | Avoid selecting on extreme scores |
 | Attrition | Over-recruit; ITT analysis; report CONSORT-style flow |
 | Diffusion / contamination | Separate schools/classes; monitor |
-| Experimenter / teacher effect | Same teacher both groups or multiple teachers; fidelity checklist |
+| Experimenter / teacher effect | Same teacher for both groups controls teacher effect but raises diffusion and expectancy risk (use fidelity checks); several teachers per condition needs a multilevel analysis |
 | Novelty effect | Longer exposure; delayed post-test |
 | External validity | Describe context fully; replicate across sites |
 
 ## Qualitative rigour (Lincoln & Guba)
-Credibility (triangulation, member checking, prolonged engagement) · Transferability (thick description) · Dependability (audit trail) · Confirmability (reflexive journal).
+Credibility (prolonged engagement, persistent observation, triangulation, peer debriefing, negative case analysis, member checking) · Transferability (thick description) · Dependability and confirmability (inquiry audit / audit trail) · Reflexive journal (supports all four). For reflexive thematic analysis, consider Braun & Clarke's own quality criteria instead.
 
 ## Standard justification paragraph shape (Chapter 3)
 "This study adopts a [approach] approach using a [design] design because [RQ type] requires [what]. Alternative designs such as [X] were considered but [reason]. This choice follows [verified methodological source]."

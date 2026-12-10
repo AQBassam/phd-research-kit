@@ -9,12 +9,12 @@
 ## Per-comment format
 **Comment R1.3:** [reviewer's text, verbatim as supplied by the student]
 **Response:** Thank you for this observation. [Agreement or reasoned position.] [What was changed.]
-**Change:** Revised manuscript, p. 12, lines 245–260: "[new text if short]".
+**Change:** Revised manuscript, [p. ?, lines ?]: "[new text if short]". (Fill locations only from the student's line-numbered revised file.)
 
 Arabic version:
 **ملاحظة المحكّم الأول (1-3):** …
 **الرد:** نشكر المحكّم على هذه الملاحظة القيّمة. …
-**التعديل:** الصفحة 12، الأسطر 245–260: «…».
+**التعديل:** [الصفحة ؟، الأسطر ؟]: «…». (تُملأ المواضع من ملف المخطوطة المعدّلة المرقّم الأسطر فقط.)
 
 ## Tone and tactics
 - Always courteous; never argumentative or sarcastic, even with a hostile review.
@@ -27,5 +27,5 @@ Arabic version:
 ## Change map (for the editor)
 | Comment | Action | Location |
 |---|---|---|
-| R1.1 | Added power analysis | §3.2, p. 8 |
+| R1.1 | Added power analysis | §3.2, [p. ?] |
 | R2.4 | Explained; no change (reason) | — |

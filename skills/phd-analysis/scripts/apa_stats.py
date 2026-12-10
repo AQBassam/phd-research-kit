@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """apa_stats.py — run common thesis analyses on a CSV/XLSX and print APA-7 results.
 
-Every result includes assumption checks and an effect size. Use --lang ar for
-Arabic-punctuated output (statistics stay Latin italics-ready, Western numerals).
+Data integrity first: Arabic-Indic / Persian digits and the Arabic decimal
+separator are converted; any cell that still is not a number STOPS the run
+(list of offending rows) unless --allow-coerce is given. Every analysis prints
+how many rows were used out of the file.
 
 Commands (column names as in the file header):
-  describe     --cols q1 q2 ... [--likert5]            M, SD, skew, kurtosis, level
-  reliability  --cols q1 q2 q3 ...                     Cronbach's α, item-total r, α-if-deleted
-  normality    --dv score [--group g]                   Shapiro–Wilk (per group)
-  ttest        --dv score --group g                     independent t (Student/Welch auto), d, g
-  paired       --pre pre --post post                    paired t, dz, 95% CI
-  anova        --dv score --group g                     one-way ANOVA/Welch, η², ω², Tukey HSD
-  mannwhitney  --dv score --group g                     U, z, r
-  wilcoxon     --pre pre --post post                    W, z, r
+  inspect                                               column audit: types, missing, non-numeric, identifiers
+  describe     --cols d1 d2 ... [--bands 5|3]           M, SD, skew/kurtosis (Kim 2013 n-dependent rule), level
+  reliability  --cols q1 q2 q3 ...                      Cronbach's α + 95% CI (Feldt), corrected item-total r
+  normality    --dv score [--group g]                   Shapiro–Wilk per group
+  ttest        --dv score --group g [--student]         Welch t by default; Mdiff + CI; d + CI
+  paired       --pre pre --post post                    paired t; Mdiff + CI; dz + CI
+  anova        --dv score --group g                     one-way ANOVA + Welch; η², ω²; Tukey or Games–Howell
+  mannwhitney  --dv score --group g                     U, tie-corrected z, r
+  wilcoxon     --pre pre --post post                    W, z, r (non-zero pairs)
   kruskal      --dv score --group g                     H, ε²
-  corr         --cols a b c [--method pearson|spearman] matrix with p and N
+  corr         --cols a b c [--method pearson|spearman] pairwise r with p and N
   chisq        --row x --col y                          χ², Cramér's V, expected-count check
   regression   --dv y --ivs x1 x2 ...                   OLS: B, SE, β, t, p, R², adj R², F, VIF
   ancova       --dv post --group g --covariate pre      adjusted means, partial η², slopes check
@@ -22,20 +25,31 @@ Commands (column names as in the file header):
 Usage: python3 apa_stats.py data.csv ttest --dv score --group gender [--lang ar] [--sheet name]
 """
 import argparse
+import csv
+import io
 import itertools
 import math
+import re
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy import stats
 
 LANG = "en"
+ALLOW_COERCE = False
+EASTERN = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫", "01234567890123456789.")
+ID_PATTERNS = re.compile(r"(name|phone|mobile|email|e-mail|civil|national.?id|passport|address|student.?id|"
+                         r"\bid\b|^id$|_id\b|\bid_|اسم|الاسم|هاتف|جوال|بريد|الرقم المدني|رقم الطالب|الرقم الأكاديمي|"
+                         r"رقم الهوية|البطاقة|جواز|عنوان السكن|العنوان|اسم المدرسة)", re.I)
 
 
 # ---------------------------------------------------------------- formatting
 
 def fp(p):
+    if p is None or not np.isfinite(p):
+        return "p = n/a"
     if p < .001:
         return "p < .001"
     s = f"{p:.3f}"
@@ -43,10 +57,14 @@ def fp(p):
 
 
 def f2(x, nd=2, lead=True):
+    if x is None or not np.isfinite(x):
+        return "n/a"
     s = f"{x:.{nd}f}"
     if not lead:
-        s = s.replace("0.", ".", 1) if abs(x) < 1 and s.startswith(("0", "-0")) else s
-        s = s.replace("-0.", "-.", 1)
+        if s.startswith("0."):
+            s = s[1:]
+        elif s.startswith("-0."):
+            s = "-" + s[2:]
     return s
 
 
@@ -55,15 +73,21 @@ def join(parts):
 
 
 def head(title_en, title_ar):
-    print(("\n== " + (title_ar if LANG == "ar" else title_en) + " =="))
+    print("\n== " + (title_ar if LANG == "ar" else title_en) + " ==")
 
 
 def note(en, ar):
     print("  " + (ar if LANG == "ar" else en))
 
 
-def size_label(val, cuts, labels_en, labels_ar):
-    labels = labels_ar if LANG == "ar" else labels_en
+def die(en, ar=None):
+    sys.exit("STOP: " + (ar if (LANG == "ar" and ar) else en))
+
+
+def size_label(val, cuts):
+    if val is None or not np.isfinite(val):
+        return "غير معرّف" if LANG == "ar" else "undefined"
+    labels = ["ضئيل", "صغير", "متوسط", "كبير"] if LANG == "ar" else ["negligible", "small", "medium", "large"]
     for c, lab in zip(cuts, labels):
         if abs(val) < c:
             return lab
@@ -71,169 +95,377 @@ def size_label(val, cuts, labels_en, labels_ar):
 
 
 def d_label(d):
-    return size_label(d, [0.2, 0.5, 0.8], ["negligible", "small", "medium", "large"],
-                      ["ضئيل", "صغير", "متوسط", "كبير"])
+    return size_label(d, [0.2, 0.5, 0.8])
 
 
 def eta_label(e):
-    return size_label(e, [0.01, 0.06, 0.14], ["negligible", "small", "medium", "large"],
-                      ["ضئيل", "صغير", "متوسط", "كبير"])
+    return size_label(e, [0.01, 0.06, 0.14])
 
 
 def r_label(r):
-    return size_label(r, [0.1, 0.3, 0.5], ["negligible", "small", "medium", "large"],
-                      ["ضئيل", "صغير", "متوسط", "كبير"])
+    return size_label(r, [0.1, 0.3, 0.5])
 
 
-# ---------------------------------------------------------------- data
+# ---------------------------------------------------------------- loading
 
 def load(path, sheet):
-    if path.lower().endswith((".xlsx", ".xls")):
-        return pd.read_excel(path, sheet_name=sheet or 0)
-    for enc in ("utf-8-sig", "cp1256", "latin-1"):
+    p = Path(path)
+    if not p.exists():
+        die(f"file not found: {path}")
+    if p.suffix.lower() == ".xls":
         try:
-            return pd.read_csv(path, encoding=enc)
+            return pd.read_excel(p, sheet_name=sheet or 0)
+        except Exception:
+            die("cannot read old .xls format here. Open it in Excel and save as .xlsx or CSV UTF-8.",
+                "تعذّرت قراءة صيغة xls القديمة. احفظ الملف بصيغة xlsx أو CSV UTF-8.")
+    if p.suffix.lower() in (".xlsx", ".xlsm"):
+        try:
+            return pd.read_excel(p, sheet_name=sheet or 0)
+        except ValueError:
+            names = pd.ExcelFile(p).sheet_names
+            die(f"sheet '{sheet}' not found. Sheets in the file: {names}", f"الورقة '{sheet}' غير موجودة. الأوراق المتاحة: {names}")
+    raw = p.read_bytes()
+    if not raw.strip():
+        die("the file is empty.", "الملف فارغ.")
+    text = None
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        text = raw.decode("utf-16")
+    else:
+        try:
+            text = raw.decode("utf-8-sig")
         except UnicodeDecodeError:
-            continue
-    sys.exit("Could not read the file encoding.")
+            lossy = raw.decode("utf-8", errors="replace")
+            bad = lossy.count("\ufffd")
+            if bad <= max(3, len(raw) // 1000):
+                text = lossy
+                print(f"WARNING: {bad} invalid byte(s) in an otherwise UTF-8 file were replaced with '\ufffd'. "
+                      "Check the affected cells; re-save the file as CSV UTF-8.")
+            else:
+                text = raw.decode("cp1256", errors="replace")
+                print("NOTE: file read as Windows-1256 (Arabic Windows encoding). Check that column names look right; "
+                      "re-save as CSV UTF-8 if not.")
+    sample = text[:5000]
+    try:
+        delim = csv.Sniffer().sniff(sample, delimiters=",;\t|").delimiter
+    except csv.Error:
+        delim = ","
+    try:
+        df = pd.read_csv(io.StringIO(text), sep=delim)
+    except pd.errors.EmptyDataError:
+        die("the file has no data rows.", "لا توجد صفوف بيانات في الملف.")
+    rows = [r for r in csv.reader(io.StringIO(text), delimiter=delim) if r]
+    if rows and sum(len(r) > len(rows[0]) for r in rows[1:]) > 0:
+        die("some rows have more fields than the header — often decimal commas (1,5) in a comma-separated file. "
+            "Use dots for decimals or save the file with ';' as separator.",
+            "بعض الصفوف فيها حقول أكثر من صف العناوين — غالباً بسبب الفاصلة العشرية (1,5) في ملف مفصول بالفواصل. "
+            "استخدم النقطة للكسور العشرية أو احفظ الملف بفاصل ';'.")
+    df.columns = [str(c).strip() for c in df.columns]
+    return df
+
+
+def need_cols(df, cols):
+    missing = [c for c in cols if c not in df.columns]
+    if missing:
+        die(f"column(s) not found: {', '.join(missing)}. Available: {', '.join(map(str, df.columns))}",
+            f"أعمدة غير موجودة: {'، '.join(missing)}. المتاح: {'، '.join(map(str, df.columns))}")
+
+
+def to_number(series):
+    """Return (numeric series, info). Converts Eastern digits; records failures."""
+    s = series.copy()
+    blank = s.isna() | s.astype(str).str.strip().isin(["", "nan", "NaN", "None"])
+    as_str = s.astype(str).str.strip()
+    eastern = as_str.str.contains(r"[٠-٩۰-۹٫٬]", regex=True) & ~blank
+    conv = as_str.str.replace("٬", "", regex=False).str.translate(EASTERN)
+    conv = conv.str.replace(r"^(-?\d{1,3}(?:,\d{3})+)(\.\d+)?$", lambda m: m.group(0).replace(",", ""), regex=True)
+    num = pd.to_numeric(conv.where(~blank), errors="coerce")
+    failed = num.isna() & ~blank
+    info = {"n": len(s), "blank": int(blank.sum()), "eastern": int(eastern.sum()),
+            "failed": int(failed.sum()), "failed_rows": list((failed[failed].index + 2)[:10]),
+            "failed_values": list(as_str[failed].unique()[:5])}
+    return num, info
 
 
 def num(df, col):
-    if col not in df.columns:
-        sys.exit(f"Column not found: {col}. Available: {', '.join(map(str, df.columns))}")
-    return pd.to_numeric(df[col], errors="coerce")
+    need_cols(df, [col])
+    x, info = to_number(df[col])
+    if info["eastern"]:
+        note(f"[{col}] {info['eastern']} value(s) in Arabic-Indic digits converted to Western digits.",
+             f"[{col}] حُوّلت {info['eastern']} قيمة مكتوبة بالأرقام المشرقية إلى أرقام غربية.")
+    if info["failed"]:
+        msg_en = (f"[{col}] {info['failed']} non-numeric value(s) {info['failed_values']} "
+                  f"in file rows {info['failed_rows']}{' …' if info['failed'] > 10 else ''}.")
+        msg_ar = (f"[{col}] {info['failed']} قيمة غير رقمية {info['failed_values']} "
+                  f"في صفوف الملف {info['failed_rows']}.")
+        if not ALLOW_COERCE:
+            die(msg_en + " Fix or recode them (or rerun with --allow-coerce to treat them as missing, and report it).",
+                msg_ar + " صحّحها أو أعد ترميزها (أو أعد التشغيل مع --allow-coerce لمعاملتها كقيم مفقودة مع الإفصاح).")
+        note("WARNING (treated as missing): " + msg_en, "تنبيه (عوملت كمفقودة): " + msg_ar)
+    return x
+
+
+def used(n_used, n_file, what=""):
+    pct = 0 if n_file == 0 else 100 * (n_file - n_used) / n_file
+    note(f"Rows used{what}: {n_used} of {n_file} ({pct:.1f}% excluded: missing/invalid)",
+         f"الصفوف المستخدمة{what}: {n_used} من {n_file} (استُبعد {pct:.1f}%: مفقودة/غير صالحة)")
+    if pct > 5:
+        note("More than 5% excluded: report the missing-data pattern and justify the handling (see SKILL.md).",
+             "استُبعد أكثر من 5%: صِف نمط البيانات المفقودة وسوّغ طريقة معالجتها.")
 
 
 def groups(df, dv, g):
+    need_cols(df, [g])
     d = pd.DataFrame({"y": num(df, dv), "g": df[g]}).dropna()
-    return {k: v["y"].values for k, v in d.groupby("g")}
+    used(len(d), len(df))
+    gs = {k: v["y"].values for k, v in d.groupby("g")}
+    small = [k for k, v in gs.items() if len(v) < 2]
+    if small:
+        note(f"Group(s) with n < 2 excluded: {small}", f"استُبعدت مجموعات عددها أقل من 2: {small}")
+        gs = {k: v for k, v in gs.items() if len(v) >= 2}
+    if len(gs) < 2:
+        die("fewer than 2 usable groups.", "أقل من مجموعتين صالحتين للتحليل.")
+    for k, v in gs.items():
+        if np.std(v) == 0:
+            note(f"Group '{k}' has zero variance (all values equal).", f"المجموعة '{k}' بلا تباين (كل القيم متساوية).")
+    if all(np.std(v) == 0 for v in gs.values()):
+        die("the outcome is constant within every group; tests are undefined.",
+            "المتغير ثابت داخل كل المجموعات؛ الاختبار غير معرّف.")
+    return gs
+
+
+def check_var(x, name):
+    if len(x) < 3:
+        die(f"'{name}' has fewer than 3 valid values.", f"'{name}' فيه أقل من 3 قيم صالحة.")
+    if np.nanstd(x) == 0:
+        die(f"'{name}' is constant (zero variance); the statistic is undefined.",
+            f"'{name}' ثابت (تباين صفري)؛ الإحصاء غير معرّف.")
 
 
 # ---------------------------------------------------------------- analyses
 
-def describe(df, a):
-    head("Descriptive statistics", "الإحصاء الوصفي")
+def inspect(df, a):
+    head("Data inspection", "فحص البيانات")
+    print(f"  Rows: {len(df)}, columns: {df.shape[1]}")
     rows = []
+    for c in df.columns:
+        x, info = to_number(df[c])
+        numeric_share = 1 - (info["failed"] / max(info["n"] - info["blank"], 1))
+        kind = "numeric" if numeric_share > 0.9 else ("text" if numeric_share < 0.1 else "MIXED")
+        rows.append({"column": c, "type": kind, "missing": info["blank"],
+                     "non-numeric": info["failed"] if kind != "text" else "-",
+                     "eastern digits": info["eastern"],
+                     "unique": df[c].nunique(dropna=True),
+                     "min": x.min() if kind != "text" else "", "max": x.max() if kind != "text" else "",
+                     "flags": ("IDENTIFIER?" if ID_PATTERNS.search(str(c)) else "")
+                     + (" CONSTANT" if df[c].nunique(dropna=True) == 1 else "")})
+    print(pd.DataFrame(rows).to_string(index=False))
+    if any("IDENTIFIER" in r["flags"] for r in rows):
+        note("Possible identifying columns found: remove or pseudonymise them before analysis (ethics).",
+             "أعمدة قد تكشف هوية المشاركين: احذفها أو استبدلها برموز قبل التحليل (أخلاقيات البحث).")
+    if any(r["type"] == "MIXED" for r in rows):
+        note("MIXED columns contain numbers and text: recode before analysis.",
+             "أعمدة مختلطة (أرقام ونصوص): أعد ترميزها قبل التحليل.")
+    dup = df.duplicated().sum()
+    if dup:
+        note(f"{dup} fully duplicated row(s).", f"{dup} صف مكرر بالكامل.")
+
+
+def kim_rule(n, sk, ku):
+    se_s = math.sqrt(6 * n * (n - 1) / ((n - 2) * (n + 1) * (n + 3)))
+    se_k = math.sqrt(4 * (n ** 2 - 1) * se_s ** 2 / ((n - 3) * (n + 5)))
+    if n < 50:
+        return abs(sk / se_s) > 1.96 or abs(ku / se_k) > 1.96, "|z| > 1.96 (n < 50)"
+    if n <= 300:
+        return abs(sk / se_s) > 3.29 or abs(ku / se_k) > 3.29, "|z| > 3.29 (50 ≤ n ≤ 300)"
+    return abs(sk) > 2 or abs(ku) > 7, "|skew| > 2 or |excess kurtosis| > 7 (n > 300)"
+
+
+def describe(df, a):
+    bands = a.bands or (5 if a.likert5 else None)
+    head("Descriptive statistics", "الإحصاء الوصفي")
+    rows, flagged = [], []
     for c in a.cols:
         x = num(df, c).dropna()
-        row = {"variable": c, "N": len(x), "M": x.mean(), "SD": x.std(ddof=1),
-               "min": x.min(), "max": x.max(), "skew": stats.skew(x, bias=False),
-               "kurtosis": stats.kurtosis(x, bias=False)}
-        if a.likert5:
+        if len(x) < 4:
+            die(f"'{c}' has fewer than 4 valid values.")
+        if bands:
+            bad = x[(x < 1) | (x > 5)]
+            if len(bad):
+                die(f"'{c}' has values outside 1–5 (file rows {list(bad.index[:10] + 2)}); level bands need a 1–5 scale mean.",
+                    f"'{c}' فيه قيم خارج 1–5 (الصفوف {list(bad.index[:10] + 2)})؛ فئات الحكم تتطلب متوسطاً على مقياس 1–5.")
+        if x.std() == 0:
+            note(f"'{c}' is constant (SD = 0): skew/kurtosis undefined; check the column.",
+                 f"'{c}' ثابت (الانحراف المعياري = 0)؛ راجع العمود.")
+        sk, ku = stats.skew(x, bias=False), stats.kurtosis(x, bias=False)
+        row = {"variable": c, "N": len(x), "M": x.mean(), "SD": x.std(ddof=1), "min": x.min(), "max": x.max(),
+               "skew": sk, "kurtosis": ku}
+        flag, rule = kim_rule(len(x), sk, ku)
+        if flag:
+            flagged.append(f"{c} [{rule}]")
+        if bands:
             m = row["M"]
-            levels = (["very low", "low", "moderate", "high", "very high"] if LANG == "en"
-                      else ["منخفضة جداً", "منخفضة", "متوسطة", "مرتفعة", "مرتفعة جداً"])
-            row["level"] = levels[0 if m <= 1.80 else 1 if m <= 2.60 else 2 if m <= 3.40 else 3 if m <= 4.20 else 4]
+            if bands == 5:
+                levels = (["very low", "low", "moderate", "high", "very high"] if LANG == "en"
+                          else ["منخفضة جداً", "منخفضة", "متوسطة", "مرتفعة", "مرتفعة جداً"])
+                row["level"] = levels[0 if m <= 1.80 else 1 if m <= 2.60 else 2 if m <= 3.40 else 3 if m <= 4.20 else 4]
+            else:
+                levels = ["low", "moderate", "high"] if LANG == "en" else ["منخفضة", "متوسطة", "مرتفعة"]
+                row["level"] = levels[0 if m <= 2.33 else 1 if m <= 3.66 else 2]
         rows.append(row)
     out = pd.DataFrame(rows)
-    if a.likert5:
+    if bands:
         out = out.sort_values("M", ascending=False)
         out.insert(1, "rank", range(1, len(out) + 1))
     print(out.round(2).to_string(index=False))
-    flagged = out[(out["skew"].abs() > 2) | (out["kurtosis"].abs() > 7)]["variable"].tolist()
     if flagged:
-        note(f"Non-normality flag (|skew| > 2 or |kurtosis| > 7, Kim 2013 / West et al. 1995): {', '.join(flagged)}",
-             f"تنبيه عدم اعتدالية (|الالتواء| > 2 أو |التفلطح| > 7): {'، '.join(flagged)}")
-    if a.likert5:
-        note("Level bands: 1.00–1.80, 1.81–2.60, 2.61–3.40, 3.41–4.20, 4.21–5.00 (class width 0.80)",
-             "فئات الحكم: 1.00–1.80، 1.81–2.60، 2.61–3.40، 3.41–4.20، 4.21–5.00 (طول الفئة 0.80)")
+        note("Non-normality flag (Kim, 2013, n-dependent rule): " + "; ".join(flagged),
+             "تنبيه عدم اعتدالية (قاعدة Kim, 2013 حسب حجم العينة): " + "؛ ".join(flagged))
+    if bands == 5:
+        note("Bands (equal width 0.80): 1.00–1.80, 1.81–2.60, 2.61–3.40, 3.41–4.20, 4.21–5.00. A common convention, "
+             "not a universal rule: state and justify it in Chapter 3, or use your university's rule.",
+             "الفئات (طول 0.80): 1.00–1.80، 1.81–2.60، 2.61–3.40، 3.41–4.20، 4.21–5.00. عُرف شائع وليس قاعدة ملزمة؛ "
+             "اذكره وسوّغه في الفصل الثالث أو اعتمد قاعدة جامعتك.")
+    if bands == 3:
+        note("Bands (equal width 1.33): 1.00–2.33, 2.34–3.66, 3.67–5.00. State and justify the rule in Chapter 3.",
+             "الفئات (طول 1.33): 1.00–2.33، 2.34–3.66، 3.67–5.00. اذكر القاعدة وسوّغها في الفصل الثالث.")
 
 
 def cronbach(m):
     k = m.shape[1]
-    return k / (k - 1) * (1 - m.var(axis=0, ddof=1).sum() / m.sum(axis=1).var(ddof=1))
+    tv = m.sum(axis=1).var(ddof=1)
+    return float("nan") if tv == 0 else k / (k - 1) * (1 - m.var(axis=0, ddof=1).sum() / tv)
 
 
 def reliability(df, a):
-    m = pd.DataFrame({c: num(df, c) for c in a.cols}).dropna()
+    m = pd.DataFrame({c: num(df, c) for c in a.cols})
+    n_file = len(m)
+    m = m.dropna()
     if m.shape[1] < 2:
-        sys.exit("Need at least 2 items.")
-    alpha = cronbach(m)
+        die("need at least 2 items.")
+    if len(m) < 10:
+        die(f"only {len(m)} complete rows; reliability is not estimable meaningfully.")
     head("Reliability (internal consistency)", "الثبات (الاتساق الداخلي)")
-    print(f"  N = {len(m)}, items = {m.shape[1]}, Cronbach's α = {f2(alpha, 2, False)}")
+    used(len(m), n_file, " (complete cases on all items)")
+    const = [c for c in m.columns if m[c].std() == 0]
+    if const:
+        note(f"Constant items (no variance) excluded: {const}", f"فقرات ثابتة استُبعدت: {const}")
+        m = m.drop(columns=const)
+    alpha = cronbach(m)
+    n, k = len(m), m.shape[1]
+    lo = 1 - (1 - alpha) * stats.f.ppf(0.975, n - 1, (n - 1) * (k - 1))
+    hi = 1 - (1 - alpha) * stats.f.ppf(0.025, n - 1, (n - 1) * (k - 1))
+    print(f"  N = {n}, items = {k}, Cronbach's α = {f2(alpha, 2, False)}, 95% CI [{f2(lo, 2, False)}, {f2(hi, 2, False)}] (Feldt)")
     rows = []
     for c in m.columns:
         rest = m.drop(columns=c)
-        r = stats.pearsonr(m[c], rest.sum(axis=1))[0]
-        rows.append({"item": c, "M": m[c].mean(), "SD": m[c].std(ddof=1),
-                     "corrected item-total r": r,
+        r = stats.pearsonr(m[c], rest.sum(axis=1))[0] if rest.sum(axis=1).std() > 0 else float("nan")
+        rows.append({"item": c, "M": m[c].mean(), "SD": m[c].std(ddof=1), "corrected item-total r": r,
                      "α if deleted": cronbach(rest) if rest.shape[1] > 1 else float("nan")})
     print(pd.DataFrame(rows).round(3).to_string(index=False))
-    weak = [r["item"] for r in rows if r["corrected item-total r"] < 0.30]
+    neg = [r["item"] for r in rows if np.isfinite(r["corrected item-total r"]) and r["corrected item-total r"] < 0]
+    weak = [r["item"] for r in rows if np.isfinite(r["corrected item-total r"]) and 0 <= r["corrected item-total r"] < 0.30]
+    if neg:
+        note(f"NEGATIVE item-total r: {', '.join(neg)} — probably reverse-keyed and not recoded. Recode (6 − x on 1–5) and rerun.",
+             f"ارتباط سالب بالمجموع: {'، '.join(neg)} — غالباً فقرات عكسية لم يُعكس تصحيحها. اعكسها (6 − x) وأعد التحليل.")
     if weak:
-        note(f"Items with corrected item-total r < .30 (review): {', '.join(weak)}",
-             f"فقرات معامل ارتباطها المصحح بالمجموع < 0.30 (تُراجع): {'، '.join(weak)}")
-    note("Thresholds: α ≥ .70 acceptable, ≥ .80 good. For ω, run a factor model (e.g. R psych::omega).",
-         "المعيار: α ≥ 0.70 مقبول، ≥ 0.80 جيد. لحساب ω يلزم نموذج عاملي.")
+        note(f"Corrected item-total r < .30 (review wording/fit): {', '.join(weak)}",
+             f"ارتباط مصحح بالمجموع < 0.30 (راجع صياغة الفقرة): {'، '.join(weak)}")
+    note("Thresholds (Nunnally): ≥ .70 research use, ≥ .80 group comparisons, ≥ .90 decisions about individuals. "
+         "Report α per dimension. ω needs a factor model.",
+         "المعايير (Nunnally): ≥ 0.70 للاستخدام البحثي، ≥ 0.80 للمقارنات بين المجموعات، ≥ 0.90 للقرارات الفردية. "
+         "احسب α لكل بُعد. حساب ω يتطلب نموذجاً عاملياً.")
 
 
 def normality(df, a):
     head("Normality (Shapiro–Wilk)", "اعتدالية التوزيع (شابيرو–ويلك)")
-    sets = groups(df, a.dv, a.group) if a.group else {"all": num(df, a.dv).dropna().values}
+    if a.group:
+        need_cols(df, [a.group])
+        d = pd.DataFrame({"y": num(df, a.dv), "g": df[a.group]}).dropna()
+        used(len(d), len(df))
+        sets = {k: v["y"].values for k, v in d.groupby("g")}
+    else:
+        x = num(df, a.dv).dropna()
+        used(len(x), len(df))
+        sets = {"all": x.values}
     for k, x in sets.items():
-        if len(x) < 3:
+        if len(x) < 3 or np.std(x) == 0:
+            note(f"{k}: n = {len(x)} — skipped (n < 3 or constant)", f"{k}: n = {len(x)} — لم يُختبر (n < 3 أو ثابت)")
             continue
         w, p = stats.shapiro(x)
         print(f"  {k}: n = {len(x)}, W = {f2(w, 3, False)}, {fp(p)}")
-    note("With n > 50 per group, Shapiro–Wilk flags trivial deviations; also inspect skew/kurtosis and Q–Q plots.",
-         "مع n > 50 لكل مجموعة يكون الاختبار شديد الحساسية؛ يُراجع الالتواء والتفلطح ومخطط Q–Q.")
+    note("Shapiro–Wilk over-flags trivial deviations at large n; read it with skew/kurtosis and Q–Q plots.",
+         "يبالغ الاختبار في الإشارة مع العينات الكبيرة؛ اقرأه مع الالتواء والتفلطح ومخطط Q–Q.")
 
 
-def cohen_d(x, y):
-    nx, ny = len(x), len(y)
-    sp = math.sqrt(((nx - 1) * np.var(x, ddof=1) + (ny - 1) * np.var(y, ddof=1)) / (nx + ny - 2))
-    d = (np.mean(x) - np.mean(y)) / sp
-    g = d * (1 - 3 / (4 * (nx + ny) - 9))
-    return d, g
+def d_ci(d, n1, n2):
+    se = math.sqrt((n1 + n2) / (n1 * n2) + d * d / (2 * (n1 + n2)))
+    return d - 1.96 * se, d + 1.96 * se
 
 
 def ttest(df, a):
     gs = groups(df, a.dv, a.group)
     if len(gs) != 2:
-        sys.exit(f"Need exactly 2 groups, found {len(gs)}: {list(gs)}")
+        die(f"need exactly 2 groups, found {len(gs)}: {list(gs)}")
     (n1, x), (n2, y) = gs.items()
     lev = stats.levene(x, y, center="median")
-    welch = lev.pvalue < .05
+    welch = not a.student
     t = stats.ttest_ind(x, y, equal_var=not welch)
     ci = t.confidence_interval(0.95)
-    d, g = cohen_d(x, y)
-    head("Independent-samples t test", "اختبار (ت) لعينتين مستقلتين")
+    nx, ny = len(x), len(y)
+    sp = math.sqrt(((nx - 1) * np.var(x, ddof=1) + (ny - 1) * np.var(y, ddof=1)) / (nx + ny - 2))
+    d = (np.mean(x) - np.mean(y)) / sp if sp > 0 else float("nan")
+    g = d * (1 - 3 / (4 * (nx + ny) - 9))
+    dlo, dhi = d_ci(d, nx, ny) if np.isfinite(d) else (float("nan"), float("nan"))
+    head("Independent-samples t test" + (" (Welch)" if welch else " (Student)"),
+         "اختبار (ت) لعينتين مستقلتين" + (" (Welch)" if welch else " (Student)"))
     for k, v in gs.items():
         print(f"  {k}: n = {len(v)}, M = {f2(np.mean(v))}, SD = {f2(np.std(v, ddof=1))}")
-    print(f"  Levene (median): F = {f2(lev.statistic)}, {fp(lev.pvalue)} → "
-          + ("Welch's t used" if welch else "equal variances assumed"))
-    df_ = t.df
-    dfs = f2(df_) if welch else str(int(round(df_)))
-    apa = join([f"t({dfs}) = {f2(t.statistic)}", fp(t.pvalue), f"d = {f2(d)}",
-                f"95% CI [{f2(ci.low)}, {f2(ci.high)}]"])
-    print(f"  APA: {apa}")
-    note(f"Hedges' g = {f2(g)}; effect is {d_label(d)}. Mean difference = {f2(np.mean(x) - np.mean(y))} ({n1} − {n2}).",
-         f"حجم الأثر {d_label(d)} (g = {f2(g)})؛ فرق المتوسطين = {f2(np.mean(x) - np.mean(y))} ({n1} − {n2}).")
+    print(f"  Levene (median, descriptive): F = {f2(lev.statistic)}, {fp(lev.pvalue)}")
+    dfs = f2(t.df) if welch else str(int(round(t.df)))
+    md = np.mean(x) - np.mean(y)
+    print("  APA: " + join([f"t({dfs}) = {f2(t.statistic)}", fp(t.pvalue),
+                            f"Mdiff = {f2(md)}, 95% CI [{f2(ci.low)}, {f2(ci.high)}]",
+                            f"d = {f2(d)}, 95% CI [{f2(dlo)}, {f2(dhi)}]"]))
+    note(f"Mdiff = {n1} − {n2}. d uses the pooled SD; its CI uses the Hedges–Olkin SE. Hedges' g = {f2(g)}. "
+         f"Effect: {d_label(d)}. Welch's t is the default (no equal-variance assumption).",
+         f"فرق المتوسطين = {n1} − {n2}. d محسوب بالانحراف المجمّع، وفاصله بخطأ Hedges–Olkin. g = {f2(g)}. "
+         f"حجم الأثر: {d_label(d)}. اختبار Welch هو الافتراضي (لا يفترض تجانس التباين).")
 
 
 def paired(df, a):
-    d = pd.DataFrame({"pre": num(df, a.pre), "post": num(df, a.post)}).dropna()
+    d = pd.DataFrame({"pre": num(df, a.pre), "post": num(df, a.post)})
+    n_file = len(d)
+    d = d.dropna()
+    used(len(d), n_file)
+    if len(d) < 3:
+        die("fewer than 3 complete pairs.")
     diff = d["post"] - d["pre"]
+    if diff.std() == 0:
+        die("all differences are identical; the test is undefined.")
     t = stats.ttest_rel(d["post"], d["pre"])
     ci = t.confidence_interval(0.95)
+    n = len(d)
     dz = diff.mean() / diff.std(ddof=1)
+    se = math.sqrt(1 / n + dz * dz / (2 * n))
     head("Paired-samples t test", "اختبار (ت) لعينتين مترابطتين")
     print(f"  {a.pre}: M = {f2(d['pre'].mean())}, SD = {f2(d['pre'].std(ddof=1))}; "
-          f"{a.post}: M = {f2(d['post'].mean())}, SD = {f2(d['post'].std(ddof=1))}; N = {len(d)}")
-    sw = stats.shapiro(diff) if len(diff) >= 3 else None
-    if sw:
-        print(f"  Normality of differences: W = {f2(sw.statistic, 3, False)}, {fp(sw.pvalue)}"
-              + ("  → consider Wilcoxon" if sw.pvalue < .05 and len(diff) < 50 else ""))
-    print("  APA: " + join([f"t({len(d) - 1}) = {f2(t.statistic)}", fp(t.pvalue), f"dz = {f2(dz)}",
-                            f"95% CI [{f2(ci.low)}, {f2(ci.high)}]"]))
-    note(f"Effect is {d_label(dz)}.", f"حجم الأثر {d_label(dz)}.")
+          f"{a.post}: M = {f2(d['post'].mean())}, SD = {f2(d['post'].std(ddof=1))}; N = {n}")
+    sw = stats.shapiro(diff)
+    print(f"  Normality of differences: W = {f2(sw.statistic, 3, False)}, {fp(sw.pvalue)}"
+          + ("  → consider Wilcoxon" if sw.pvalue < .05 and n < 50 else ""))
+    print("  APA: " + join([f"t({n - 1}) = {f2(t.statistic)}", fp(t.pvalue),
+                            f"Mdiff = {f2(diff.mean())}, 95% CI [{f2(ci.low)}, {f2(ci.high)}]",
+                            f"dz = {f2(dz)}, 95% CI [{f2(dz - 1.96 * se)}, {f2(dz + 1.96 * se)}]"]))
+    note(f"Mdiff = {a.post} − {a.pre}. Effect: {d_label(dz)}.", f"فرق المتوسطين = {a.post} − {a.pre}. حجم الأثر: {d_label(dz)}.")
 
 
-def welch_anova(gs):
-    k = len(gs)
-    n = np.array([len(v) for v in gs])
-    m = np.array([np.mean(v) for v in gs])
-    s2 = np.array([np.var(v, ddof=1) for v in gs])
+def welch_anova(vals):
+    k = len(vals)
+    n = np.array([len(v) for v in vals])
+    m = np.array([np.mean(v) for v in vals])
+    s2 = np.array([np.var(v, ddof=1) for v in vals])
+    if (s2 == 0).any():
+        return float("nan"), k - 1, float("nan"), float("nan")
     w = n / s2
     mw = (w * m).sum() / w.sum()
     a_ = (w * (m - mw) ** 2).sum() / (k - 1)
@@ -244,10 +476,24 @@ def welch_anova(gs):
     return F, k - 1, df2, stats.f.sf(F, k - 1, df2)
 
 
+def games_howell(gs):
+    names, vals = list(gs.keys()), list(gs.values())
+    k = len(vals)
+    print("  Games–Howell:")
+    for i, j in itertools.combinations(range(k), 2):
+        a_, b_ = vals[i], vals[j]
+        va, vb = np.var(a_, ddof=1) / len(a_), np.var(b_, ddof=1) / len(b_)
+        diff = np.mean(a_) - np.mean(b_)
+        se = math.sqrt((va + vb) / 2)
+        dfw = (va + vb) ** 2 / (va ** 2 / (len(a_) - 1) + vb ** 2 / (len(b_) - 1))
+        q = abs(diff) / se
+        p = stats.studentized_range.sf(q, k, dfw)
+        qc = stats.studentized_range.ppf(0.95, k, dfw)
+        print(f"    {names[i]} − {names[j]}: diff = {f2(diff)}, {fp(p)}, 95% CI [{f2(diff - qc * se)}, {f2(diff + qc * se)}]")
+
+
 def anova(df, a):
     gs = groups(df, a.dv, a.group)
-    if len(gs) < 2:
-        sys.exit("Need at least 2 groups.")
     vals = list(gs.values())
     allv = np.concatenate(vals)
     N, k = len(allv), len(vals)
@@ -257,62 +503,81 @@ def anova(df, a):
     sst = ssb + ssw
     dfb, dfw = k - 1, N - k
     msw = ssw / dfw
-    F = (ssb / dfb) / msw
-    p = stats.f.sf(F, dfb, dfw)
-    eta = ssb / sst
-    omega = (ssb - dfb * msw) / (sst + msw)
+    F = (ssb / dfb) / msw if msw > 0 else float("nan")
+    p = stats.f.sf(F, dfb, dfw) if np.isfinite(F) else float("nan")
+    eta = ssb / sst if sst > 0 else float("nan")
+    omega = (ssb - dfb * msw) / (sst + msw) if sst > 0 else float("nan")
     lev = stats.levene(*vals, center="median")
+    unequal = lev.pvalue < .05
+    Fw, d1, d2, pw = welch_anova(vals)
     head("One-way ANOVA", "تحليل التباين الأحادي")
     for g_, v in gs.items():
         print(f"  {g_}: n = {len(v)}, M = {f2(np.mean(v))}, SD = {f2(np.std(v, ddof=1))}")
-    print(f"  Levene (median): F({dfb}, {dfw}) = {f2(lev.statistic)}, {fp(lev.pvalue)}")
-    print(f"  Source table: SSb = {f2(ssb)}, SSw = {f2(ssw)}, MSw = {f2(msw)}")
-    print("  APA: " + join([f"F({dfb}, {dfw}) = {f2(F)}", fp(p), f"η² = {f2(eta, 2, False)}",
-                            f"ω² = {f2(max(omega, 0), 2, False)}"]))
-    if lev.pvalue < .05:
-        Fw, d1, d2, pw = welch_anova(vals)
-        print("  Variances unequal → Welch: " + join([f"F({d1}, {f2(d2)}) = {f2(Fw)}", fp(pw)]))
-    note(f"Effect is {eta_label(eta)}.", f"حجم الأثر {eta_label(eta)}.")
-    if p < .05 and k > 2:
-        res = stats.tukey_hsd(*vals)
-        names = list(gs.keys())
-        print("  Tukey HSD:")
-        ci = res.confidence_interval(0.95)
-        for i, j in itertools.combinations(range(k), 2):
-            print(f"    {names[i]} − {names[j]}: diff = {f2(res.statistic[i, j])}, {fp(res.pvalue[i, j])}, "
-                  f"95% CI [{f2(ci.low[i, j])}, {f2(ci.high[i, j])}]")
-        if lev.pvalue < .05:
-            note("Variances unequal: Games–Howell is preferable to Tukey for post hoc tests.",
-                 "التباينات غير متجانسة: يُفضَّل Games–Howell للمقارنات البعدية.")
+    print(f"  Levene (median): F({dfb}, {dfw}) = {f2(lev.statistic)}, {fp(lev.pvalue)}"
+          + ("  → variances unequal: Welch is the primary test" if unequal else ""))
+    classic = join([f"F({dfb}, {dfw}) = {f2(F)}", fp(p), f"η² = {f2(eta, 2, False)}", f"ω² = {f2(max(omega, 0), 2, False)}"])
+    welchs = join([f"Welch F({d1}, {f2(d2)}) = {f2(Fw)}", fp(pw)])
+    if unequal:
+        print("  APA: " + welchs + ("، " if LANG == "ar" else "; ") + f"η² = {f2(eta, 2, False)}")
+        print("  (Classical, for reference): " + classic)
+    else:
+        print("  APA: " + classic)
+        print("  (Welch, robustness check): " + welchs)
+    note(f"Effect (η²): {eta_label(eta)}. SSb = {f2(ssb)}, SSw = {f2(ssw)}, MSw = {f2(msw)}.",
+         f"حجم الأثر (η²): {eta_label(eta)}.")
+    p_primary = pw if unequal else p
+    if np.isfinite(p_primary) and p_primary < .05 and k > 2:
+        if unequal:
+            games_howell(gs)
+        else:
+            res = stats.tukey_hsd(*vals)
+            names = list(gs.keys())
+            ci = res.confidence_interval(0.95)
+            print("  Tukey HSD:")
+            for i, j in itertools.combinations(range(k), 2):
+                print(f"    {names[i]} − {names[j]}: diff = {f2(res.statistic[i, j])}, {fp(res.pvalue[i, j])}, "
+                      f"95% CI [{f2(ci.low[i, j])}, {f2(ci.high[i, j])}]")
 
 
 def mannwhitney(df, a):
     gs = groups(df, a.dv, a.group)
     if len(gs) != 2:
-        sys.exit("Need exactly 2 groups.")
+        die("need exactly 2 groups.")
     (n1, x), (n2, y) = gs.items()
     u = stats.mannwhitneyu(x, y, alternative="two-sided", method="asymptotic")
-    N = len(x) + len(y)
-    mu, sd = len(x) * len(y) / 2, math.sqrt(len(x) * len(y) * (N + 1) / 12)
-    z = (u.statistic - mu) / sd
+    nx, ny = len(x), len(y)
+    N = nx + ny
+    ranks = stats.rankdata(np.concatenate([x, y]))
+    _, counts = np.unique(np.concatenate([x, y]), return_counts=True)
+    tie = (counts ** 3 - counts).sum()
+    sd = math.sqrt(nx * ny / 12 * ((N + 1) - tie / (N * (N - 1))))
+    diff = u.statistic - nx * ny / 2
+    z = (diff - 0.5 * np.sign(diff)) / sd if sd > 0 else float("nan")  # continuity-corrected, as scipy's p
     r = abs(z) / math.sqrt(N)
     head("Mann–Whitney U", "اختبار مان–ويتني")
-    for k_, v in gs.items():
-        print(f"  {k_}: n = {len(v)}, Mdn = {f2(np.median(v))}, mean rank = "
-              f"{f2(stats.rankdata(np.concatenate([x, y]))[:len(x)].mean() if k_ == n1 else stats.rankdata(np.concatenate([x, y]))[len(x):].mean())}")
+    print(f"  {n1}: n = {nx}, Mdn = {f2(np.median(x))}, mean rank = {f2(ranks[:nx].mean())}")
+    print(f"  {n2}: n = {ny}, Mdn = {f2(np.median(y))}, mean rank = {f2(ranks[nx:].mean())}")
     print("  APA: " + join([f"U = {f2(u.statistic, 1)}", f"z = {f2(z)}", fp(u.pvalue), f"r = {f2(r, 2, False)}"]))
-    note(f"Effect is {r_label(r)}.", f"حجم الأثر {r_label(r)}.")
+    note(f"z is tie- and continuity-corrected (matches p); r = |z|/√N. Effect: {r_label(r)}.",
+         f"z مصحح للرتب المتساوية وللاستمرارية (يطابق p)؛ r = |z|/√N. حجم الأثر: {r_label(r)}.")
 
 
 def wilcoxon(df, a):
-    d = pd.DataFrame({"pre": num(df, a.pre), "post": num(df, a.post)}).dropna()
+    d = pd.DataFrame({"pre": num(df, a.pre), "post": num(df, a.post)})
+    n_file = len(d)
+    d = d.dropna()
+    used(len(d), n_file)
+    diff = d["post"] - d["pre"]
+    nz = int((diff != 0).sum())
+    if nz < 6:
+        die(f"only {nz} non-zero differences; too few for the test.")
     w = stats.wilcoxon(d["post"], d["pre"], method="approx")
-    z = w.zstatistic if hasattr(w, "zstatistic") else stats.norm.isf(w.pvalue / 2)
-    r = abs(z) / math.sqrt(len(d))
+    z = abs(w.zstatistic) if hasattr(w, "zstatistic") else stats.norm.isf(w.pvalue / 2)
+    r = z / math.sqrt(nz)
     head("Wilcoxon signed-rank", "اختبار ويلكوكسون")
-    print(f"  N = {len(d)}, Mdn pre = {f2(d['pre'].median())}, Mdn post = {f2(d['post'].median())}")
-    print("  APA: " + join([f"W = {f2(w.statistic, 1)}", f"z = {f2(abs(z))}", fp(w.pvalue), f"r = {f2(r, 2, False)}"]))
-    note(f"Effect is {r_label(r)}.", f"حجم الأثر {r_label(r)}.")
+    print(f"  N pairs = {len(d)} (non-zero differences = {nz}), Mdn pre = {f2(d['pre'].median())}, Mdn post = {f2(d['post'].median())}")
+    print("  APA: " + join([f"W = {f2(w.statistic, 1)}", f"z = {f2(z)}", fp(w.pvalue), f"r = {f2(r, 2, False)}"]))
+    note(f"r = z/√(non-zero pairs). Effect: {r_label(r)}.", f"r = z/√(الأزواج غير الصفرية). حجم الأثر: {r_label(r)}.")
 
 
 def kruskal(df, a):
@@ -324,8 +589,7 @@ def kruskal(df, a):
     for k_, v in gs.items():
         print(f"  {k_}: n = {len(v)}, Mdn = {f2(np.median(v))}")
     print("  APA: " + join([f"H({len(gs) - 1}) = {f2(h.statistic)}", fp(h.pvalue), f"ε² = {f2(eps, 2, False)}"]))
-    note("Follow up significant results with Dunn's test (Bonferroni/Holm).",
-         "تُتبع النتيجة الدالة باختبار Dunn مع تصحيح Bonferroni/Holm.")
+    note("Follow significant results with Dunn's test (Holm).", "تُتبع النتيجة الدالة باختبار Dunn مع تصحيح Holm.")
 
 
 def corr(df, a):
@@ -333,16 +597,27 @@ def corr(df, a):
     head(f"Correlations ({a.method})", f"معاملات الارتباط ({a.method})")
     f = stats.pearsonr if a.method == "pearson" else stats.spearmanr
     sym = "r" if a.method == "pearson" else "rs"
-    for x, y in itertools.combinations(a.cols, 2):
+    pairs = list(itertools.combinations(a.cols, 2))
+    for x, y in pairs:
         d = m[[x, y]].dropna()
+        if len(d) < 3 or d[x].std() == 0 or d[y].std() == 0:
+            print(f"  {x} – {y}: undefined (N = {len(d)}, or a constant variable)")
+            continue
         res = f(d[x], d[y])
-        rv, pv = (res.statistic, res.pvalue)
-        print(f"  {x} – {y}: " + join([f"{sym}({len(d) - 2}) = {f2(rv, 2, False)}", fp(pv), f"N = {len(d)}"])
-              + f"  [{r_label(rv)}]")
+        print(f"  {x} – {y}: " + join([f"{sym}({len(d) - 2}) = {f2(res.statistic, 2, False)}", fp(res.pvalue), f"N = {len(d)}"])
+              + f"  [{r_label(res.statistic)}]")
+    if len(pairs) > 3:
+        note(f"{len(pairs)} correlations tested: adjust p for multiplicity (Holm) if they form one hypothesis family.",
+             f"اختُبر {len(pairs)} معاملاً: صحّح الدلالة للمقارنات المتعددة (Holm) إن كانت عائلة فرضيات واحدة.")
 
 
 def chisq(df, a):
-    tab = pd.crosstab(df[a.row], df[a.col])
+    need_cols(df, [a.row, a.col])
+    d = df[[a.row, a.col]].dropna()
+    used(len(d), len(df))
+    tab = pd.crosstab(d[a.row], d[a.col])
+    if min(tab.shape) < 2:
+        die("each variable needs at least 2 categories.", "يلزم فئتان على الأقل في كل متغير.")
     chi2, p, dof, exp = stats.chi2_contingency(tab, correction=False)
     n = tab.values.sum()
     v = math.sqrt(chi2 / (n * (min(tab.shape) - 1)))
@@ -350,12 +625,10 @@ def chisq(df, a):
     head("Chi-square test of independence", "اختبار مربع كاي للاستقلال")
     print(tab.to_string())
     print("  APA: " + join([f"χ²({dof}, N = {n}) = {f2(chi2)}", fp(p), f"V = {f2(v, 2, False)}"]))
-    if low > 0.2:
-        fisher = ""
-        if tab.shape == (2, 2):
-            fisher = f"; Fisher's exact {fp(stats.fisher_exact(tab.values).pvalue)}"
-        note(f"{low:.0%} of expected counts < 5 (> 20%): χ² unreliable{fisher}.",
-             f"{low:.0%} من التكرارات المتوقعة أقل من 5: نتيجة χ² غير موثوقة{fisher}.")
+    if low > 0.2 or (exp < 1).any():
+        extra = f"; Fisher's exact {fp(stats.fisher_exact(tab.values).pvalue)}" if tab.shape == (2, 2) else "; merge categories"
+        note(f"{low:.0%} of expected counts < 5: χ² unreliable{extra}.",
+             f"{low:.0%} من التكرارات المتوقعة أقل من 5: نتيجة χ² غير موثوقة{extra}.")
 
 
 def ols(y, X):
@@ -364,15 +637,42 @@ def ols(y, X):
     resid = y - Xc @ beta
     n, p = Xc.shape
     sse = (resid ** 2).sum()
-    mse = sse / (n - p)
-    cov = mse * np.linalg.inv(Xc.T @ Xc)
-    se = np.sqrt(np.diag(cov))
+    mse = sse / (n - p) if n > p else float("nan")
+    cov = mse * np.linalg.pinv(Xc.T @ Xc)
+    se = np.sqrt(np.clip(np.diag(cov), 0, None))
     return beta, se, sse, n, p
 
 
 def regression(df, a):
-    d = pd.DataFrame({c: num(df, c) for c in [a.dv] + a.ivs}).dropna()
+    need_cols(df, [a.dv] + a.ivs)
+    text_ivs = []
+    for c in a.ivs:
+        _, info = to_number(df[c])
+        if info["failed"] > 0.5 * (info["n"] - info["blank"]):
+            text_ivs.append(c)
+    if text_ivs:
+        die(f"categorical predictor(s) {text_ivs}: dummy-code them first (k − 1 columns of 0/1).",
+            f"متنبئات فئوية {text_ivs}: حوّلها إلى متغيرات وهمية (k − 1 عموداً بقيم 0/1) أولاً.")
+    d = pd.DataFrame({c: num(df, c) for c in [a.dv] + a.ivs})
+    n_file = len(d)
+    d = d.dropna()
+    used(len(d), n_file)
     y, X = d[a.dv].values, d[a.ivs].values
+    if len(d) <= len(a.ivs) + 2:
+        die(f"N = {len(d)} is too small for {len(a.ivs)} predictors.")
+    const = [c for c in a.ivs if d[c].std() == 0]
+    if const:
+        die(f"constant predictor(s): {const}.")
+    if np.linalg.matrix_rank(np.column_stack([np.ones(len(y)), X])) < len(a.ivs) + 1:
+        culprits = []
+        for c in a.ivs:
+            others = [o for o in a.ivs if o != c]
+            if others:
+                _, _, sse_i, _, _ = ols(d[c].values, d[others].values)
+                if sse_i < 1e-10 * ((d[c] - d[c].mean()) ** 2).sum():
+                    culprits.append(c)
+        die(f"perfect collinearity among predictors {culprits or a.ivs}: drop or combine.",
+            f"ازدواج خطي تام بين المتنبئات {culprits or a.ivs}: احذف أحدها أو ادمجها.")
     beta, se, sse, n, p = ols(y, X)
     sst = ((y - y.mean()) ** 2).sum()
     r2 = 1 - sse / sst
@@ -386,7 +686,9 @@ def regression(df, a):
     head("Multiple linear regression (OLS)", "الانحدار الخطي المتعدد")
     print("  APA model: " + join([f"F({k}, {n - p}) = {f2(F)}", fp(pF), f"R² = {f2(r2, 2, False)}",
                                   f"adj. R² = {f2(adj, 2, False)}", f"N = {n}"]))
-    rows = [{"predictor": "(constant)", "B": beta[0], "SE": se[0], "β": np.nan, "t": tvals[0], "p": pvals[0], "VIF": np.nan}]
+    rows = [{"predictor": "(constant)", "B": f2(beta[0], 3), "SE": f2(se[0], 3), "β": "", "t": f2(tvals[0]),
+             "p": fp(pvals[0]).replace("p ", ""), "VIF": ""}]
+    vifs = []
     for i, c in enumerate(a.ivs, 1):
         others = [o for o in a.ivs if o != c]
         if others:
@@ -395,23 +697,37 @@ def regression(df, a):
             vif = 1 / (1 - r2_i) if r2_i < 1 else float("inf")
         else:
             vif = 1.0
-        rows.append({"predictor": c, "B": beta[i], "SE": se[i], "β": beta[i] * d[c].std(ddof=1) / sd_y,
-                     "t": tvals[i], "p": pvals[i], "VIF": vif})
-    out = pd.DataFrame(rows)
-    print(out.round(3).to_string(index=False))
-    if (out["VIF"] > 5).any():
+        vifs.append(vif)
+        rows.append({"predictor": c, "B": f2(beta[i], 3), "SE": f2(se[i], 3),
+                     "β": f2(beta[i] * d[c].std(ddof=1) / sd_y, 2, False), "t": f2(tvals[i]),
+                     "p": fp(pvals[i]).replace("p ", ""), "VIF": f2(vif)})
+    print(pd.DataFrame(rows).to_string(index=False))
+    if any(v > 5 for v in vifs):
         note("VIF > 5: multicollinearity concern.", "VIF > 5: مؤشر على ازدواج خطي.")
     resid = y - np.column_stack([np.ones(n), X]) @ beta
-    sw = stats.shapiro(resid) if n <= 5000 else None
-    if sw:
+    if n <= 5000:
+        sw = stats.shapiro(resid)
         print(f"  Residual normality: W = {f2(sw.statistic, 3, False)}, {fp(sw.pvalue)}")
     dw = (np.diff(resid) ** 2).sum() / (resid ** 2).sum()
-    print(f"  Durbin–Watson = {f2(dw)} (≈ 2 indicates independent residuals)")
+    print(f"  Durbin–Watson = {f2(dw)} (≈ 2 suggests independent residuals; meaningful only if rows have a natural order)")
 
 
 def ancova(df, a):
-    d = pd.DataFrame({"y": num(df, a.dv), "cov": num(df, a.covariate), "g": df[a.group]}).dropna()
+    need_cols(df, [a.group])
+    d = pd.DataFrame({"y": num(df, a.dv), "cov": num(df, a.covariate), "g": df[a.group]})
+    n_file = len(d)
+    d = d.dropna()
+    used(len(d), n_file)
+    sizes = d["g"].value_counts()
+    small = list(sizes[sizes < 3].index)
+    if small:
+        note(f"Groups with n < 3 excluded: {small}", f"استُبعدت مجموعات عددها أقل من 3: {small}")
+        d = d[~d["g"].isin(small)]
     levels = sorted(d["g"].unique(), key=str)
+    if len(levels) < 2:
+        die("fewer than 2 usable groups.")
+    check_var(d["y"].values, a.dv)
+    check_var(d["cov"].values, a.covariate)
     dummies = np.column_stack([(d["g"] == l).astype(float) for l in levels[1:]])
     y, cov = d["y"].values, d["cov"].values
     full_X = np.column_stack([cov, dummies])
@@ -429,34 +745,52 @@ def ancova(df, a):
     cm = cov.mean()
     head("ANCOVA (one covariate)", "تحليل التباين المصاحب")
     print(f"  Homogeneity of regression slopes: F({df1}, {n - p_int}) = {f2(Fi)}, {fp(pi)}"
-          + ("  → VIOLATED: interpret with caution / use Johnson–Neyman" if pi < .05 else "  → assumption met"))
-    print("  Group effect: " + join([f"F({df1}, {df2}) = {f2(F)}", fp(pv), f"partial η² = {f2(peta, 2, False)}"]))
-    print("  Adjusted means (at covariate mean = " + f2(cm) + "):")
+          + ("  → VIOLATED: report moderation (Johnson–Neyman) instead of a single adjusted effect" if pi < .05 else "  → assumption met"))
+    print("  APA: " + join([f"F({df1}, {df2}) = {f2(F)}", fp(pv), f"partial η² = {f2(peta, 2, False)}"]))
+    print(f"  Adjusted means (at covariate mean = {f2(cm)}):")
     for i, l in enumerate(levels):
         adj = beta[0] + beta[1] * cm + (beta[1 + i] if i > 0 else 0)
         raw = d.loc[d["g"] == l, "y"]
         print(f"    {l}: n = {len(raw)}, observed M = {f2(raw.mean())}, adjusted M = {f2(adj)}")
-    note(f"Effect is {eta_label(peta)}.", f"حجم الأثر {eta_label(peta)}.")
+    note("Partial η² is not comparable to Cohen's η² benchmarks; interpret it in context. With intact (non-randomised) "
+         "groups ANCOVA reduces but does not remove selection bias — report pretest equivalence and state this limitation.",
+         "مربع إيتا الجزئي لا يُقارن بمعايير Cohen مباشرة. ومع المجموعات غير العشوائية يقلّل تحليل التباين المصاحب "
+         "تحيز الاختيار ولا يزيله؛ اعرض تكافؤ القياس القبلي واذكر ذلك ضمن المحددات.")
 
 
 # ---------------------------------------------------------------- cli
 
+REQUIRED = {
+    "inspect": [], "describe": ["cols"], "reliability": ["cols"], "normality": ["dv"],
+    "ttest": ["dv", "group"], "paired": ["pre", "post"], "anova": ["dv", "group"],
+    "mannwhitney": ["dv", "group"], "wilcoxon": ["pre", "post"], "kruskal": ["dv", "group"],
+    "corr": ["cols"], "chisq": ["row", "col"], "regression": ["dv", "ivs"], "ancova": ["dv", "group", "covariate"],
+}
+
+
 def main():
-    global LANG
+    global LANG, ALLOW_COERCE
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("file")
-    ap.add_argument("command", choices=["describe", "reliability", "normality", "ttest", "paired", "anova",
-                                        "mannwhitney", "wilcoxon", "kruskal", "corr", "chisq", "regression", "ancova"])
+    ap.add_argument("command", choices=list(REQUIRED))
     ap.add_argument("--cols", nargs="+")
     ap.add_argument("--dv"); ap.add_argument("--group"); ap.add_argument("--pre"); ap.add_argument("--post")
     ap.add_argument("--ivs", nargs="+"); ap.add_argument("--covariate")
     ap.add_argument("--row"); ap.add_argument("--col")
     ap.add_argument("--method", choices=["pearson", "spearman"], default="pearson")
-    ap.add_argument("--likert5", action="store_true")
+    ap.add_argument("--likert5", action="store_true", help="alias for --bands 5")
+    ap.add_argument("--bands", type=int, choices=[3, 5])
+    ap.add_argument("--student", action="store_true", help="Student's t instead of Welch's t")
+    ap.add_argument("--allow-coerce", action="store_true", help="treat non-numeric cells as missing (must be reported)")
     ap.add_argument("--lang", choices=["en", "ar"], default="en")
     ap.add_argument("--sheet")
     a = ap.parse_args()
-    LANG = a.lang
+    LANG, ALLOW_COERCE = a.lang, a.allow_coerce
+    missing = [f"--{r}" for r in REQUIRED[a.command] if not getattr(a, r)]
+    if missing:
+        die(f"'{a.command}' needs {' '.join(missing)}")
+    if a.command == "corr" and len(a.cols) < 2:
+        die("corr needs at least 2 columns.")
     df = load(a.file, a.sheet)
     print(f"File: {a.file} — {len(df)} rows, {df.shape[1]} columns")
     globals()[a.command](df, a)

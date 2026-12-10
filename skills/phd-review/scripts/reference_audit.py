@@ -1,226 +1,307 @@
 #!/usr/bin/env python3
 """reference_audit.py — cross-check in-text citations against the reference list.
 
-Handles Arabic and English author-date citations (APA/Chicago style) and
-numeric citations (IEEE/Vancouver). Reads .docx (no dependencies), .txt, .md.
+Author-date (APA/Chicago, Arabic and English) and numeric (IEEE [1], [2]–[4];
+Vancouver (1), superscripts in Word). Reads .docx (body, tables, footnotes,
+endnotes, auto-numbered lists), .txt and .md.
+
+Matching is reference-list-driven: each in-text citation is matched against the
+first-author names parsed from the reference list, so corporate authors
+(وزارة التربية والتعليم، Ministry of Education, UNESCO) and compound names
+(أبو زيد، عبد الله، آل سعيد، van der Berg, García-López) are handled.
 
 Usage:
   python3 reference_audit.py chapter.docx
   python3 reference_audit.py chapter.txt --refs references.txt
   python3 reference_audit.py thesis.docx --style numeric
 
-Reports: citations with no reference entry, references never cited, year
-mismatches, and et al./«وآخرون» usage on references with 1–2 authors.
-It matches on first-author surname + year, so treat results as a checklist
-for a human pass, not a final verdict.
+Output is a checklist for a human pass, not a verdict.
 """
 import argparse
 import re
 import sys
 import zipfile
-from collections import defaultdict
 from pathlib import Path
 
 AR = "؀-ۿ"
+YEAR = r"(?:1[34]\d{2}\s?هـ)|(?:1[6-9]\d{2}|20\d{2})[a-z]?|n\.d\.|د\.ت\.?|in press|قيد النشر"
 REF_HEADINGS = re.compile(
-    r"^\s*(references|reference list|bibliography|works cited|"
-    r"المراجع|قائمة المراجع|المصادر والمراجع|المراجع والمصادر)\s*:?\s*$", re.I)
+    r"^\s*(references|reference list|bibliography|works cited|المراجع|قائمة المراجع|المصادر والمراجع|المراجع والمصادر)\s*:?\s*$", re.I)
 SUBHEADINGS = re.compile(
-    r"^\s*(المراجع العربية|المراجع الأجنبية|المراجع الإنجليزية|arabic references|"
-    r"english references|foreign references|references \(english\)|أولاً.*|ثانياً.*)\s*:?\s*$", re.I)
+    r"^\s*(المراجع العربية|المراجع الأجنبية|المراجع الإنجليزية|arabic references|english references|"
+    r"foreign references|references \(english\)|أولاً\s*[:：-].*|ثانياً\s*[:：-].*)\s*:?\s*$", re.I)
 STOP_HEADINGS = re.compile(r"^\s*(appendix|appendices|الملاحق|ملحق)\b", re.I)
-AR_STOPWORDS = {"عام", "العام", "سنة", "في", "منذ", "حتى", "عامي", "خلال", "دراسة", "تقرير"}
-EN_STOPWORDS = {"In", "Since", "From", "Until", "By", "During", "Table", "Figure", "See", "The", "Year"}
+EN_STOP = {"in", "since", "from", "until", "by", "during", "table", "figure", "see", "the", "year", "years", "n",
+           "fall", "spring", "summer", "winter", "before", "after", "approx", "circa", "about", "around", "e.g", "i.e"}
+AR_STOP = {"عام", "العام", "سنة", "منذ", "حتى", "في", "عامي", "خلال", "رؤية", "خطة", "استراتيجية", "الفترة", "مرحلة", "قبل", "بعد"}
 
 
 # ---------------------------------------------------------------- reading
 
-def read_text(path):
-    p = Path(path)
-    if p.suffix.lower() == ".docx":
-        with zipfile.ZipFile(p) as z:
-            xml = z.read("word/document.xml").decode("utf-8")
-        paras = []
-        for para in re.findall(r"<w:p[ >].*?</w:p>", xml, re.S):
-            para = re.sub(r"<w:tab/>", "\t", para)
-            para = re.sub(r"<w:br/>", "\n", para)
-            texts = re.findall(r"<w:t(?:\s[^>]*)?>(.*?)</w:t>", para, re.S)
-            paras.append("".join(texts))
-        text = "\n".join(paras)
+def numbered_styles(z):
+    if "word/styles.xml" not in z.namelist():
+        return set()
+    sx = z.read("word/styles.xml").decode("utf-8")
+    out = set()
+    for st in re.findall(r"<w:style\b.*?</w:style>", sx, re.S):
+        sid = re.search(r'w:styleId="([^"]+)"', st)
+        if sid and "<w:numPr" in st:
+            out.add(sid.group(1))
+    return out
+
+
+def docx_paragraphs(xml, num_styles=frozenset()):
+    """Return list of (text, is_numbered) with superscript digits turned into [n] markers."""
+    out = []
+    for para in re.findall(r"<w:p[ >].*?</w:p>|<w:p/>", xml, re.S):
+        ps = re.search(r'<w:pStyle w:val="([^"]+)"', para)
+        numbered = "<w:numPr" in para or bool(ps and ps.group(1) in num_styles)
+        buf = []
+        for run in re.findall(r"<w:r[ >].*?</w:r>", para, re.S):
+            sup = 'w:vertAlign w:val="superscript"' in run
+            pieces = re.findall(r"<w:t(?:\s[^>]*)?>(.*?)</w:t>|(<w:br/>)|(<w:tab/>)", run, re.S)
+            txt = "".join(t if t else ("\n" if br else "\t") for t, br, tb in pieces)
+            if sup and re.fullmatch(r"\s*\d+(?:\s*[-–,]\s*\d+)*\s*", txt):
+                txt = f"[{txt.strip()}]"
+            buf.append(txt)
+        text = "".join(buf)
         for a, b in (("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&apos;", "'")):
             text = text.replace(a, b)
-        return text
-    return p.read_text(encoding="utf-8-sig", errors="replace")
+        out.append((text.replace("\n", " "), numbered))
+    return out
 
 
-def split_body_refs(text):
-    lines = text.splitlines()
+def read_doc(path):
+    p = Path(path)
+    if not p.exists():
+        sys.exit(f"File not found: {path}")
+    if p.suffix.lower() == ".docx":
+        with zipfile.ZipFile(p) as z:
+            body = docx_paragraphs(z.read("word/document.xml").decode("utf-8"), numbered_styles(z))
+            notes = []
+            for part in ("word/footnotes.xml", "word/endnotes.xml"):
+                if part in z.namelist():
+                    notes += [t for t, _ in docx_paragraphs(z.read(part).decode("utf-8"))]
+        return body, notes
+    if p.suffix.lower() not in (".txt", ".md"):
+        sys.exit("Unsupported file type: use .docx, .txt or .md (convert PDFs to Word first).")
+    return [(ln, False) for ln in p.read_text(encoding="utf-8-sig", errors="replace").splitlines()], []
+
+
+def split_body_refs(paras):
     idx = None
-    for i, ln in enumerate(lines):
-        if REF_HEADINGS.match(ln):
-            idx = i  # take the LAST matching heading (ToC may list it earlier)
+    for i, (t, _) in enumerate(paras):
+        if REF_HEADINGS.match(t):
+            idx = i
     if idx is None:
-        return text, []
-    return "\n".join(lines[:idx]), lines[idx + 1:]
+        return paras, []
+    return paras[:idx], paras[idx + 1:]
 
 
-def clean_ref_lines(lines):
-    refs = []
-    for ln in lines:
-        if STOP_HEADINGS.match(ln):
+def clean_refs(paras):
+    refs, n_auto = [], 0
+    for t, numbered in paras:
+        if STOP_HEADINGS.match(t):
             break
-        s = ln.strip()
+        s = t.strip()
         if not s or SUBHEADINGS.match(s) or len(s) < 15:
             continue
+        if numbered:
+            n_auto += 1
+            s = f"[{n_auto}] {s}"
         refs.append(s)
     return refs
 
 
 # ---------------------------------------------------------------- normalise
 
-def norm_name(s):
+def norm(s):
     s = re.sub(r"[ً-ٰٟـ]", "", s or "")
     s = re.sub("[إأآٱ]", "ا", s).replace("ى", "ي").replace("ة", "ه")
-    s = s.lower().strip(" ,،.;؛()[]")
-    s = re.sub(r"^ال(?=\S)", "", s)
-    s = re.sub(r"^(van|von|de|del|der|da|di|le|la|al|el)[\s\-]+", "", s)
-    return s
+    s = s.replace("’", "'").lower()
+    s = re.sub(r"[\"“”«»]", "", s)
+    return re.sub(r"\s+", " ", s).strip(" ,،.;؛")
 
 
-def is_ar(s):
-    return bool(re.search(f"[{AR}]", s))
+# ---------------------------------------------------------------- author-date
 
-
-# ---------------------------------------------------------------- in-text (author-date)
-
-YEAR = r"(?:1[89]\d{2}|20\d{2})[a-z]?|n\.d\.|د\.ت"
-
-
-def first_author_of(author_text):
-    t = author_text.strip()
-    t = re.sub(r"^(e\.g\.,?|i\.e\.,?|see also|see|cf\.|انظر|ينظر|مثل|راجع)\s+", "", t, flags=re.I)
-    t = t.strip(" ,،;؛")
-    etal = bool(re.search(r"et al\.?|وآخرون|وآخرين|وزملاؤه|وزملائه", t))
-    two = bool(re.search(r"\s(&|and)\s|\sو(?!آخر|زمل)\S", t))
-    first = re.split(r"\s+(?:&|and)\s+|\s+et al\.?|\s+وآخر\S*|\s+وزمل\S*|\s+و(?=\S)", t)[0]
-    first = first.strip(" ,،;؛")
-    return first, etal, two
-
-
-def intext_author_date(body):
-    cites = []
-    # parenthetical: ( ... 2020 ... ; ... )
-    for m in re.finditer(r"\(([^()]{3,400}?)\)", body):
-        inner = m.group(1)
-        if not re.search(YEAR, inner):
-            continue
-        for part in re.split(r"[;؛]", inner):
-            ym = list(re.finditer(YEAR, part))
-            if not ym:
-                continue
-            author_txt = part[:ym[0].start()]
-            if not re.search(f"[A-Za-z{AR}]", author_txt):
-                continue  # year only, e.g. "(2020)" – handled by narrative pass
-            first, etal, two = first_author_of(author_txt)
-            if not first or len(first) > 60:
-                continue
-            for y in ym:
-                cites.append({"author": first, "year": y.group(0), "etal": etal, "two": two,
-                              "raw": part.strip(), "pos": m.start()})
-    # narrative: Smith (2020) / Smith and Lee (2020) / الحارثي وآخرون (2020)
-    pat_en = re.compile(r"([A-Z][\w'’\-]+(?:\s+(?:and|&)\s+[A-Z][\w'’\-]+|\s+et al\.)?)\s*\(((?:" + YEAR + r")(?:,\s*(?:" + YEAR + r"))*)[^)]*\)")
-    pat_ar = re.compile(r"([" + AR + r"]+(?:\s+و[" + AR + r"]+)?)\s*\(((?:" + YEAR + r")(?:[,،]\s*(?:" + YEAR + r"))*)[^)]*\)")
-    for pat, stops in ((pat_en, EN_STOPWORDS), (pat_ar, AR_STOPWORDS)):
-        for m in pat.finditer(body):
-            first, etal, two = first_author_of(m.group(1))
-            if first in stops or norm_name(first) in {norm_name(s) for s in stops}:
-                continue
-            for y in re.findall(YEAR, m.group(2)):
-                cites.append({"author": first, "year": y, "etal": etal, "two": two,
-                              "raw": m.group(0), "pos": m.start()})
-    return cites
-
-
-def parse_ref_author_date(ref):
-    s = ref.replace("،", ",")
-    first = re.split(r",|\.\s|\(", s, maxsplit=1)[0].strip()
-    ym = re.search(r"\((" + YEAR + r")[^)]*\)", ref) or re.search(YEAR, ref)
-    year = ym.group(1) if ym and ym.lastindex else (ym.group(0) if ym else "")
-    head = ref[:ym.start()] if ym else ref
+def parse_ref(ref):
+    ym = re.search(r"\((" + YEAR + r")[^)]*\)", ref)
+    if not ym:
+        ym2 = re.search(r"[\s,،.](" + YEAR + r")[.,،]", ref)
+        year = ym2.group(1) if ym2 else ""
+        head = ref[:ym2.start()] if ym2 else ref
+    else:
+        year, head = ym.group(1), ref[:ym.start()]
+    head = head.strip()
+    first = re.split(r"[,،]", head, maxsplit=1)[0].strip(" .")
     if is_ar(head):
         n_auth = len(re.findall(r"[،,]\s*و(?!آخر)\S", head)) + 1
     else:
-        n_initials = len(re.findall(r"[A-Z][\w'’\-]+,\s+(?:[A-Z]\.[\s\-]*)+", head))
-        n_amp = len(re.findall(r"&|\band\b", head)) + 1
-        n_auth = max(n_initials, n_amp)
+        initials = len(re.findall(r"[A-ZÀ-Ý][\w'’\-]+(?:\s+[a-z]+)*,\s+(?:[A-ZÀ-Ý]\.[\s\-]*)+", head))
+        n_auth = max(initials, len(re.findall(r"&|\band\b", head)) + 1)
     if re.search(r"et al|وآخرون", head):
         n_auth = 3
-    return {"author": first, "year": year, "n_auth": n_auth, "raw": ref}
+    return {"key": norm(first), "author": first, "year": norm(year), "n_auth": n_auth, "raw": ref}
 
 
-def audit_author_date(body, refs):
-    cites = intext_author_date(body)
-    parsed = [parse_ref_author_date(r) for r in refs]
-    ref_index = defaultdict(list)
-    for i, r in enumerate(parsed):
-        ref_index[norm_name(r["author"])].append(i)
+def is_ar(s):
+    return bool(re.search(f"[{AR}]", s or ""))
 
-    cited_refs, missing, year_mismatch, etal_issue = set(), [], [], []
-    seen = set()
-    for c in cites:
-        key = (norm_name(c["author"]), c["year"])
-        if key in seen:
+
+TAIL = r"(?:\s+(?:et al\.?|واخرون|واخرين|وزملاوه|وزملاؤه|وزملائه|(?:and|&)\s+\S+(?:\s+\S+){0,2})|\s*و\s*\S+(?:\s+\S+)?)?"
+
+
+def match_author(text, refs, mode):
+    """mode 'start': text begins with the author; mode 'end': text ends with the author (+tail)."""
+    t = norm(text)
+    best = None
+    for i, r in enumerate(refs):
+        k = r["key"]
+        if not k:
             continue
-        seen.add(key)
-        cands = ref_index.get(key[0], [])
-        exact = [i for i in cands if parsed[i]["year"] == c["year"]]
-        if exact:
-            cited_refs.update(exact)
-            r = parsed[exact[0]]
-            if c["etal"] and r["n_auth"] <= 2:
-                etal_issue.append((c, r))
-        elif cands:
-            year_mismatch.append((c, [parsed[i] for i in cands]))
-            cited_refs.update(cands)
+        if mode == "start":
+            m = re.match(re.escape(k) + TAIL + r"\s*$", t)
         else:
-            missing.append(c)
-    uncited = [parsed[i] for i in range(len(parsed)) if i not in cited_refs]
-    return {"n_cites": len(seen), "n_refs": len(parsed), "missing": missing,
-            "uncited": uncited, "year_mismatch": year_mismatch, "etal": etal_issue}
+            m = re.search(r"(?:^|\s|(?<=[وفبل]))" + re.escape(k) + TAIL + r"\s*$", t)
+        if m and (best is None or len(k) > len(refs[best]["key"])):
+            best = i
+    if best is None:
+        return None, False
+    etal = bool(re.search(r"et al|واخر|وزمل", t[t.rfind(refs[best]["key"]):]))
+    return best, etal
+
+
+def looks_like_name(text):
+    t = text.strip()
+    if not t or re.search(r"[=<>%\d]", t) or len(t.split()) > 8:
+        return False
+    first = norm(t.split()[0]).strip(".")
+    if is_ar(t):
+        return first not in {norm(w) for w in AR_STOP}
+    return t[0].isupper() and first not in EN_STOP
+
+
+def extract_citations(body_text, refs):
+    found = []          # (ref_index or None, year, etal, raw, confidence)
+    # 1) parenthetical: (Author, 2020; Other, 2019a, p. 4)
+    for m in re.finditer(r"\(([^()]{2,400})\)", body_text):
+        inner = m.group(1)
+        if not re.search(YEAR, inner):
+            continue
+        if re.fullmatch(r"\s*(?:" + YEAR + r")(?:\s*[,،]\s*(?:" + YEAR + r"))*(?:\s*[,،]\s*(?:p|pp|ص)\.?\s*[\d–\-]+)?\s*", inner):
+            continue  # year-only parentheses → narrative pass
+        for part in re.split(r"[;؛]", inner):
+            years = re.findall(YEAR, part)
+            if not years:
+                continue
+            ytxt = part[:re.search(YEAR, part).start()]
+            ytxt = re.sub(r"^\s*(e\.g\.,?|i\.e\.,?|see also|see|cf\.|انظر|ينظر|راجع|مثل|للمزيد)\s*[:：]?\s*", "", ytxt, flags=re.I)
+            ytxt = ytxt.strip(" ,،")
+            if not ytxt:
+                continue
+            idx, etal = match_author(ytxt, refs, "start")
+            if idx is None and not looks_like_name(ytxt):
+                continue
+            for y in years:
+                found.append((idx, norm(y), etal, part.strip(), "high", ytxt))
+    # 2) narrative: Name (2020)
+    text_ = body_text.replace("et al.", "et al")
+    for m in re.finditer(r"\(\s*((?:" + YEAR + r")(?:\s*[,،]\s*(?:" + YEAR + r"))*)(?:\s*[,،]\s*(?:p|pp|ص)\.?\s*[\d–\-]+)?\s*\)", text_):
+        before = text_[max(0, m.start() - 160):m.start()]
+        before = re.split(r"[.!?؟\n:;؛()]\s", before)[-1]
+        window = " ".join(before.split()[-10:])
+        if not window:
+            continue
+        idx, etal = match_author(window, refs, "end")
+        years = re.findall(YEAR, m.group(1))
+        last = window.split()[-1] if window.split() else ""
+        if idx is None:
+            cand = " ".join(window.split()[-3:])
+            if not looks_like_name(last) or (not is_ar(last) and not last[:1].isupper()):
+                continue
+            for y in years:
+                found.append((None, norm(y), False, f"{cand} ({m.group(1)})", "low", cand))
+        else:
+            for y in years:
+                found.append((idx, norm(y), etal, f"{refs[idx]['author']} ({m.group(1)})", "high", refs[idx]["author"]))
+    return found
+
+
+def audit_author_date(body_text, ref_lines):
+    refs = [parse_ref(r) for r in ref_lines]
+    unparsed = [r["raw"] for r in refs if not r["year"]]
+    cites = extract_citations(body_text, refs)
+    by_key = {}
+    for i, r in enumerate(refs):
+        by_key.setdefault(r["key"], []).append(i)
+    cited, missing, possible, mismatch, etal_issue, seen = set(), [], [], [], [], set()
+    for idx, y, etal, raw, conf, who in cites:
+        sig = (idx if idx is not None else norm(who), y)
+        if sig in seen:
+            continue
+        seen.add(sig)
+        if idx is None:
+            (missing if conf == "high" else possible).append((who, y, raw))
+            continue
+        same = [i for i in by_key[refs[idx]["key"]] if refs[i]["year"] == y]
+        if same:
+            cited.update(same)
+            if etal and refs[same[0]]["n_auth"] <= 2:
+                etal_issue.append((raw, refs[same[0]]["raw"]))
+        else:
+            mismatch.append((refs[idx]["author"], y, [refs[i]["year"] for i in by_key[refs[idx]["key"]]]))
+    uncited = [r["raw"] for i, r in enumerate(refs) if i not in cited and r["year"]]
+    return {"n_cites": len(seen), "n_refs": len(refs), "missing": missing, "possible": possible,
+            "mismatch": mismatch, "uncited": uncited, "etal": etal_issue, "unparsed": unparsed}
 
 
 # ---------------------------------------------------------------- numeric
 
-def expand_nums(s):
+def expand(s):
     out = []
     for part in re.split(r"[,،]", s):
         part = part.strip()
         m = re.fullmatch(r"(\d+)\s*[-–—]\s*(\d+)", part)
         if m:
             a, b = int(m.group(1)), int(m.group(2))
-            if 0 < b - a < 100:
+            if 0 < b - a < 200:
                 out.extend(range(a, b + 1))
         elif part.isdigit():
             out.append(int(part))
     return out
 
 
-def audit_numeric(body, refs):
-    order = []
-    for m in re.finditer(r"\[(\d+(?:\s*[-–—,،]\s*\d+)*)\]", body):
-        for n in expand_nums(m.group(1)):
+NUM_INNER = r"\d{1,3}(?:\s*[-–—,،]\s*\d{1,3})*"
+
+
+def numeric_citations(body):
+    order, mixed = [], []
+    body2 = re.sub(r"\[(\d{1,3})\]\s*[–—-]\s*\[(\d{1,3})\]", r"[\1-\2]", body)
+    brackets = re.findall(r"\[(" + NUM_INNER + r")\]", body2)
+    parens = re.findall(r"(?<![\w])\((" + NUM_INNER + r")\)", body2)
+    use = brackets if brackets else parens
+    if brackets and parens:
+        mixed = parens
+    for grp in use:
+        for n in expand(grp):
             if n not in order:
                 order.append(n)
+    return order, mixed, len(brackets) + len(parens)
+
+
+def audit_numeric(body, refs):
+    order, mixed, _ = numeric_citations(body)
     ref_nums = {}
     for r in refs:
-        m = re.match(r"^\s*\[?(\d+)[\].)]\s*", r)
+        m = re.match(r"^\s*[\[(]?(\d{1,3})[\].)]\s*", r)
         if m:
             ref_nums[int(m.group(1))] = r
-    missing = [n for n in order if n not in ref_nums]
-    uncited = [ref_nums[n] for n in sorted(ref_nums) if n not in order]
-    out_of_order = [n for i, n in enumerate(order) if n != i + 1][:10]
-    return {"n_cites": len(order), "n_refs": len(ref_nums), "missing": missing,
-            "uncited": uncited, "out_of_order": out_of_order}
+    first_bad = next((n for i, n in enumerate(order) if n != i + 1), None)
+    return {"n_cites": len(order), "n_refs": len(ref_nums), "n_lines": len(refs),
+            "missing": [n for n in order if n not in ref_nums],
+            "uncited": [ref_nums[n] for n in sorted(ref_nums) if n not in order],
+            "first_out_of_order": first_bad, "mixed": mixed}
 
 
 # ---------------------------------------------------------------- report
@@ -232,49 +313,65 @@ def main():
     ap.add_argument("--style", choices=["author-date", "numeric", "auto"], default="auto")
     a = ap.parse_args()
 
-    text = read_text(a.file)
+    paras, notes = read_doc(a.file)
     if a.refs:
-        body, ref_lines = text, read_text(a.refs).splitlines()
+        body_p, ref_p = paras, read_doc(a.refs)[0]
     else:
-        body, ref_lines = split_body_refs(text)
-    refs = clean_ref_lines(ref_lines)
+        body_p, ref_p = split_body_refs(paras)
+    refs = clean_refs(ref_p)
     if not refs:
         sys.exit("No reference list found. Add a 'References' / 'المراجع' heading or pass --refs.")
+    body = "\n".join(t for t, _ in body_p) + "\n" + "\n".join(notes)
 
     style = a.style
     if style == "auto":
-        numeric_hits = len(re.findall(r"\[\d+(?:\s*[-–,]\s*\d+)*\]", body))
-        style = "numeric" if numeric_hits > 5 and sum(bool(re.match(r"^\s*\[?\d+[\].)]", r)) for r in refs) > len(refs) / 2 else "author-date"
+        order, _, hits = numeric_citations(body)
+        numbered = sum(bool(re.match(r"^\s*[\[(]?\d{1,3}[\].)]", r)) for r in refs)
+        style = "numeric" if hits >= 3 and numbered >= len(refs) / 2 else "author-date"
+    print(f"File: {a.file} | style: {style} | reference entries: {len(refs)}"
+          + (f" | footnotes/endnotes read: {len(notes)}" if notes else ""))
 
-    print(f"Style: {style}")
     if style == "numeric":
         r = audit_numeric(body, refs)
+        if r["n_refs"] < r["n_lines"] / 2:
+            sys.exit(f"Only {r['n_refs']} of {r['n_lines']} reference lines carry a number — cannot audit numerically. "
+                     "Check the list format or use --style author-date.")
         print(f"Distinct citation numbers in text: {r['n_cites']} | numbered references: {r['n_refs']}\n")
         print(f"[1] Cited but not in list ({len(r['missing'])}): {r['missing'] or 'none'}")
         print(f"[2] In list but never cited ({len(r['uncited'])}):")
         for x in r["uncited"]:
             print(f"    - {x[:140]}")
-        if r["out_of_order"]:
-            print(f"[3] Numbers not in order of first appearance (IEEE/Vancouver expect sequential): first offenders {r['out_of_order']}")
+        if r["first_out_of_order"]:
+            print(f"[3] First appearance not sequential from [{r['first_out_of_order']}] "
+                  "(IEEE/Vancouver number sources in order of first citation)")
+        if r["mixed"]:
+            print(f"[4] Mixed numeric forms: parenthesised numbers also found {r['mixed'][:5]} — check whether they are citations.")
         return
 
     r = audit_author_date(body, refs)
+    if r["unparsed"]:
+        print(f"NOTE: {len(r['unparsed'])} reference(s) without a recognisable year — not audited:")
+        for x in r["unparsed"][:5]:
+            print(f"    - {x[:120]}")
     print(f"Distinct in-text citations: {r['n_cites']} | reference entries: {r['n_refs']}\n")
     print(f"[1] Cited in text but NOT in reference list ({len(r['missing'])}):")
-    for c in r["missing"]:
-        print(f"    - {c['author']}, {c['year']}   ← \"{c['raw'][:80]}\"")
-    print(f"\n[2] Year mismatch between text and list ({len(r['year_mismatch'])}):")
-    for c, cands in r["year_mismatch"]:
-        print(f"    - text: {c['author']}, {c['year']}  | list: " + "; ".join(f"{x['author']}, {x['year']}" for x in cands))
+    for who, y, raw in r["missing"]:
+        print(f"    - {who}, {y}   ← \"{raw[:80]}\"")
+    print(f"\n[2] Year mismatch (author found, year differs) ({len(r['mismatch'])}):")
+    for who, y, ys in r["mismatch"]:
+        print(f"    - text: {who}, {y} | list has: {', '.join(ys)}")
     print(f"\n[3] In reference list but NEVER cited ({len(r['uncited'])}):")
     for x in r["uncited"]:
-        print(f"    - {x['raw'][:140]}")
+        print(f"    - {x[:140]}")
     if r["etal"]:
-        print(f"\n[4] et al./وآخرون used for a reference with 1–2 authors ({len(r['etal'])}):")
-        for c, x in r["etal"]:
-            print(f"    - {c['raw'][:60]}  → {x['raw'][:80]}")
-    print("\nNote: matching uses first-author surname + year. Review flagged items manually;"
-          " compound or transliterated names can cause false flags.")
+        print(f"\n[4] et al./وآخرون used for a reference with 1–2 authors (APA 7: name both authors) ({len(r['etal'])}):")
+        for raw, ref in r["etal"]:
+            print(f"    - {raw[:60]}  → {ref[:80]}")
+    if r["possible"]:
+        print(f"\n[5] Possible narrative citations not matched to any reference — check manually ({len(r['possible'])}):")
+        for who, y, raw in r["possible"]:
+            print(f"    - {raw[:80]}")
+    print("\nMatching is by first-author name + year against the reference list. Review flagged items manually.")
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ Score each criterion **Strong / Adequate / Weak / Missing** and note the evidenc
 ## D. Method — المنهجية
 12. Design fits the RQ type (descriptive / relational / causal / exploratory).
 13. Population, sampling method and sample size justified (power analysis or saturation logic).
-14. Instruments: source, adaptation/translation procedure (back-translation for Arabic versions), validity evidence (content/construct), reliability (α/ω ≥ .70 or justified), pilot.
+14. Instruments: source, adaptation/translation procedure (forward and back translation, expert committee, pretest), validity evidence (content, internal structure via EFA/CFA on an adequate calibration sample), reliability per dimension (α/ω, thresholds matched to use), pilot. If groups are compared (gender, experience, language version), is measurement invariance (or DIF) tested before comparing means?
 15. Procedures reproducible; ethics approval and consent stated.
 16. Analysis matches data type and RQ; assumptions checked; effect sizes planned.
 17. Qualitative: coding process, trustworthiness strategies (member checking, audit trail, reflexivity).
@@ -47,7 +47,9 @@ Score each criterion **Strong / Adequate / Weak / Missing** and note the evidenc
 ## Common major issues to look for first
 - Gap asserted without search evidence.
 - RQ that the design cannot answer.
-- Translated Arabic instrument without validation evidence.
+- Translated Arabic instrument without validation evidence, or group comparisons without measurement invariance.
+- Dozens of separate t tests/ANOVAs on demographic variables with no multiplicity control.
+- ANCOVA presented as removing selection bias in intact (non-randomised) groups.
 - Missing effect sizes / reliance on p only.
 - Discussion that restates results without interpretation.
 - Conclusions or recommendations not grounded in the study's own results.

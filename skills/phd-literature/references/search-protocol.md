@@ -34,7 +34,7 @@ String: `(block1) AND (block2) AND (block3)`; add context as a separate run, not
 
 ## 4. Evidence hierarchy (quick appraisal)
 
-Systematic reviews/meta-analyses → RCTs/quasi-experiments → cohort/correlational → qualitative → expert opinion/grey literature. Note the level next to each study; it determines how strong a synthesis claim can be.
+For **effectiveness** questions: systematic reviews/meta-analyses → RCTs → quasi-experiments → cohort/correlational → expert opinion/grey literature. Note the level next to each study; it determines how strong a synthesis claim can be. For **experience/meaning** questions this hierarchy does not apply: appraise qualitative studies on their own criteria (CASP, JBI) and their synthesis with GRADE-CERQual.
 
 ## 5. Systematic and scoping reviews
 
@@ -51,13 +51,24 @@ Systematic reviews/meta-analyses → RCTs/quasi-experiments → cohort/correlati
 8. Synthesis method: narrative, thematic, meta-analysis
 9. Registration: PROSPERO (health-related), OSF Registries (others)
 
-**PRISMA 2020 flow placeholders:**
+**PRISMA 2020 flow placeholders** (two columns as in the official template; scoping reviews use the PRISMA-ScR equivalent):
 ```
-Records identified: databases [n=?], registers [n=?], other [n=?]
-Duplicates removed [n=?]
-Records screened [n=?] → excluded [n=?]
-Reports sought [n=?] → not retrieved [n=?]
-Reports assessed for eligibility [n=?] → excluded with reasons [n=?]
-Studies included [n=?]
+IDENTIFICATION
+  Databases and registers                      | Other methods (websites, citation searching, …)
+  Records identified: databases [n=?],         | Records identified: websites [n=?],
+                      registers [n=?]          |                     citation searching [n=?]
+  Records removed before screening:            |
+    duplicates [n=?], marked ineligible by     |
+    automation tools [n=?], other reasons [n=?]|
+SCREENING
+  Records screened [n=?] → excluded [n=?]      |
+  Reports sought for retrieval [n=?]           | Reports sought for retrieval [n=?]
+    → not retrieved [n=?]                      |   → not retrieved [n=?]
+  Reports assessed for eligibility [n=?]       | Reports assessed for eligibility [n=?]
+    → excluded, with reasons [n=?]             |   → excluded, with reasons [n=?]
+INCLUDED
+  Studies included in review [n=?]
+  Reports of included studies [n=?]
 ```
+Check the labels against the official template (Page et al., 2021, prisma-statement.org) before submission.
 Never fill these with invented numbers (R4).

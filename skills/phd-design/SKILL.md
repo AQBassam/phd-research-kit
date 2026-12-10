@@ -1,6 +1,6 @@
 ---
 name: phd-design
-description: Research methodology and study design for PhD/graduate students in Arabic or English — comparing and choosing methods, planning experiments (variables, controls, threats, risks), sampling and sample-size/power calculation, building or adapting instruments (questionnaires, tests, interview guides) with validity and reliability plans, translation of instruments, theoretical/conceptual frameworks, and ethics approval (IRB) with consent forms. Use for "which method", "plan my experiment", "sample size", "power analysis", "design a questionnaire", "validity and reliability", "ethics application", or Arabic «المنهجية»، «تصميم التجربة»، «حجم العينة»، «بناء الاستبانة»، «الصدق والثبات»، «الإطار النظري»، «الموافقة الأخلاقية».
+description: Research methodology and study design for PhD/graduate students in Arabic or English — choosing methods, planning experiments (variables, controls, threats), sampling and sample-size/power calculation, building or adapting instruments (questionnaires, tests, interview guides) with validity and reliability plans, translating/adapting a questionnaire, choosing a theoretical or conceptual framework, ethics approval and consent forms. Use for "which method", "plan my experiment", "sample size", "power analysis", "design a questionnaire", "translate my questionnaire", "validity and reliability plan", "which theory should frame my study", "ethics application", or «المنهجية والتصميم»، «تصميم التجربة»، «حجم العينة»، «بناء الاستبانة»، «تقنين الأداة»، «ترجمة الاستبانة»، «اختيار النظرية»، «الموافقة الأخلاقية». Not for: reliability on collected data (phd-analysis), chapter prose (phd-writing).
 ---
 
 # PhD Design — المنهجية والتصميم
@@ -8,7 +8,7 @@ description: Research methodology and study design for PhD/graduate students in 
 ## Before anything
 
 1. Read `../../shared/integrity-rules.md` (relative to this skill's base directory). R4 (no invented data) covers pilot results, reliability coefficients and expected effect sizes.
-2. Read `thesis-profile.md` (RQs drive every design decision). If RQs are missing or untyped, fix that first with the phd-scoping skill's `questions` mode.
+2. Read `thesis-profile.md` (RQs drive design decisions). If RQs are missing or untyped, say so and recommend the phd-scoping `questions` mode — but do not block quick, self-contained requests (e.g. a sample size for a stated population); answer them and note the assumption.
 3. Language and terms: `../../shared/arabic-academic.md`.
 
 ## Pick the mode
@@ -32,21 +32,23 @@ Specify: design notation (e.g. O1 X O2 / O1 O2 for non-equivalent control group)
 1. Population definition and sampling frame; method (probability vs non-probability) with justification.
 2. Compute N with the script — never estimate in prose:
 ```bash
-python3 scripts/sample_size.py survey --population 4200 --margin 0.05 --confidence 0.95
-python3 scripts/sample_size.py ttest --d 0.5 --power 0.8 --alpha 0.05
-python3 scripts/sample_size.py paired --d 0.4
-python3 scripts/sample_size.py anova --f 0.25 --groups 3
-python3 scripts/sample_size.py correlation --r 0.3
-python3 scripts/sample_size.py regression --f2 0.15 --predictors 5
-python3 scripts/sample_size.py chisq --w 0.3 --df 2
-python3 scripts/sample_size.py inflate --n 128 --attrition 0.2 --icc 0.05 --cluster 25
+S="<skill base>/scripts/sample_size.py"   # proportions: 0.05, not 5
+python3 "$S" survey --population 4200 --margin 0.05 --confidence 0.95 --response-rate 0.7
+python3 "$S" ttest --d 0.5 --power 0.8 --alpha 0.05
+python3 "$S" paired --d 0.4
+python3 "$S" anova --f 0.25 --groups 3
+python3 "$S" correlation --r 0.3
+python3 "$S" regression --f2 0.15 --predictors 5
+python3 "$S" chisq --w 0.3 --df 2
+python3 "$S" inflate --n 128 --attrition 0.2 --icc 0.05 --cluster 25
 ```
 3. Effect size must be justified: from prior studies (cite, verified) or a minimum meaningful effect. If neither, use Cohen's conventions and state that explicitly as a limitation.
-4. Qualitative: justify by saturation/information power (Malterud et al.), not a formula; give a range and a stopping rule.
-5. Report the result as a ready Chapter 3 paragraph including the software (`sample_size.py`, scipy-based; equivalent to G*Power calculations) and all inputs.
+4. Qualitative: justify by information power (Malterud, Siersma & Guassora, 2016) — or, for grounded theory and codebook approaches, by saturation (define its type); avoid saturation claims for reflexive thematic analysis. Give a range and a stopping rule.
+5. Report the result as a ready Chapter 3 paragraph with all inputs and the method ("power computed with exact noncentral t/F/χ² distributions and, for correlations, the exact distribution of r"). Do not name G*Power as the software unless the student re-runs it there.
+6. Survey formulas (Cochran, Krejcie & Morgan) assume simple random sampling and estimate a proportion: add `--response-rate` for expected non-response, apply a design effect for cluster sampling (`inflate`), allocate across strata for stratified samples, and when the study also tests differences or relationships run the power command and use the larger N.
 
 ## instrument
-Follow `references/instrument-guide.md`: construct map → dimensions → item blueprint (table: dimension × items × source) → items (with reverse-keyed where useful) → response scale → validation plan (content validity: expert panel + CVI; construct: EFA/CFA thresholds; reliability: α/ω, test-retest) → pilot plan (n ≈ 30–50, outside the main sample). For adapted instruments: permission, translation and back-translation, cultural adaptation, cognitive interviews. Draft items in the thesis language; give the bilingual version when translation is involved.
+Follow `references/instrument-guide.md`: construct map → dimensions → item blueprint (table: dimension × items × source) → items (with reverse-keyed where useful) → response scale → validation plan (content validity: expert panel + CVI; internal structure: EFA/CFA on a calibration sample — not the pilot; measurement invariance when groups will be compared; reliability per dimension: α/ω, test–retest) → pilot plan (n ≈ 30–50, outside the main sample). For adapted instruments follow `references/instrument-guide.md` §6: permission, two forward translations, at least two back-translations, expert committee, pretest, measurement invariance. Draft items in the thesis language; give the bilingual version when translation is involved.
 
 ## framework
 Distinguish theoretical framework (an existing theory) from conceptual framework (the study's own construct map). Shortlist 2–3 candidate theories (verified sources), compare fit to RQ, pick one, then show the chain: theory constructs → study variables → instrument dimensions → analysis → interpretation. Offer a diagram.

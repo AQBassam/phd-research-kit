@@ -9,7 +9,8 @@
 ## Verification sources (check and record the date)
 | What | Where |
 |---|---|
-| Scopus indexing, CiteScore, quartile | Scopus Sources / SCImago Journal Rank (SJR quartiles) |
+| Scopus indexing, CiteScore | Scopus Sources (often needs login — if unreachable, mark `[not verified]`) |
+| Quartile (public) | SCImago Journal Rank (SJR) — record year and URL |
 | Web of Science indexing, JIF | Clarivate Master Journal List / JCR |
 | Open access legitimacy | DOAJ |
 | Arabic citation index | ARCIF reports |
@@ -29,7 +30,7 @@ Note: indexing claims on a journal's own site are not proof; confirm in the inde
 - Not a COPE/OASPA member while claiming to be.
 
 ## Fit table columns
-Journal · Publisher · Scope match (high/med/low + why) · Indexing (verified, date) · Quartile (source, year) · Language · OA/APC · Word limit · Review time (if published) · Recent similar articles (2 links) · Risk flags.
+Journal · Publisher · Scope match (high/med/low + why) · Indexing (verified, date) · Quartile (SJR, year, URL — or `[not verified]`) · Language · OA/APC · Word limit · Review time (if published) · Recent similar articles (2 links) · Risk flags.
 
 ## Recommendation rule
 Primary = best scope fit within the indexing the student needs, realistic for the study's contribution; backup = one step lower in selectivity or broader scope. Explain the trade-off in two sentences.

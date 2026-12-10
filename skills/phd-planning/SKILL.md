@@ -1,6 +1,6 @@
 ---
 name: phd-planning
-description: Project management for a PhD/graduate thesis in Arabic or English — thesis plans mapping chapters to weekly goals, backward planning from a deadline with a Gantt chart, the 3 clear next actions for this week, supervisor meeting preparation and minutes, tracking supervisor feedback to completion, and recovering a slipping schedule. Use for "plan my thesis", "work back from my deadline", "what should I do this week", "next steps", "prepare for my supervisor meeting", "track supervisor comments", or Arabic «خطة إنجاز الأطروحة»، «جدول زمني»، «ماذا أنجز هذا الأسبوع»، «الخطوات التالية»، «اجتماع المشرف»، «ملاحظات المشرف».
+description: Project management for a PhD/graduate thesis in Arabic or English — completion plans mapping chapters to weekly goals, backward planning from a deadline with a Gantt chart (supervisor review time included), the 3 next thesis actions for this week, supervisor meeting agendas and minutes, tracking and replying to supervisor comments, and recovering a slipping schedule. Use for "plan my thesis timeline", "work back from my deadline", "what should I do on my thesis this week", "thesis next steps", "prepare for my supervisor meeting", "reply to my supervisor's comments", or «خطة إنجاز الأطروحة»، «جدول زمني»، «ماذا أنجز في أطروحتي هذا الأسبوع»، «اجتماع المشرف»، «الرد على ملاحظات المشرف». Not for: chapter headings/outlines (phd-writing), the research proposal (phd-scoping), responses to journal reviewers (phd-dissemination).
 ---
 
 # PhD Planning — إدارة مشروع الأطروحة
@@ -27,11 +27,11 @@ Break each chapter into deliverables (section drafts, tables, figures) and conve
 
 ## backward
 ```bash
-python3 scripts/thesis_plan.py --deadline 2027-09-30 --start 2026-12-14 --lang ar --out thesis_plan.xlsx
-python3 scripts/thesis_plan.py --deadline 2027-09-30 --done "Proposal & approval,Ethics approval & access"
-python3 scripts/thesis_plan.py --deadline 2027-09-30 --phases my_phases.csv   # name,weight[,parallel_with]
+python3 "<skill base>/scripts/thesis_plan.py" --deadline 2027-09-30 --start 2026-12-14 --lang ar --out "/path/student/thesis_plan.xlsx"
+python3 "<skill base>/scripts/thesis_plan.py" --deadline 2027-09-30 --done "Proposal & approval,Ethics approval & access"
+python3 "<skill base>/scripts/thesis_plan.py" --deadline 2027-09-30 --phases "/path/my_phases.csv"   # name,weight[,parallel_with]
 ```
-Paths relative to this skill's base directory. Default phases follow a standard empirical PhD; replace with the student's via CSV (e.g. for a qualitative or theoretical thesis). The script holds a 15% buffer before the deadline and warns on overrun. Add the university's fixed dates (proposal defence, ethics committee meeting days, submission windows, viva scheduling lead time) as milestones — ask for them or find them in the university guide; never assume them.
+Run scripts by absolute path from this skill's base directory and write outputs into the student's folder (see the shared rules). Default phases follow a standard empirical PhD; replace with the student's via CSV (e.g. for a qualitative or theoretical thesis). The script holds a 15% buffer (`--buffer 0.15`, a proportion), inserts a supervisor review after each chapter (`--review-days`, default 14; ask the student for their supervisor's real turnaround), stops with a clear message when the window is too short, and rejects unknown phase names in `--done`/CSV. Add the university's fixed dates (proposal defence, ethics committee meeting days, submission windows, viva scheduling lead time) as milestones — ask for them or find them in the university guide; never assume them.
 
 ## next
 Exactly three actions, each: concrete deliverable · estimated hours · done-criterion («أنهِ مسودة القسم 2.3 — 1,200 كلمة — مكتملة بالمراجع»). Choose by: (1) what unblocks the critical path, (2) supervisor deadlines, (3) energy/time the student reported. No vague actions ("work on literature").

@@ -10,9 +10,13 @@ university: ""
 supervisor: ""
 thesis_language: "ar"           # ar | en
 citation_style: "APA7"          # APA7 | Chicago-AD | IEEE | Vancouver
-bilingual_reference_list: "separate"   # separate | merged | transliterated
+bilingual_reference_list: "auto"       # auto (ar → separate lists; en+APA7 → one transliterated list) | separate | merged | transliterated
 keep_english_terms: "first-use" # first-use | always | never
 deadline: ""                    # YYYY-MM-DD
+likert_bands: ""                # 5 (width 0.80) | 3 (width 1.33) | university rule — state its source
+ai_policy: "unknown"            # unknown | allowed-with-disclosure | editing-only | prohibited  (university/journal rule on AI use)
+ethics_ai_processing: "unknown" # unknown | yes | no  — does the ethics approval cover processing data with AI tools?
+data_deidentified: "unknown"    # unknown | yes | no  — are data files free of names/IDs/contacts?
 ---
 
 ## Research question(s) — سؤال/أسئلة البحث
@@ -36,7 +40,7 @@ deadline: ""                    # YYYY-MM-DD
 | 5 | Discussion — المناقشة | not started | 10000 |
 
 ## Glossary overrides — مصطلحات اعتمدها الباحث
-| English | العربية المعتمدة |
-|---|---|
+| English | العربية المعتمدة | بدائل مرفوضة (rejected variants, comma-separated) |
+|---|---|---|
 
 ## Notes from supervisor — ملاحظات المشرف

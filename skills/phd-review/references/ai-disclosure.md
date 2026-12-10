@@ -14,11 +14,13 @@
 
 ## Templates
 
+Each bracketed attestation is included **only if the student confirms it is true**. Ask before filling; delete what does not apply.
+
 **English**
-> During the preparation of this [thesis/article], the author used [tool, version] for [purpose: e.g. language editing of Chapters 2–3; generating initial search strings; summarising sources for a first-pass screening]. All outputs were reviewed and edited by the author, every cited source was checked against its original, and the author takes full responsibility for the content.
+> During the preparation of this [thesis/article], the author used [tool, version] for [purpose: e.g. language editing of Chapters 2–3; generating initial search strings; summarising sources for a first-pass screening]. [if true: All outputs were reviewed and edited by the author.] [if true: Every cited source was checked against its original.] The author takes full responsibility for the content.
 
 **العربية**
-> استعان الباحث في أثناء إعداد هذه [الأطروحة/الدراسة] بأداة [اسم الأداة وإصدارها] لأغراض [مثل: التدقيق اللغوي للفصلين الثاني والثالث؛ صياغة سلاسل البحث الأولية؛ تلخيص المصادر في مرحلة الفرز الأولي]. وقد راجع الباحث جميع المخرجات وعدّلها، وتحقق من كل مرجع مستشهد به بالرجوع إلى مصدره الأصلي، ويتحمل المسؤولية الكاملة عن محتوى العمل.
+> استعان الباحث في أثناء إعداد هذه [الأطروحة/الدراسة] بأداة [اسم الأداة وإصدارها] لأغراض [مثل: التدقيق اللغوي للفصلين الثاني والثالث؛ صياغة سلاسل البحث الأولية؛ تلخيص المصادر في مرحلة الفرز الأولي]. [إن صحّ: وقد راجع الباحث جميع المخرجات وعدّلها.] [إن صحّ: وتحقق من كل مرجع مستشهد به بالرجوع إلى مصدره الأصلي.] ويتحمل الباحث المسؤولية الكاملة عن محتوى العمل.
 
 ## Uses that usually need extra care or are prohibited
 - Generating data, images of results, or interview transcripts.

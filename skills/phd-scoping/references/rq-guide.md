@@ -5,7 +5,7 @@
 | Type | Stem (EN) | الصيغة (AR) | Typical design | Typical analysis |
 |---|---|---|---|---|
 | Descriptive | What is the level/extent of…? | ما درجة/مستوى…؟ | Survey | Means, SD, frequencies |
-| Comparative | Do X differ by Y? | هل توجد فروق في… تُعزى إلى…؟ | Survey / causal-comparative | t-test, ANOVA, Mann-Whitney, Kruskal-Wallis |
+| Comparative | Do X differ by Y? | هل توجد فروق في… تبعاً لمتغير…؟ (or the conventional «تُعزى إلى…», which is attributional) | Survey / causal-comparative | t-test, ANOVA, Mann-Whitney, Kruskal-Wallis |
 | Relational | Is there a relationship between X and Y? | هل توجد علاقة ارتباطية بين…؟ | Correlational | Pearson/Spearman, regression |
 | Predictive | To what extent does X predict Y? | ما القدرة التنبؤية لـ… في…؟ | Correlational | Multiple regression |
 | Causal / effect | What is the effect of X on Y? | ما أثر… في…؟ | Experimental / quasi-experimental | ANCOVA, t-test on gains, mixed ANOVA |
@@ -26,7 +26,7 @@ Plus: **Answerable** — the planned data and analysis can actually answer it.
 ## Hypotheses
 - Write as testable statements about populations, not samples.
 - H0: no difference/relationship. H1: a difference/relationship (non-directional) or a specific direction (directional — only with prior evidence).
-- Arabic convention (where required): «لا توجد فروق ذات دلالة إحصائية عند مستوى الدلالة (α ≤ 0.05) بين متوسطات… تُعزى إلى…».
+- Arabic convention (where required): «لا توجد فروق ذات دلالة إحصائية عند مستوى الدلالة (α = 0.05) بين متوسطات… تبعاً لمتغير…». «α ≤ 0.05» and «تُعزى إلى» are common but imprecise; follow the university's form if it mandates one.
 - One hypothesis per test; avoid compound hypotheses.
 
 ## Variables table (include in output)
@@ -39,3 +39,4 @@ Plus: **Answerable** — the planned data and analysis can actually answer it.
 - Sub-RQs that do not add up to the main RQ.
 - Mismatch between RQ verb and design (see «أثر» rule).
 - Too many sub-RQs (more than 5 usually signals two studies).
+- A comparison RQ per demographic variable per dimension: plan one model and a multiplicity correction from the start (see phd-analysis).

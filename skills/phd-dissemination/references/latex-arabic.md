@@ -11,7 +11,8 @@ The first `!` line in the .log is the cause; later errors are usually consequenc
 | `Missing } inserted` / `Extra }` | Unbalanced braces | Match `{` `}` near the reported line |
 | `File 'x.sty' not found` | Package not installed / typo | Install (TeX Live/MiKTeX) or fix the name; Overleaf has most |
 | `Citation 'key' undefined` | Key not in .bib or bibliography not re-run | Check key; run bibtex/biber then LaTeX twice |
-| `Reference 'fig:x' undefined` | `\label` missing or placed before `\caption` | Put `\label` after `\caption`; compile twice |
+| `Reference 'fig:x' undefined` | `\label` missing or misspelled, or LaTeX not re-run | Check the key; compile twice |
+| Figure/table number wrong in `\ref` | `\label` placed before `\caption` (it captures the section number) | Put `\label` after `\caption` |
 | `Overfull \hbox` | Line too long (warning) | Rephrase, allow hyphenation, `\sloppy` locally, or resize table |
 | `Float(s) lost` | Float inside a box/minipage or marginpar | Move figure/table out |
 | `Too many unprocessed floats` | Many figures queued | `\clearpage` or `[htbp]`, package `placeins` |
@@ -21,24 +22,37 @@ The first `!` line in the .log is the cause; later errors are usually consequenc
 | biblatex `Please (re)run Biber` | Backend mismatch | `backend=biber` and run biber, not bibtex |
 | `Dimension too large` | Plot/coordinate overflow (pgfplots/TikZ) | Rescale data or `restrict y to domain` |
 
-## Arabic / RTL setup (XeLaTeX)
+## Arabic / RTL setup (XeLaTeX) — template compiled and checked with TeX Live 2023 + polyglossia
+
 ```latex
 \documentclass[12pt,a4paper]{report}
 \usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{hyperref}                                  % load BEFORE polyglossia (bidi must come last)
 \usepackage{polyglossia}
-\setmainlanguage[numerals=maghrib]{arabic}   % maghrib = Western digits 0–9
+\setmainlanguage[numerals=maghrib]{arabic}             % maghrib = Western digits 0–9
 \setotherlanguage{english}
-\newfontfamily\arabicfont[Script=Arabic]{Amiri}      % or Tajawal / university font
-\newfontfamily\arabicfontsf[Script=Arabic]{Tajawal}
-\setmainfont{Times New Roman}                         % Latin text
-% polyglossia loads bidi automatically under XeLaTeX — do not load bidi again
+\setmainfont{TeX Gyre Termes}                          % Latin text (Times-like; available on Overleaf)
+\newfontfamily\arabicfont[Script=Arabic]{Amiri}        % Arabic text (ships with Overleaf/TeX Live)
+% \newfontfamily\arabicfontsf[Script=Arabic]{Tajawal}  % only if Tajawal is installed/uploaded
+\gappto\captionsarabic{\renewcommand{\chaptername}{الفصل}}  % default Arabic name is «باب»
+\counterwithout{table}{chapter}               % جدول 1، 2، 3 … across the whole thesis (not «1،1»)
+\counterwithout{figure}{chapter}
 \begin{document}
-نص عربي \textenglish{English text} يستمر.
+\chapter{المقدمة}
+نص عربي \textenglish{English text} يستمر. بلغ المتوسط \textenglish{4.12} (انظر الجدول \ref{tab:a}).
+\begin{table}[h]\centering
+\caption{المتوسطات}\label{tab:a}
+\begin{tabular}{cc} البعد & المتوسط \\ الأول & \textenglish{3.45} \\ \end{tabular}
+\end{table}
 \end{document}
 ```
-Notes:
-- Compile with XeLaTeX (or LuaLaTeX with `babel` + `\babelprovide[import, main]{arabic}`).
-- Load `hyperref` (and most layout packages) **before** polyglossia: bidi, which polyglossia loads for Arabic, must come after them. Error "bidi should be loaded last" = wrong load order.
-- Western numerals in polyglossia: `numerals=maghrib`.
-- Bilingual bibliography: biblatex with `\addbibresource`, set `langid` per entry (`langid = {arabic}`) so punctuation and direction render correctly.
-- Fonts must be installed on the system (Overleaf ships Amiri; upload Tajawal .ttf files to the project and load by file name if needed).
+
+Notes (each verified by compiling):
+- **Decimal numbers must be wrapped**: in Arabic text polyglossia renders `3.45` as «45،3» (reversed, with an Arabic comma). Write `\textenglish{3.45}` — including in tables and statistics such as `\textenglish{$t(48) = 2.31$}`. `\LR{}` alone does not fix it.
+- polyglossia loads `bidi` itself; do not load it again. Packages such as `hyperref` go **before** polyglossia; "bidi should be loaded last" or "Oops! you have loaded package … after bidi" means wrong order.
+- Compile with XeLaTeX (Overleaf: Menu → Compiler → XeLaTeX), twice for references.
+- Table/figure numbers default to chapter.number, rendered «1،1» in Arabic; the two `\counterwithout` lines give numbering that continues across chapters (جدول 1، 2، 3…). Remove them if the university wants per-chapter numbering.
+- The default Arabic chapter name is «باب»; the `\gappto\captionsarabic` line changes it to «الفصل».
+- Times New Roman is not on Overleaf; TeX Gyre Termes is the free Times-like equivalent. Amiri ships with TeX Live/Overleaf; Tajawal must be uploaded and loaded by file name.
+- Bilingual bibliography: biblatex with `\addbibresource`, and `langid = {arabic}` in Arabic entries so punctuation and direction render correctly (not compiled here — test on a sample first).

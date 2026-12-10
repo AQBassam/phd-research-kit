@@ -15,6 +15,7 @@ import argparse
 import csv
 import datetime as dt
 import math
+import re
 import sys
 
 DEFAULT = [
@@ -45,21 +46,53 @@ def load_phases(path):
         return [{"en": e, "ar": a, "w": w, "par": p} for e, a, w, p in DEFAULT]
     out = []
     with open(path, encoding="utf-8-sig") as fh:
-        for row in csv.reader(fh):
+        for ln, row in enumerate(csv.reader(fh), 1):
             if not row or row[0].strip().lower() in ("name", "phase", "المرحلة"):
                 continue
-            out.append({"en": row[0].strip(), "ar": row[0].strip(), "w": float(row[1]),
+            try:
+                w = float(row[1])
+            except (IndexError, ValueError):
+                sys.exit(f"STOP: phases file line {ln}: weight must be a number (got {row[1:2]}).")
+            if w <= 0:
+                sys.exit(f"STOP: phases file line {ln}: weight must be > 0.")
+            out.append({"en": row[0].strip(), "ar": row[0].strip(), "w": w,
                         "par": row[2].strip() if len(row) > 2 and row[2].strip() else None})
+    names = {p["en"] for p in out}
+    for p in out:
+        if p["par"] and p["par"] not in names:
+            sys.exit(f"STOP: phase '{p['en']}' is parallel with unknown phase '{p['par']}'. Valid names: {sorted(names)}")
     return out
 
 
-def plan(phases, start, deadline, buffer, done):
+def is_chapter(p):
+    return bool(re.search(r"\(Ch\.|\(ف\d|chapter|الفصل", p["en"] + " " + p["ar"], re.I))
+
+
+def plan(phases, start, deadline, buffer, done, review_days):
     total_days = (deadline - start).days
-    if total_days < 28:
-        sys.exit("Less than 4 weeks to the deadline — plan by days, not by this tool.")
-    usable = total_days * (1 - buffer)
-    todo = [p for p in phases if p["en"] not in done and p["ar"] not in done]
-    seq_weight = sum(p["w"] for p in todo if not p["par"] or p["par"] in done)
+    if total_days <= 0:
+        sys.exit(f"STOP: the deadline {deadline} is not after the start date {start}.")
+    valid = {p["en"] for p in phases} | {p["ar"] for p in phases}
+    unknown = [d for d in done if d not in valid]
+    if unknown:
+        sys.exit(f"STOP: --done names not found: {unknown}. Valid names: {[p['en'] for p in phases]}")
+    todo = [dict(p) for p in phases if p["en"] not in done and p["ar"] not in done]
+    if not todo:
+        sys.exit("All phases are marked done — nothing left to plan.")
+    for p in todo:
+        if p["par"] and p["par"] in done:
+            p["par"] = None
+    n_reviews = sum(1 for p in todo if is_chapter(p))
+    usable = total_days * (1 - buffer) - n_reviews * review_days
+    n_seq = sum(1 for p in todo if not p["par"])
+    if usable < 3 * n_seq:
+        sys.exit(f"STOP: {total_days} days cannot hold {n_seq} sequential phases (min 3 days each) plus "
+                 f"{n_reviews} supervisor reviews of {review_days} days and a {buffer:.0%} buffer. "
+                 "Cut scope, mark finished phases with --done, reduce --review-days, or move the deadline.")
+    seq_weight = sum(p["w"] for p in todo if not p["par"])
+    all_seq_weight = sum(p["w"] for p in phases if not p["par"])
+    # when few phases remain, keep their natural share instead of stretching them over the whole window
+    seq_weight = max(seq_weight, 0.4 * all_seq_weight)
     rows, by_name, cursor = [], {}, start
     for p in todo:
         dur = max(3, round(usable * p["w"] / seq_weight))
@@ -73,6 +106,11 @@ def plan(phases, start, deadline, buffer, done):
         r = {**p, "start": s, "end": e, "days": dur}
         rows.append(r)
         by_name[p["en"]] = r
+        if is_chapter(p) and review_days and not p["par"]:
+            rs, re_ = cursor, cursor + dt.timedelta(days=review_days - 1)
+            cursor = re_ + dt.timedelta(days=1)
+            rows.append({"en": f"Supervisor review: {p['en']}", "ar": f"مراجعة المشرف: {p['ar']}", "w": 0,
+                         "par": None, "start": rs, "end": re_, "days": review_days})
     last_end = max(r["end"] for r in rows)
     return rows, last_end
 
@@ -142,14 +180,31 @@ def main():
     ap.add_argument("--deadline", required=True)
     ap.add_argument("--start", default=dt.date.today().isoformat())
     ap.add_argument("--buffer", type=float, default=0.15)
+    ap.add_argument("--review-days", type=int, default=14, help="supervisor turnaround after each chapter (0 to omit)")
     ap.add_argument("--phases")
     ap.add_argument("--done", default="")
     ap.add_argument("--lang", choices=["ar", "en"], default="ar")
     ap.add_argument("--out", default="thesis_plan.xlsx")
     a = ap.parse_args()
-    start, deadline = parse_date(a.start), parse_date(a.deadline)
-    done = {d.strip() for d in a.done.split(",") if d.strip()}
-    rows, last_end = plan(load_phases(a.phases), start, deadline, a.buffer, done)
+    if a.buffer >= 1:
+        sys.exit(f"STOP: --buffer is a proportion (did you mean {a.buffer / 100:g}?).")
+    if not 0 <= a.buffer < 0.5:
+        sys.exit("STOP: --buffer must be between 0 and 0.5.")
+    if a.review_days < 0:
+        sys.exit("STOP: --review-days must be ≥ 0.")
+    try:
+        start, deadline = parse_date(a.start), parse_date(a.deadline)
+    except ValueError:
+        sys.exit("STOP: dates must be YYYY-MM-DD.")
+    phases_all = load_phases(a.phases)
+    names = sorted({p["en"] for p in phases_all} | {p["ar"] for p in phases_all}, key=len, reverse=True)
+    rest, done = a.done, set()
+    for nm in names:  # match full names first, so names containing commas work
+        if nm and nm in rest:
+            done.add(nm)
+            rest = rest.replace(nm, "")
+    done |= {d.strip() for d in re.split(r"[,|]", rest) if d.strip()}
+    rows, last_end = plan(phases_all, start, deadline, a.buffer, done, a.review_days)
     total = (deadline - start).days
     print(f"Window: {start} → {deadline} = {total} days ({total / 7:.1f} weeks); "
           f"buffer {a.buffer:.0%} = {round(total * a.buffer)} days held before the deadline")

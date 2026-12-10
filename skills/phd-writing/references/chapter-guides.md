@@ -1,9 +1,9 @@
 # Chapter Guides — أدلة الفصول
 
-Arab-university theses commonly use five chapters: (1) الإطار العام للدراسة, (2) الإطار النظري والدراسات السابقة, (3) المنهجية والإجراءات, (4) النتائج (sometimes with discussion), (5) مناقشة النتائج والتوصيات. Follow the student's university guide when supplied.
+Theses in Jordan, Oman, Saudi Arabia and the Gulf commonly use five chapters: (1) الإطار العام للدراسة (or مشكلة الدراسة وأهميتها), (2) الإطار النظري والدراسات السابقة, (3) المنهجية والإجراءات (الطريقة والإجراءات), (4) النتائج (sometimes with discussion), (5) مناقشة النتائج والتوصيات. Egyptian theses often separate the theoretical framework and previous studies into different chapters (6–7 chapters), and Maghreb theses often use «الجانب النظري / الجانب الميداني» parts. The university guide always overrides this file.
 
 ## Chapter 1 — Introduction / الإطار العام
-Sections: introduction/background → problem statement → aims → RQs/hypotheses → significance → delimitations → definitions → (structure of the thesis).
+Sections: introduction/background → problem statement → aims → RQs/hypotheses → significance → delimitations «حدود الدراسة» → definitions → (structure of the thesis). Limitations «محددات الدراسة» are usually discussed in Chapter 5 (or Chapter 3), not here.
 Checks: problem backed by evidence; RQs identical to Ch.3–5 wording; definitions conceptual + operational.
 
 ## Chapter 2 — Literature review / الإطار النظري والدراسات السابقة
@@ -22,10 +22,10 @@ Per RQ: question → analysis → table → reading. No literature, no speculati
 ## Chapter 5 — Discussion, conclusions, recommendations / المناقشة والتوصيات
 Per finding:
 1. Restate the finding briefly.
-2. Interpret: what it means, possible explanations (labelled as possible — «قد يُعزى ذلك إلى…»), grounded in the framework.
+2. Interpret: what it means, possible explanations (labelled as possible — «قد يُفسَّر ذلك بـ…»), grounded in the framework. Keep explanations proportional to the design: no causal language for survey/correlational findings.
 3. Compare with previous studies: agreement and disagreement, with reasons (context, sample, instrument, design).
 4. Implications.
-Then: overall conclusion → limitations (specific) → recommendations (each tied to a finding) → suggestions for future research (each tied to a limitation or an open question).
+Then: overall conclusion → limitations «محددات الدراسة» (specific) → recommendations (each tied to a finding) → suggestions for future research (each tied to a limitation or an open question).
 Do not introduce new results. Do not overclaim beyond design.
 
 ## Abstract / المستخلص

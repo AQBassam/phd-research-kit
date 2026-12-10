@@ -1,60 +1,80 @@
 ---
 name: phd-analysis
-description: Data analysis for PhD/graduate research in Arabic or English — choosing the right statistical test and checking assumptions, actually running analyses on the student's data (descriptives, reliability, t tests, ANOVA, ANCOVA, non-parametric tests, correlation, regression, chi-square), reporting results in APA 7 with effect sizes, and qualitative analysis (thematic coding, codebooks, inter-coder agreement). Use for "which test should I use", "analyze my data", "interpret this SPSS output", "write my results chapter", "thematic analysis", "code my interviews", or Arabic «أي اختبار إحصائي»، «حلّل البيانات»، «فسّر مخرجات SPSS»، «اكتب فصل النتائج»، «التحليل الموضوعي»، «ترميز المقابلات».
+description: Data analysis for PhD/graduate research in Arabic or English — choosing the right statistical test, testing hypotheses, running analyses on the student's de-identified data (inspection, descriptives, reliability α, t tests, ANOVA, ANCOVA, non-parametric tests, correlation, regression, chi-square), interpreting statistical results and SPSS/JASP/R output, writing the results chapter in APA 7, results charts, and qualitative analysis (reflexive thematic analysis or codebook approaches). Use for "which test", "test my hypotheses", "analyze my data", "calculate reliability", "interpret my results/this output", "write my results chapter", "make charts of my results", "code my interviews", or «أي اختبار إحصائي»، «حلّل البيانات»، «احسب معامل الثبات»، «فسّر النتائج»، «فسّر مخرجات SPSS»، «فصل النتائج»، «التحليل الموضوعي»، «ترميز المقابلات». Not for: sample size or instruments (phd-design), discussing results against the literature (phd-writing), meta-analysis.
 ---
 
 # PhD Analysis — التحليل
 
 ## Before anything
 
-1. Read `../../shared/integrity-rules.md` (relative to this skill's base directory). R4 is absolute here: every number in output comes from running code on the student's data or from their pasted output. Never estimate a statistic in prose.
-2. Read `thesis-profile.md`: RQs and hypotheses decide which analyses run and in what order.
+1. Read `../../shared/integrity-rules.md` (relative to this skill's base directory). R4 is absolute: every number comes from code run on the student's data in this session or from their pasted output. **R9 is a gate**: no participant data are processed until it is satisfied.
+2. Read `thesis-profile.md`: RQs and hypotheses decide which analyses run and in what order; `likert_bands`, `ethics_ai_processing`, `data_deidentified`.
 3. Language: `../../shared/arabic-academic.md` (statistics stay Latin: *M*, *SD*, *t*, *p*; Western numerals).
+
+## Pre-flight for run and qual (R9)
+
+1. Ask (unless the profile already says `yes`): does the ethics approval cover processing the data with an AI tool, and are the files de-identified? If either is no/unknown, stop: explain de-identification (remove names, IDs, phone/e-mail, identifying school names; replace with codes such as T01) and offer to give the exact commands so the student runs the scripts on their own computer.
+2. Run `inspect` and show its result before any test. Identifier-like columns, MIXED columns, constant columns and Eastern-digit conversions are reported to the student.
+
+## Material gate for submittable prose (R5)
+Applies to the `results` mode(s): (1) check `ai_policy` (ask if `unknown`; if `prohibited` or `editing-only`, give structure, questions and feedback on the student's own draft only); (2) draft only from the student's material — the statistics produced in this session from their data or their own pasted output, and their RQs — and without it give an outline plus the questions they must answer; (3) end with a one-line reminder to review the text as their own and disclose AI assistance (R6).
 
 ## Pick the mode
 
 | Mode | Triggers | Output |
 |---|---|---|
-| **choose** | which test / أي اختبار | Test decision with reasons, assumptions to check, fallback test |
-| **run** | analyze my data / حلّل | Results from `scripts/apa_stats.py` + APA write-up |
+| **choose** | which test / test my hypotheses / أي اختبار | Test decision with reasons, assumptions, fallback test |
+| **run** | analyze my data / احسب / حلّل | Results from `scripts/apa_stats.py` + APA write-up |
 | **interpret** | explain this output (SPSS/JASP/R/Excel) / فسّر المخرجات | Plain reading + APA sentence + what to check |
 | **results** | write results chapter / فصل النتائج | Results section organised by RQ, tables + text |
-| **qual** | thematic analysis / coding / الترميز | Codebook, themes, evidence table, trustworthiness |
+| **figures** | charts / graphs of my results / رسوم بيانية | APA-style figures from the data (matplotlib), numbered with captions |
+| **qual** | thematic analysis / code interviews / الترميز | Approach-appropriate deliverables (see below) |
 
 ## choose
-Use `references/test-selection.md`. Ask only what is missing: RQ type, DV measurement level, number of groups, independent vs related, sample size, distribution. Give the parametric test, the assumption checks, and the non-parametric fallback. One recommendation, defended.
+Use `references/test-selection.md`. Ask only what is missing: RQ type, DV level, number of groups, independent vs related, sample size, distribution. Give the test, its assumption checks and the fallback. One recommendation, defended.
 
 ## run
-1. Inspect the file first (columns, types, missing values, coding of groups, reverse-keyed items). Report problems before analysing: e.g. text in numeric columns, impossible values (6 on a 5-point scale), duplicated IDs.
-2. Data preparation is done in code and logged: reverse-scoring, computing dimension means, handling missing data (state method; listwise deletion is default only if < 5% missing and MCAR plausible).
-3. Run in this order: reliability → descriptives → assumption checks → inferential tests per RQ.
+1. Pre-flight (above), then data preparation in code, logged: reverse-scoring (a negative corrected item-total r usually means an item was not reversed), dimension scores (mean of items; prorate only when ≥ 80% of a dimension's items are answered), coding of groups.
+2. Missing data: report the amount and pattern per variable. Listwise deletion only if < 5% missing and missingness is plausibly random (Little's MCAR test where possible); otherwise multiple imputation (m ≥ 20) or FIML, run in code (statsmodels/`sklearn.impute`, or R `mice`/`lavaan` instructions). Never mean-substitute at variable level. The scripts refuse non-numeric cells unless `--allow-coerce`; if used, say how many cells were treated as missing.
+3. Order: inspect → reliability per dimension → descriptives → assumption checks → inferential tests per RQ.
 ```bash
-python3 scripts/apa_stats.py data.csv describe    --cols d1 d2 d3 --likert5 [--lang ar]
-python3 scripts/apa_stats.py data.csv reliability --cols q1 q2 q3 q4
-python3 scripts/apa_stats.py data.csv normality   --dv score --group group
-python3 scripts/apa_stats.py data.csv ttest       --dv score --group gender
-python3 scripts/apa_stats.py data.csv paired      --pre pre --post post
-python3 scripts/apa_stats.py data.csv anova       --dv score --group experience
-python3 scripts/apa_stats.py data.csv ancova      --dv post --group group --covariate pre
-python3 scripts/apa_stats.py data.csv mannwhitney|kruskal|wilcoxon ...
-python3 scripts/apa_stats.py data.csv corr        --cols a b c --method spearman
-python3 scripts/apa_stats.py data.csv chisq       --row gender --col choice
-python3 scripts/apa_stats.py data.csv regression  --dv y --ivs x1 x2 x3
+S="<skill base>/scripts/apa_stats.py"; D="/path/to/student/data.csv"
+python3 "$S" "$D" inspect
+python3 "$S" "$D" reliability --cols q1 q2 q3 q4
+python3 "$S" "$D" describe    --cols d1 d2 d3 --bands 5      # or 3, per university rule [--lang ar]
+python3 "$S" "$D" normality   --dv score --group group
+python3 "$S" "$D" ttest       --dv score --group gender       # Welch by default; --student for Student's t
+python3 "$S" "$D" paired      --pre pre --post post
+python3 "$S" "$D" anova       --dv score --group experience   # Welch + Games–Howell if variances unequal
+python3 "$S" "$D" ancova      --dv post --group group --covariate pre
+python3 "$S" "$D" mannwhitney|kruskal|wilcoxon ...
+python3 "$S" "$D" corr        --cols a b c --method spearman
+python3 "$S" "$D" chisq       --row gender --col choice
+python3 "$S" "$D" regression  --dv y --ivs x1 x2 x3            # numeric/dummy-coded predictors only
 ```
-Paths are relative to this skill's base directory. The script uses scipy/numpy/pandas; for methods it does not cover (EFA/CFA, SEM, mediation, multilevel, mixed ANOVA, logistic regression), write and run Python code directly (install `statsmodels`, `factor_analyzer`, `pingouin`, `semopy` with pip as needed) and report in the same APA format.
-4. Multiple comparisons: when testing several hypotheses on the same family, state the correction (Holm preferred over Bonferroni).
-5. Deliver: an APA results text per RQ, APA tables (see `references/apa-reporting.md`), and the analysis script/log so the student can reproduce it. For an Arabic thesis, write the narrative in Arabic with the stat strings unchanged.
+For methods the script does not cover (EFA/CFA, measurement invariance, SEM, mediation/moderation, multilevel, mixed/repeated ANOVA, MANOVA, logistic regression, Dunn tests), write and run Python directly (pip install `statsmodels`, `pingouin`, `factor_analyzer`, `semopy` as needed) and report in the same APA format.
+4. **Multiplicity.** Define the hypothesis family (e.g. all demographic comparisons for one RQ). Prefer one model (factorial ANOVA/MANOVA) over many separate tests; Holm-adjust the remaining family and report how many tests were run.
+5. **Group comparisons on scale scores** with translated/adapted instruments: check whether measurement invariance was tested (phd-design); if not, state it as a limitation before comparing means.
+6. Deliver: APA text per RQ, APA tables (`references/apa-reporting.md`), and the full command log so the student can reproduce every number. Arabic theses: narrative in Arabic, statistics strings unchanged.
 
 ## interpret
-Read the pasted output literally; identify the test, the numbers that matter, the assumption checks shown (or missing), and the effect size (compute it from the output when absent, showing the formula). Correct common misreadings: "p = .000" → "p < .001"; non-significant ≠ "no difference/no effect"; significance ≠ importance.
+Read the pasted output literally; identify the test, the numbers that matter, the assumption checks shown (or missing), and the effect size (compute it from the output when absent, showing the formula). Correct common misreadings: "p = .000" → "p < .001"; non-significant ≠ "no difference"; significance ≠ importance; a CI for the mean difference is not a CI for *d*.
 
 ## results
-Structure per RQ: restate RQ → analysis used → table → text (statistic, then meaning) → no interpretation against literature (that belongs in Discussion — hand off to phd-writing). Use `references/apa-reporting.md`. Arabic conventions in Arab universities: present the RQ/hypothesis, then «وللإجابة عن هذا السؤال، حُسبت…», then the table, then the reading of the table.
+After the material gate (numbers only from this session's runs or the student's output). Structure per RQ: restate RQ → analysis used → table → text (statistic, then meaning) → no comparison with literature (that is the discussion, phd-writing). Arab-university convention: present the question/hypothesis, then «وللإجابة عن هذا السؤال، حُسبت…», then the table, then the reading of the table. Use neutral wording for survey differences: «تبعاً لمتغير…» rather than causal «أثر».
+
+## figures
+Generate with matplotlib from the student's data: one message per figure, axis labels with units, error bars defined in the caption (SD, SE or 95% CI), no 3-D or decorative effects, grayscale-safe. Number and caption in APA style (Figure 1 / شكل 1, title above in italics, note below). Arabic labels: use an Arabic-capable font and reshape text (`arabic_reshaper` + `python-bidi`) so letters connect.
 
 ## qual
-Use `references/qualitative-guide.md`. Default to Braun & Clarke's reflexive thematic analysis unless the design specifies IPA, grounded theory or framework analysis. Work from the transcripts the student supplies only. Deliver: codebook (code, definition, inclusion/exclusion, example), candidate themes with sub-themes, theme–RQ map, evidence table (short participant excerpts with IDs), and an audit trail note. AI-assisted coding is a first pass: say so, and recommend the student verify every code; if two coders are used, compute agreement (Cohen's κ) with code.
+Use `references/qualitative-guide.md`. First confirm the approach, because deliverables differ:
+- **Reflexive thematic analysis** (Braun & Clarke): code labels with short descriptions, themes with their central organising concept, theme–RQ map, evidence table, reflexive memo. **No** inclusion/exclusion codebook, **no** frequency counts as evidence, **no** inter-coder κ.
+- **Codebook / framework TA, content analysis**: structured codebook (definition, inclusion/exclusion, example), framework matrix, and — if two coders — Cohen's κ on 10–20% of the data, computed in code.
+- **IPA, grounded theory (name the variant)**: follow the guide's procedure for that approach.
+
+Work only from transcripts the student supplied (after the R9 pre-flight). AI-assisted coding is a first pass: say so, and recommend the student verify every code and extract.
 
 ## Quality bar
-- Every statistic in the output was produced by code run in this session or comes from the student's own output.
-- Each test reports assumptions, effect size, and (where meaningful) a 95% CI.
-- Results answer the RQs in order; nothing is interpreted beyond the design (no causal language from correlational data).
+- Every statistic was produced by code run in this session or comes from the student's own output; the command log is provided.
+- Each test reports assumptions, effect size and (where meaningful) a 95% CI labelled with the parameter it estimates.
+- Results answer the RQs in order; nothing is interpreted beyond the design.
