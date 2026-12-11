@@ -27,7 +27,8 @@ closed; automated tests on GitHub.**
   Not done: a "Report codes" export from QualCoder's GUI, PaperQA2 (it needs an LLM key), NVivo/ATLAS.ti/MAXQDA.
 - **Hijri years** (`reference_audit.py`): a Hijri year in the text or the list («1440هـ») is matched with the
   Gregorian years it overlaps (Umm al-Qura, 1343–1500 AH, 2-day margin), and listed in a new section [6]. Years
-  outside the table are named, not converted. The table was checked against ICU's `islamic-umalqura` calendar;
+  outside the table are named, not converted. It reads «1440ه», «1440 هـ», «١٤٤٠هـ», «1440 AH», «1440H» and the dual
+  date «1440هـ/2019م»; a Gregorian citation that fits two Hijri editions is reported as ambiguous. The table was checked against ICU's `islamic-umalqura` calendar;
   hijridate (MIT) is credited for the data.
 - **Arabic table headers** (`apa_stats.py --lang ar`): column headers are now Arabic with the statistical symbol kept,
   e.g. «المتوسط الحسابي (M)». `--en-columns` keeps English headers.
@@ -36,7 +37,7 @@ closed; automated tests on GitHub.**
   `references/latex-arabic.md`: biblatex must load after polyglossia; Arabic author names need a Latin comma; biblatex
   has no Arabic strings, so `assets/arabic-kit.lbx` supplies و، في، ص.; and csquotes gives «» quotes.
   Tested with `style=authoryear` only.
-- **GitHub Actions** (`.github/workflows/tests.yml`): every push and pull request runs the four test suites on Ubuntu
+- **GitHub Actions** (`.github/workflows/tests.yml`, in the GitHub repository; the .plugin file does not include it): every pull request and every push to main runs the four test suites on Ubuntu
   and Windows with Python 3.10 and 3.12, `claude plugin validate`, and the Arabic LaTeX compile (its PDF is kept as an
   artifact). `tests/check_frontmatter.py` (new) parses every skill's YAML header.
 - Routing: "meta-analysis" / «تحليل بعدي» now belong to phd-literature (77 routing cases).

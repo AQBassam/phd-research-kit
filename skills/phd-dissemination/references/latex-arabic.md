@@ -57,23 +57,31 @@ Notes (each verified by compiling):
 - Times New Roman is not on Overleaf; TeX Gyre Termes is the free Times-like equivalent. Amiri ships with TeX Live/Overleaf; Tajawal must be uploaded and loaded by file name.
 - Bilingual bibliography: see the next section (compiled and checked in 1.7.0).
 
-## Arabic + English bibliography with biblatex (XeLaTeX + biber) — compiled in CI on every change
+## Arabic + English bibliography with biblatex (XeLaTeX + biber) — compiled in the kit's CI on every pull request
 
-Copy `assets/arabic-kit.lbx` (Arabic strings: و، في، ص.، وآخرون) next to the .tex file, and change the preamble to:
+Copy `assets/arabic-kit.lbx` (Arabic strings: و، في، ص.، وآخرون) next to the .tex file. The full preamble, the
+same as the compile test `tests/latex/arabic-biblatex.tex` (with `references.bib` in place of `arabic.bib`):
 
 ```latex
+\documentclass[12pt,a4paper]{report}
 \usepackage{fontspec}
-\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{hyperref}                                   % before polyglossia
 \usepackage{csquotes}                                   % before polyglossia
 \usepackage{polyglossia}
 \setmainlanguage[numerals=maghrib]{arabic}
 \setotherlanguage{english}
-\usepackage[backend=biber,style=authoryear,language=auto,autolang=other]{biblatex}  % AFTER polyglossia
+\usepackage[backend=biber,style=authoryear,maxcitenames=2,language=auto,autolang=other]{biblatex}  % AFTER polyglossia
 \addbibresource{references.bib}
 \DeclareLanguageMapping{arabic}{arabic-kit}             % biblatex ships no Arabic strings
 \DeclareQuoteStyle{arabic}{«}{»}{“}{”}
-\DefineBibliographyExtras{arabic}{\renewcommand*{\revsdnamepunct}{،}}
-\DefineBibliographyExtras{english}{\renewcommand*{\revsdnamepunct}{\addcomma}}
+\DefineBibliographyExtras{arabic}{\renewcommand*{\revsdnamepunct}{،}}         % «الحارثي، سالم»
+\DefineBibliographyExtras{english}{\renewcommand*{\revsdnamepunct}{\addcomma}}  % «Smith, Jane»
+\setmainfont{TeX Gyre Termes}
+\newfontfamily\arabicfont[Script=Arabic]{Amiri}
+\gappto\captionsarabic{\renewcommand{\chaptername}{الفصل}}
+\counterwithout{table}{chapter}
+\counterwithout{figure}{chapter}
 ```
 
 and end the thesis with `\printbibliography[title={المراجع}]`. Compile: XeLaTeX → biber → XeLaTeX → XeLaTeX.

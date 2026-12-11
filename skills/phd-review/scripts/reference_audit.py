@@ -29,7 +29,7 @@ import zipfile
 from pathlib import Path
 
 AR = "؀-ۿ"
-YEAR = r"(?:1[34]\d{2}\s?هـ)|(?:1[6-9]\d{2}|20\d{2})[a-z]?|n\.d\.|د\.ت\.?|in press|قيد النشر"
+YEAR = r"(?:1[345]\d{2}هـ)|(?:1[6-9]\d{2}|20\d{2})[a-z]?|n\.d\.|د\.ت\.?|in press|قيد النشر"
 REF_HEADINGS = re.compile(
     r"^\s*(references|reference list|bibliography|works cited|المراجع|قائمة المراجع|المصادر والمراجع|المراجع والمصادر)\s*:?\s*$", re.I)
 SUBHEADINGS = re.compile(
@@ -136,7 +136,7 @@ def norm(s):
 # ---------------------------------------------------------------- Hijri ↔ Gregorian (Umm al-Qura)
 # Gregorian date of 1 Muharram for 1343–1500 AH (Umm al-Qura), generated with hijridate 2.6.0 (MIT,
 # see ATTRIBUTIONS.md) and cross-checked with ICU 78 (islamic-umalqura): identical for 1420–1451 AH; before
-# 1420 AH the sources differ by up to 2 days, so the year span below allows a 2-day margin. A Hijri year
+# 1420 AH they differ by up to 2 days, and after 1451 AH by 1 day in some years, so the year span below allows a 2-day margin. A Hijri year
 # spans two Gregorian years in most cases (1440 AH ≈ 2018–2019); a citation with either year is accepted.
 HIJRI_FIRST, HIJRI_LAST_END = 1343, "20771116"
 HIJRI_STARTS = ("19240801 19250723 19260711 19270701 19280619 19290608 19300528 19310519 19320507 19330426 19340415 "
@@ -173,8 +173,17 @@ def hijri_span(h):
     return set(range((start - m).year, (end - datetime.timedelta(days=1) + m).year + 1))
 
 
+def hijri_canon(s):
+    """One written form for a Hijri year: «١٤٤٠ هـ», «1440ه», «1440هـــ», «1440 AH», «1440H» → «1440هـ»;
+    a dual date «1440هـ/2019م» keeps the Hijri year. Arabic-Indic digits in a Hijri year become 0–9."""
+    s = re.sub(r"[١٢٣٤٥٦٧٨٩٠]{4}(?=\s*ه)", lambda m: m.group(0).translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")), s or "")
+    s = re.sub(r"\b(1[345]\d{2})\s*(?:هـ*|ه)(?![؀-ۿ])", r"\1هـ", s)
+    s = re.sub(r"\b(1[345]\d{2})\s*(?:A\.?H\.?|H)(?![A-Za-z])", r"\1هـ", s)
+    return re.sub(r"(1[345]\d{2}هـ)\s*/\s*(?:1[6-9]|20)\d{2}\s*م?", r"\1", s)
+
+
 def hijri_year(y):
-    m = re.fullmatch(r"(1[34]\d{2})\s?هـ?", y or "")
+    m = re.fullmatch(r"(1[345]\d{2})\s?هـ?", y or "")
     return int(m.group(1)) if m else None
 
 
@@ -207,6 +216,7 @@ def calendar_match(a, b):
 # ---------------------------------------------------------------- author-date
 
 def parse_ref(ref):
+    raw, ref = ref, hijri_canon(ref)
     ym = re.search(r"\((" + YEAR + r")[^)]*\)", ref)
     if not ym:
         ym2 = re.search(r"[\s,،.](" + YEAR + r")[.,،]", ref)
@@ -223,7 +233,7 @@ def parse_ref(ref):
         n_auth = max(initials, len(re.findall(r"&|\band\b", head)) + 1)
     if re.search(r"et al|وآخرون", head):
         n_auth = 3
-    return {"key": norm(first), "author": first, "year": norm_year(year), "n_auth": n_auth, "raw": ref}
+    return {"key": norm(first), "author": first, "year": norm_year(year), "n_auth": n_auth, "raw": raw}
 
 
 def is_ar(s):
@@ -264,6 +274,7 @@ def looks_like_name(text):
 
 
 def extract_citations(body_text, refs):
+    body_text = hijri_canon(body_text)
     found = []          # (ref_index or None, year, etal, raw, confidence)
     # 1) parenthetical: (Author, 2020; Other, 2019a, p. 4)
     for m in re.finditer(r"\(([^()]{2,400})\)", body_text):
@@ -330,7 +341,7 @@ def audit_author_date(body_text, ref_lines):
         if not same:
             same = [i for i in by_key[refs[idx]["key"]] if calendar_match(refs[i]["year"], y)]
             if same:
-                calendar.append((refs[idx]["author"], y, refs[same[0]]["year"]))
+                calendar.append((refs[idx]["author"], y, [refs[i]["year"] for i in same]))
         if same:
             cited.update(same)
             if etal and refs[same[0]]["n_auth"] <= 2:
@@ -460,10 +471,16 @@ def main():
     if r.get("calendar"):
         print(f"\n[6] Matched across calendars (Hijri ↔ Gregorian, Umm al-Qura) — confirm it is the same edition "
               f"and use one calendar consistently ({len(r['calendar'])}):")
-        for who, y, ry in r["calendar"]:
-            hy = hijri_year(ry) or hijri_year(y)
-            span = sorted(hijri_span(hy) or [])
-            print(f"    - text: {who}, {show_year(y)} | list has: {show_year(ry)} ({hy} AH overlaps {span[0]}–{span[-1]})")
+        for who, y, rys in r["calendar"]:
+            notes = []
+            for ry in rys:
+                hy = hijri_year(ry) or hijri_year(y)
+                span = sorted(hijri_span(hy) or [])
+                notes.append(f"{hy} AH overlaps {span[0]}–{span[-1]}")
+            amb = (" — AMBIGUOUS: the citation fits more than one entry; say which edition is meant"
+                   if len(rys) > 1 else "")
+            print(f"    - text: {who}, {show_year(y)} | list has: {' or '.join(show_year(x) for x in rys)} "
+                  f"({'; '.join(notes)}){amb}")
     print("\nMatching is by first-author name + year against the reference list. Review flagged items manually.")
 
 

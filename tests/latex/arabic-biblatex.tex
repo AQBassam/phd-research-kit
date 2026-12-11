@@ -1,22 +1,26 @@
 % Compile test for the Arabic thesis template with a bilingual biblatex bibliography (1.7.0).
 % Run: xelatex arabic-biblatex && biber arabic-biblatex && xelatex arabic-biblatex && xelatex arabic-biblatex
-% Same preamble as skills/phd-dissemination/references/latex-arabic.md, plus biblatex (backend=biber).
+% The preamble is the one in skills/phd-dissemination/references/latex-arabic.md (biblatex section), with arabic.bib.
+% tests/latex/check_latex.py checks that the two stay identical.
 \documentclass[12pt,a4paper]{report}
 \usepackage{fontspec}
-\usepackage{hyperref}
-\usepackage{csquotes}                                  % quotation marks per language (before polyglossia)
+\usepackage{graphicx}
+\usepackage{hyperref}                                   % before polyglossia
+\usepackage{csquotes}                                   % before polyglossia
 \usepackage{polyglossia}
 \setmainlanguage[numerals=maghrib]{arabic}
 \setotherlanguage{english}
-\usepackage[backend=biber,style=authoryear,maxcitenames=2,language=auto,autolang=other]{biblatex}  % AFTER polyglossia; language=auto: each entry (and citation) in its langid
+\usepackage[backend=biber,style=authoryear,maxcitenames=2,language=auto,autolang=other]{biblatex}  % AFTER polyglossia
 \addbibresource{arabic.bib}
-\DeclareLanguageMapping{arabic}{arabic-kit}               % Arabic strings: و، في، ص.
+\DeclareLanguageMapping{arabic}{arabic-kit}             % biblatex ships no Arabic strings
 \DeclareQuoteStyle{arabic}{«}{»}{“}{”}
-\DefineBibliographyExtras{arabic}{\renewcommand*{\revsdnamepunct}{،}}         % «الحارثي، سالم» in the list
-\DefineBibliographyExtras{english}{\renewcommand*{\revsdnamepunct}{\addcomma}}  % and back to «Smith, Jane»
+\DefineBibliographyExtras{arabic}{\renewcommand*{\revsdnamepunct}{،}}         % «الحارثي، سالم»
+\DefineBibliographyExtras{english}{\renewcommand*{\revsdnamepunct}{\addcomma}}  % «Smith, Jane»
 \setmainfont{TeX Gyre Termes}
 \newfontfamily\arabicfont[Script=Arabic]{Amiri}
 \gappto\captionsarabic{\renewcommand{\chaptername}{الفصل}}
+\counterwithout{table}{chapter}
+\counterwithout{figure}{chapter}
 \begin{document}
 \chapter{الإطار النظري}
 أشارت دراسة \textcite{alharthi2020} إلى أثر إيجابي، وهو ما يتفق مع \parencite{alkindi2019}.
