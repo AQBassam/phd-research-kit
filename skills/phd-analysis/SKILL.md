@@ -1,6 +1,6 @@
 ---
 name: phd-analysis
-description: "Data analysis for PhD/graduate research (Arabic/English) — choosing the right statistical test, testing hypotheses, running analyses on the student's de-identified data (inspection, descriptives, reliability α, t tests, ANOVA, ANCOVA, non-parametric tests, correlation, regression, chi-square), interpreting statistical results and SPSS/JASP/R output, writing the results chapter in APA 7, results charts, and qualitative analysis (reflexive thematic analysis or codebook approaches; QualCoder/REFI-QDA codebook exchange). Use for \"which test\", \"test my hypotheses\", \"analyze my data\", \"calculate reliability\", \"interpret my results/this output\", \"write my results chapter\", \"make charts of my results\", \"code my interviews\", \"export my codebook\", or «أي اختبار إحصائي»، «حلّل البيانات»، «احسب معامل الثبات»، «فسّر النتائج»، «فسّر مخرجات SPSS»، «فصل النتائج»، «التحليل الموضوعي»، «ترميز المقابلات». Not for: sample size or instruments (phd-design), discussing results against the literature (phd-writing), meta-analysis."
+description: "Data analysis for PhD/graduate research (Arabic/English) — choosing the right statistical test, testing hypotheses, analysing the student's de-identified data (inspection, descriptives, reliability α, t tests, ANOVA, ANCOVA, non-parametric tests, correlation, regression, chi-square), interpreting results and SPSS/JASP/R output, writing the results chapter in APA 7, results charts, and qualitative analysis (reflexive thematic analysis or codebook approaches; QualCoder/REFI-QDA codebook exchange). Use for \"which test\", \"test my hypotheses\", \"analyze my data\", \"calculate reliability\", \"interpret my results/this output\", \"write my results chapter\", \"make charts of my results\", \"code my interviews\", \"export my codebook\", or «أي اختبار إحصائي»، «حلّل البيانات»، «احسب معامل الثبات»، «فسّر النتائج»، «فسّر مخرجات SPSS»، «فصل النتائج»، «التحليل الموضوعي»، «ترميز المقابلات». Not for: sample size or instruments (phd-design), discussing results against the literature (phd-writing), pooling studies (phd-literature)."
 ---
 
 # PhD Analysis — التحليل
@@ -41,7 +41,7 @@ Use `references/test-selection.md`. Ask only what is missing: RQ type, DV level,
 S="<skill base>/scripts/apa_stats.py"; D="/path/to/student/data.csv"
 python3 "$S" "$D" inspect
 python3 "$S" "$D" reliability --cols q1 q2 q3 q4
-python3 "$S" "$D" describe    --cols d1 d2 d3 --bands 5      # or 3, per university rule [--lang ar]
+python3 "$S" "$D" describe    --cols d1 d2 d3 --bands 5      # or 3, per university rule [--lang ar: Arabic table headers; --en-columns keeps English]
 python3 "$S" "$D" normality   --dv score --group group
 python3 "$S" "$D" ttest       --dv score --group gender       # Welch by default; --student for Student's t
 python3 "$S" "$D" paired      --pre pre --post post
@@ -59,6 +59,7 @@ For methods the script does not cover (EFA/CFA, measurement invariance, SEM, med
 
 ## interpret
 Read the pasted output literally; identify the test, the numbers that matter, the assumption checks shown (or missing), and the effect size (compute it from the output when absent, showing the formula). Correct common misreadings: "p = .000" → "p < .001"; non-significant ≠ "no difference"; significance ≠ importance; a CI for the mean difference is not a CI for *d*.
+Pooled results from `meta_analysis.py` (phd-literature): the pooled estimate is an average effect, not the effect in every setting; read the 95% prediction interval for the range expected in a new study. I² is a proportion, not an amount of heterogeneity (report τ as well), and its CI is wide when k is small. A significant Egger test signals funnel asymmetry, which has several causes besides publication bias.
 
 ## results
 After the material gate (numbers only from this session's runs or the student's output). Structure per RQ: restate RQ → analysis used → table → text (statistic, then meaning) → no comparison with literature (that is the discussion, phd-writing). Arab-university convention: present the question/hypothesis, then «وللإجابة عن هذا السؤال، حُسبت…», then the table, then the reading of the table. Use neutral wording for survey differences: «تبعاً لمتغير…» rather than causal «أثر». Word every finding at the strength the design allows (`../../shared/claim-strength.md`); before delivering the chapter run `../phd-language/scripts/text_lint.py claims --design <design>` and `xref` (table/figure numbering) on it.

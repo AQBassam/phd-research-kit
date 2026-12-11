@@ -4,11 +4,14 @@
 \documentclass[12pt,a4paper]{report}
 \usepackage{fontspec}
 \usepackage{hyperref}
+\usepackage{csquotes}                                  % quotation marks per language (before polyglossia)
 \usepackage{polyglossia}
 \setmainlanguage[numerals=maghrib]{arabic}
 \setotherlanguage{english}
 \usepackage[backend=biber,style=authoryear,maxcitenames=2,autolang=other]{biblatex}  % AFTER polyglossia
 \addbibresource{arabic.bib}
+\DeclareLanguageMapping{arabic}{arabic-kit}               % Arabic strings: و، في، ص.
+\DeclareQuoteStyle{arabic}{«}{»}{“}{”}
 \setmainfont{TeX Gyre Termes}
 \newfontfamily\arabicfont[Script=Arabic]{Amiri}
 \gappto\captionsarabic{\renewcommand{\chaptername}{الفصل}}

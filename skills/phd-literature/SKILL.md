@@ -1,6 +1,6 @@
 ---
 name: phd-literature
-description: "Finding and synthesising the literature for PhD/graduate research (Arabic/English) — searching for studies, mapping agreements, debates and gaps, themes, 5-line paper summaries, comparing theories, synthesis matrices, systematic and scoping review protocols (PRISMA 2020), cleaning .bib/.ris libraries, and a literature dossier (logged searches, recall, citation chasing, retractions, appraisal, instruments, effect sizes; ASReview screening and PaperQA evidence bridges) with a readiness gate before methodology. Use for \"find studies on\", \"what does the literature say\", \"summarize this paper\", \"compare theories\", \"research gap in\", \"synthesis matrix\", \"PRISMA\", \"clean my bibliography\", \"full literature review\", \"am I ready for methodology\", or «ابحث عن دراسات»، «الدراسات السابقة حول»، «لخّص الورقة»، «الفجوة البحثية»، «مصفوفة الدراسات»، «مراجعة منهجية»، «مراجعة شاملة للدراسات السابقة»، «هل أنا جاهز للمنهجية». Not for: chapter prose (phd-writing), topic choice (phd-scoping), formatting references (phd-review)."
+description: "Finding and synthesising the literature for PhD/graduate research (Arabic/English) — searching studies, mapping debates and gaps, themes, 5-line paper summaries, comparing theories, synthesis matrices, systematic/scoping review protocols (PRISMA 2020), cleaning .bib/.ris files, and a literature dossier (logged searches, recall, citation chasing, retractions, appraisal, instruments, effect sizes, meta-analysis; ASReview and PaperQA bridges) with a readiness gate before methodology. Use for \"find studies on\", \"what does the literature say\", \"summarize this paper\", \"compare theories\", \"research gap in\", \"synthesis matrix\", \"PRISMA\", \"clean my bibliography\", \"meta-analysis\", \"full literature review\", \"am I ready for methodology\", or «ابحث عن دراسات»، «الدراسات السابقة حول»، «لخّص الورقة»، «الفجوة البحثية»، «مصفوفة الدراسات»، «مراجعة منهجية»، «تحليل بعدي»، «مراجعة شاملة للدراسات السابقة»، «هل أنا جاهز للمنهجية». Not for: chapter prose (phd-writing), topic choice (phd-scoping), formatting references (phd-review)."
 ---
 
 # PhD Literature — الأدبيات والدراسات السابقة
@@ -64,7 +64,7 @@ Default dimensions (adjust to the field): origin & key authors · core assumptio
 See `references/synthesis-matrix.md` for columns. When there are more than ~10 papers or the student asks for a file, produce a spreadsheet; otherwise a table in the reply.
 
 ### protocol
-Follow `references/search-protocol.md` § Systematic. Name the reporting guideline: **PRISMA 2020** for systematic reviews (+ **PRISMA-P** for the protocol), **PRISMA-ScR** (Tricco et al., 2018) with JBI methodology for scoping reviews. Include PICO/PCC/SPIDER framing, inclusion/exclusion criteria, database list with full strings per database, screening stages, flow-diagram placeholders (until the student screens), quality appraisal tool, and registration advice (PROSPERO for health-related reviews, OSF otherwise). Meta-analysis computation is outside this kit: recommend dedicated software (R `metafor`, JASP/jamovi) and a statistician.
+Follow `references/search-protocol.md` § Systematic. Name the reporting guideline: **PRISMA 2020** for systematic reviews (+ **PRISMA-P** for the protocol), **PRISMA-ScR** (Tricco et al., 2018) with JBI methodology for scoping reviews. Include PICO/PCC/SPIDER framing, inclusion/exclusion criteria, database list with full strings per database, screening stages, flow-diagram placeholders (until the student screens), quality appraisal tool, and registration advice (PROSPERO for health-related reviews, OSF otherwise). When the review pools effects, plan the meta-analysis in the protocol (model, heterogeneity, sensitivity analyses) and run `meta_analysis.py` (§ meta-analysis below); for subgroup analysis, meta-regression or dependent effects use R `metafor` with a statistician.
 
 ### library
 ```bash
@@ -116,6 +116,20 @@ python3 "$E" batch --in effects_input.csv --out effects.csv ;  python3 "$E" summ
 Copy statistics exactly as printed in the paper (note the table/page). Paired-design dz is reported
 separately from independent-groups d. The summary is a planning guide (lower quartile when k ≥ 4),
 not a meta-analysis; hand the value to phd-design `sample_size.py`.
+
+### meta-analysis
+```bash
+M="<skill base>/scripts/meta_analysis.py"
+python3 "$M" --in effects.csv --outcome NAME --dossier DIR                   # REML random effects (default), d
+python3 "$M" --in effects.csv --outcome NAME --hksj --plots figs --lang ar  # HKSJ CI, forest + funnel plots
+python3 "$M" --in my.csv --effect yi --var vi --transform exp               # log ratios → back-transformed
+```
+Use it only when the included studies answer the same question with comparable designs and outcomes; otherwise
+synthesise narratively (SWiM). It pools one outcome at a time, only included studies (`--dossier`), and it stops
+instead of guessing: a missing variance, a conversion error, two effects from one study, dz mixed with d, or an
+F-based d of unknown sign. Report the model, τ² estimator, Q, I² with its CI, τ² and the prediction interval
+(PRISMA 2020 items 13 and 20). Egger's test runs only when k ≥ 10. With k < 5 prefer `--hksj` and say the
+estimate is imprecise. Whether pooling is meaningful and what heterogeneity means are the student's judgment.
 
 ## Quality bar
 

@@ -1,6 +1,6 @@
 # Attributions — الإسناد
 
-The PhD Research Kit is MIT-licensed (`LICENSE`). Versions 1.5.0 and 1.6.0 adapt **ideas** from the open projects below and exchange files with some of them.
+The PhD Research Kit is MIT-licensed (`LICENSE`). Versions 1.5.0 to 1.7.0 adapt **ideas** from the open projects below and exchange files with some of them.
 All wording, examples, Arabic adaptations and code in this kit were written for it. No text or code was copied
 from a project whose license does not allow it; projects under non-commercial (NC) licenses were used for ideas
 only, which copyright does not cover, and are credited here as a matter of scholarly practice.
@@ -27,6 +27,17 @@ they exchange (CSV, XML); no code was copied and nothing of theirs is bundled.
 | [PaperQA2](https://github.com/Future-House/paper-qa) (FutureHouse) | v2026.08.12 | Apache-2.0 | File interchange only: a manifest CSV in its documented columns, and a short export script the student runs; answers come back as unverified evidence | `lit_dossier.py paperqa-manifest`, `paperqa-import`; `phd-literature/references/paperqa-guide.md` |
 | [QualCoder](https://github.com/ccbogel/QualCoder) (Colin Curtain) | 4.0 | LGPL-3.0 | File interchange only: reads its "Report codes" CSV export; nothing copied | `phd-analysis/scripts/qual_exchange.py import-coded` |
 | REFI-QDA Codebook standard (qdasoftware.org) | Codebook.xsd 1.0 | Open standard | The kit writes `.qdc` files in the published codebook schema. The XSD was read from a public mirror in openqda/refi-tools (that repository is AGPL; only the standard schema was used for validation, and it is not bundled) | `qual_exchange.py export-codebook` |
+
+## Added in 1.7.0 (verified 2026-12-11)
+
+| Project / source | Version checked | License | What the kit took | Where |
+|---|---|---|---|---|
+| REFI-QDA Codebook.xsd (Rotterdam Exchange Format Initiative, qdasoftware.org) | QDA-XML 1.0 (2017-10-05) | MIT (Copyright 2019 REFI) | The official schema file, bundled **as a test fixture only** with its copyright and permission notice unchanged; every `.qdc` the test suite writes is validated against it. The 1.6.0 row above is superseded: the schema's own header states the MIT licence | `tests/fixtures/refi/Codebook.xsd`, `tests/fixtures/refi/README.md` |
+| [hijridate](https://github.com/dralshehri/hijridate) (Mohammed Alshehri) | 2.6.0 | MIT | Data only: the Gregorian dates of 1 Muharram for 1343–1500 AH (Umm al-Qura) were generated with it and embedded as a table; no code copied. Cross-checked with ICU 78 `islamic-umalqura` (identical for 1420–1451 AH; up to 2 days apart before 1420 AH) | `phd-review/scripts/reference_audit.py` (Hijri ↔ Gregorian year matching) |
+| [metafor](https://www.metafor-project.org) (Wolfgang Viechtbauer) and [metadat](https://github.com/cran/metadat) | metafor 5.3-6 reference pages; metadat 1.6-0 | GPL (≥ 2) | No code. Published outputs printed on metafor's reference pages (rma, confint, predict, leave1out, regtest) are the expected values of the meta-analysis tests; the BCG and magnesium trial counts (published aggregate data, Colditz et al. 1994; Egger et al. 2001) were read from metadat | `tests/fixtures/meta/` (README lists every value and its page) |
+| statsmodels | 0.15.0 | BSD-3-Clause | Not used by the kit; its `combine_effects` was run once as an independent cross-check of the DerSimonian–Laird and HKSJ results | `tests/fixtures/meta/README.md` |
+| Borenstein, Hedges, Higgins & Rothstein (2009), *Introduction to Meta-Analysis*; Viechtbauer (2005, 2007); Higgins, Thompson & Spiegelhalter (2009); Sterne et al. (2011) | — | Published methods | Formulas (inverse-variance pooling, DerSimonian–Laird and REML τ², Q-profile CIs, prediction interval, Egger's test and its k ≥ 10 rule), written for the kit | `phd-literature/scripts/meta_analysis.py` |
+| ASReview LAB | 3.1 (run on 2026-12-11) | Apache-2.0 | Run for real (not bundled): a review project was created and screened through its own web API and its dataset export kept as a fixture | `tests/fixtures/real/asreview_lab31_export.csv` |
 
 ## Reviewed and not used
 

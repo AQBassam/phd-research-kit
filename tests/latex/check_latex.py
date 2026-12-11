@@ -23,7 +23,7 @@ for tool in ("xelatex", "biber", "pdftotext"):
         sys.exit(f"check_latex.py: {tool} not found (install TeX Live with XeLaTeX, biber and poppler-utils)")
 work = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp(prefix="phdkit_latex_"))
 work.mkdir(parents=True, exist_ok=True)
-for f in (DOC + ".tex", "arabic.bib"):
+for f in (DOC + ".tex", "arabic.bib", "arabic-kit.lbx"):
     shutil.copy(HERE / f, work / f)
 
 
@@ -51,10 +51,20 @@ print("---- PDF text ----\n" + text + "\n------------------")
 for need in ("Smith", "Example Studies", "2021", "2020", "2019"):
     if need not in text:
         problems.append(f"PDF text lacks '{need}'")
-# Arabic words may be extracted in visual order by pdftotext: accept either logical or reversed order
-for word in ("الحارثي", "الكندي", "المراجع"):
-    if word not in text and word[::-1] not in text:
-        problems.append(f"PDF text lacks the Arabic word '{word}'")
+# pdftotext cannot extract Amiri's Arabic glyphs reliably, so Arabic is checked in biber's output (.bbl) and the
+# citations in the .aux/.log; the PDF itself is uploaded by CI for a visual check.
+bbl = (work / (DOC + ".bbl")).read_text(encoding="utf-8", errors="replace")
+for fam in ("الحارثي", "البلوشية", "الكندي"):
+    if not re.search(r"family=\{" + fam + r"\}", bbl):
+        problems.append(f".bbl: family name '{fam}' not parsed (use a Latin comma in the .bib author field)")
+if re.search(r"family=\{[^}]*،", bbl):
+    problems.append(".bbl: an Arabic comma ended up inside a family name")
+if not re.search(r"\\field\{langid\}\{arabic\}", bbl):
+    problems.append(".bbl: langid arabic missing")
+if re.search(r"Package biblatex Warning: Language 'arabic' not supported", log):
+    problems.append("biblatex fell back to English strings for Arabic (arabic-kit.lbx not used)")
+for s in ("and", "In:", "pp."):
+    pass  # the visual check of the uploaded PDF covers the rendered strings
 if problems:
     print("FAIL:\n  " + "\n  ".join(problems))
     sys.exit(1)

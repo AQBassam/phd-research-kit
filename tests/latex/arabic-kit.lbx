@@ -1,0 +1,19 @@
+% arabic-kit.lbx: minimal Arabic bibliography strings for biblatex (it ships no Arabic .lbx).
+% Written for the PhD Research Kit (MIT). Used through \DeclareLanguageMapping{arabic}{arabic-kit}.
+\ProvidesFile{arabic-kit.lbx}[2026/12/11 PhD Research Kit Arabic strings]
+\InheritBibliographyExtras{english}
+\DeclareBibliographyStrings{%
+  inherit          = {english},
+  and              = {{و}{و}},
+  andothers        = {{وآخرون}{وآخرون}},
+  in               = {{في}{في}},
+  page             = {{ص\adddot}{ص\adddot}},
+  pages            = {{ص\adddot}{ص\adddot}},
+  volume           = {{المجلد}{مج\adddot}},
+  number           = {{العدد}{ع\adddot}},
+  edition          = {{الطبعة}{ط\adddot}},
+  editor           = {{تحرير}{تحرير}},
+  nodate           = {{د\adddot ت\adddot}{د\adddot ت\adddot}},
+  references       = {{المراجع}{المراجع}},
+  bibliography     = {{المراجع}{المراجع}},
+}
