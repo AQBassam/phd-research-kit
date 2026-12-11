@@ -12,7 +12,8 @@
 \addbibresource{arabic.bib}
 \DeclareLanguageMapping{arabic}{arabic-kit}               % Arabic strings: و، في، ص.
 \DeclareQuoteStyle{arabic}{«}{»}{“}{”}
-\DefineBibliographyExtras{arabic}{\renewcommand*{\revsdnamepunct}{،}}  % «الحارثي، سالم» in the list
+\DefineBibliographyExtras{arabic}{\renewcommand*{\revsdnamepunct}{،}}         % «الحارثي، سالم» in the list
+\DefineBibliographyExtras{english}{\renewcommand*{\revsdnamepunct}{\addcomma}}  % and back to «Smith, Jane»
 \setmainfont{TeX Gyre Termes}
 \newfontfamily\arabicfont[Script=Arabic]{Amiri}
 \gappto\captionsarabic{\renewcommand{\chaptername}{الفصل}}
