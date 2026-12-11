@@ -177,9 +177,21 @@ def hijri_canon(s):
     """One written form for a Hijri year: «١٤٤٠ هـ», «1440ه», «1440هـــ», «1440 AH», «1440H» → «1440هـ»;
     a dual date «1440هـ/2019م» keeps the Hijri year. Arabic-Indic digits in a Hijri year become 0–9."""
     s = re.sub(r"[١٢٣٤٥٦٧٨٩٠]{4}(?=\s*ه)", lambda m: m.group(0).translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")), s or "")
-    s = re.sub(r"\b(1[345]\d{2})\s*(?:هـ*|ه)(?![؀-ۿ])", r"\1هـ", s)
+    s = re.sub(r"\b(1[345]\d{2})\s*(?:هـ*|ه)(?![ء-يٱ-ۓ])", r"\1هـ", s)  # «،» «؛» may follow (AF-01)
     s = re.sub(r"\b(1[345]\d{2})\s*(?:A\.?H\.?|H)(?![A-Za-z])", r"\1هـ", s)
-    return re.sub(r"(1[345]\d{2}هـ)\s*/\s*(?:1[6-9]|20)\d{2}\s*م?", r"\1", s)
+    s = re.sub(r"(1[345]\d{2}هـ)\s*[/\-–]\s*(?:1[6-9]|20)\d{2}\s*م?(?![ء-ي\d])", r"\1", s)
+    return re.sub(r"\b(?:1[6-9]|20)\d{2}\s*م\s*[/\-–]\s*(1[345]\d{2}هـ)", r"\1", s)  # «2019م/1440هـ» (AF-04)
+
+
+def original_form(raw, text):
+    """The citation as the student wrote it: undo hijri_canon() for display (AF-05)."""
+    if "هـ" not in raw:
+        return raw
+    var = r"(?:[\d١٢٣٤٥٦٧٨٩٠]{4}\s*(?:هـ*|ه|A\.?H\.?|H)(?:\s*[/\-–]\s*\d{4}\s*م?)?|\d{4}\s*م\s*[/\-–]\s*\d{4}\s*هـ*)"
+    pat = re.sub(r"1[345]\d{2}هـ", lambda m: "\x00", raw)
+    pat = re.escape(pat).replace("\x00", var).replace("\\x00", var)
+    m = re.search(pat.replace(r"\ ", r"\s+"), text or "")
+    return m.group(0) if m else raw
 
 
 def hijri_year(y):
@@ -323,7 +335,7 @@ def extract_citations(body_text, refs):
 def audit_author_date(body_text, ref_lines):
     refs = [parse_ref(r) for r in ref_lines]
     unparsed = [r["raw"] for r in refs if not r["year"]]
-    cites = extract_citations(body_text, refs)
+    cites = [(i, y, e, original_form(raw, body_text), c, w) for i, y, e, raw, c, w in extract_citations(body_text, refs)]
     by_key = {}
     for i, r in enumerate(refs):
         by_key.setdefault(r["key"], []).append(i)
@@ -453,7 +465,7 @@ def main():
     print(f"Distinct in-text citations: {r['n_cites']} | reference entries: {r['n_refs']}\n")
     print(f"[1] Cited in text but NOT in reference list ({len(r['missing'])}):")
     for who, y, raw in r["missing"]:
-        print(f"    - {who}, {y}   ← \"{raw[:80]}\"")
+        print(f"    - {who}, {show_year(y)}   ← \"{raw[:80]}\"")
     print(f"\n[2] Year mismatch (author found, year differs) ({len(r['mismatch'])}):")
     for who, y, ys in r["mismatch"]:
         print(f"    - text: {who}, {show_year(y)} | list has: {', '.join(show_year(x) for x in ys)}" + hijri_note([y] + list(ys)))

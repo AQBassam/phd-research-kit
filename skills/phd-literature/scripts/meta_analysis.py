@@ -50,6 +50,7 @@ def die(msg):
     sys.exit(2)
 
 
+LINE = {}
 DECIMAL_COMMA = False  # set by read_rows for ';'-separated files, where «0,5» is a decimal comma (AD-09)
 
 
@@ -79,9 +80,13 @@ def read_rows(path):
     delim = ";" if head.count(";") > head.count(",") else ","
     global DECIMAL_COMMA
     DECIMAL_COMMA = delim == ";"
-    rows = list(csv.DictReader(text.splitlines(), delimiter=delim))
-    rows = [{(k or "").strip(): (v or "").strip() for k, v in r.items() if k is not None} for r in rows]
-    rows = [r for r in rows if any(r.values())]  # fully empty lines (a trailing ',,') are not records (AD-10)
+    rd = csv.DictReader(text.splitlines(), delimiter=delim)
+    rows = []
+    for r in rd:
+        r = {(k or "").strip(): (v or "").strip() for k, v in r.items() if k is not None}
+        if any(r.values()):
+            LINE[id(r)] = rd.line_num  # the real line in the file, for messages (AF-07)
+            rows.append(r)  # fully empty lines (a trailing ',,') are not records (AD-10)
     if not rows:
         die(f"{p.name} has no data rows.")
     return rows
@@ -110,7 +115,7 @@ def pick_columns(rows, a):
     idc = a.id or next((c for c in ("record_id", "study", "id", "author") if c in cols), None)
     if not idc:
         die("no study identifier column: name it record_id or study, or pass --id COLUMN.")
-    blank_id = [str(n + 2) for n, r in enumerate(rows) if not r.get(idc)]
+    blank_id = [str(LINE.get(id(r), "?")) for r in rows if not r.get(idc)]
     if blank_id:
         die(f"rows without a study identifier in '{idc}' (file line {', '.join(blank_id)}): every pooled effect must be "
             "traceable to its study. Fill the identifier.")
@@ -148,6 +153,10 @@ def select(rows, a, eff, var, se, idc):
     eta = [r for r in no_eff if (r.get("stat") or "").lower() == "eta2"]
     if eta:
         notes.append("not poolable as " + eff + " (η² rows are for ANOVA power only): " + ", ".join(r.get(idc, "?") for r in eta))
+    unread = [f"{r.get(idc, '?')} ('{r.get(eff)}')" for r in no_eff if r not in eta and r.get(eff)]
+    if unread:
+        die(f"'{eff}' holds something this script cannot read as a number for: " + ", ".join(unread) + ". Write a plain "
+            "decimal such as 0.5 or -0.25 (a decimal comma is read only in ';'-separated files; no thousands separators).")
     blank = [r.get(idc, "?") for r in no_eff if r not in eta]
     if blank:
         die(f"no value in '{eff}' for: " + ", ".join(blank) + ". Enter the effect or leave the record out with --exclude." +
@@ -224,7 +233,17 @@ def tau2_dl(y, v):
     return max(0.0, (q - (len(y) - 1)) / c) if c > 0 else 0.0
 
 
+def reml_score(y, v, t2):
+    """Derivative of the restricted log-likelihood with respect to τ² (× 2)."""
+    w = [1 / (vi + t2) for vi in v]
+    sw = sum(w)
+    mu = sum(wi * yi for wi, yi in zip(w, y)) / sw
+    return sum(wi * wi * (yi - mu) ** 2 for wi, yi in zip(w, y)) - sw + sum(wi * wi for wi in w) / sw
+
+
 def tau2_reml(y, v, tol=1e-10, maxit=100000):  # the fixed point converges linearly: allow many steps (AD-01)
+    if reml_score(y, v, 0.0) <= 0:
+        return 0.0, True  # the likelihood falls from τ² = 0: REML τ² is at the boundary (AF-03)
     t2 = tau2_dl(y, v)
     for _ in range(maxit):
         w = [1 / (vi + t2) for vi in v]
@@ -236,7 +255,13 @@ def tau2_reml(y, v, tol=1e-10, maxit=100000):  # the fixed point converges linea
         if abs(new - t2) < tol:
             return new, True
         t2 = new
-    return t2, False
+    # Slow fixed point: solve score(τ²) = 0 by bracketing instead (AF-03)
+    hi = max(t2, 1e-8)
+    while reml_score(y, v, hi) > 0 and hi < 1e15:
+        hi *= 2
+    if reml_score(y, v, hi) > 0:
+        return t2, False
+    return _opt.brentq(lambda x: reml_score(y, v, x), 0.0, hi, xtol=1e-14), True
 
 
 def q_gen(y, v, t2):
@@ -326,8 +351,12 @@ def egger(y, v):
     if max(y) - min(y) <= 1e-12 * max(1.0, max(abs(x) for x in y)):
         return None  # identical effects: the slope and the residuals are 0, so t is 0/0 (AD-08)
     se = np.sqrt(np.array(v))
+    if (se.max() - se.min()) <= 1e-6 * se.mean():
+        return "same_se"  # SE is constant: the slope is not identified (AF-02)
     Y = np.array(y)
     X = np.column_stack([np.ones(k), se])
+    if np.linalg.cond((X.T * (1 / np.array(v))) @ X) > 1e12:
+        return "same_se"
     W = 1 / np.array(v)
     XtW = X.T * W
     cov = np.linalg.inv(XtW @ X)
@@ -439,6 +468,9 @@ def report(rows, a, notes):
         e = egger(y, v)
     if k >= 10 and e is None:
         print("Egger's test: not run, because all effects are identical (the test statistic is undefined).")
+    elif k >= 10 and e == "same_se":
+        print("Egger's test: not run, because all studies have (almost) the same standard error, so the regression "
+              "on SE is undefined. Say so in the report.")
     elif k >= 10:
         print(f"Egger's regression test (classic, weighted regression on SE): t({e['df']}) = {e['t']:.4f}, p = {e['p']:.4f}; "
               f"limit estimate b = {e['b0']:.4f} [{e['b0_lo']:.4f}, {e['b0_hi']:.4f}]")

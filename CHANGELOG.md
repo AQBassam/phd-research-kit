@@ -27,8 +27,7 @@ closed; automated tests on GitHub.**
   Not done: a "Report codes" export from QualCoder's GUI, PaperQA2 (it needs an LLM key), NVivo/ATLAS.ti/MAXQDA.
 - **Hijri years** (`reference_audit.py`): a Hijri year in the text or the list («1440هـ») is matched with the
   Gregorian years it overlaps (Umm al-Qura, 1343–1500 AH, 2-day margin), and listed in a new section [6]. Years
-  outside the table are named, not converted. It reads «1440ه», «1440 هـ», «١٤٤٠هـ», «1440 AH», «1440H» and the dual
-  date «1440هـ/2019م»; a Gregorian citation that fits two Hijri editions is reported as ambiguous. The table was checked against ICU's `islamic-umalqura` calendar;
+  outside the table are named, not converted. It reads «1440ه», «1440 هـ», «١٤٤٠هـ», «1440 AH», «1440H» and dual dates («1440هـ/2019م», «2019م/1440هـ»); a Gregorian citation that fits two Hijri editions is reported as ambiguous. The table was checked against ICU's `islamic-umalqura` calendar;
   hijridate (MIT) is credited for the data.
 - **Arabic table headers** (`apa_stats.py --lang ar`): column headers are now Arabic with the statistical symbol kept,
   e.g. «المتوسط الحسابي (M)». `--en-columns` keeps English headers.
@@ -41,10 +40,12 @@ closed; automated tests on GitHub.**
   and Windows with Python 3.10 and 3.12, `claude plugin validate`, and the Arabic LaTeX compile (its PDF is kept as an
   artifact). `tests/check_frontmatter.py` (new) parses every skill's YAML header.
 - Routing: "meta-analysis" / «تحليل بعدي» now belong to phd-literature (77 routing cases).
-- Tests: `run_all.py` 343 cases (342 passed, 1 skipped without CAMeL Tools on GitHub Actions; locally 336 passed and 7
+- Tests: `run_all.py` 356 cases (355 passed, 1 skipped without CAMeL Tools on GitHub Actions; locally 349 passed and 7
   skipped when lxml and matplotlib are absent), routing 75 passed (77 cases, 2 excluded by design), front matter 9/9.
-- Two independent validators (AD-xx, AE-xx) found 5 Major and 21 Minor issues (no Critical); all were fixed with a regression test
-  each and re-validated (`docs/validation/8-independent-validation-v1.7.0.md`).
+- Independent validation in three rounds (`docs/validation/8-independent-validation-v1.7.0.md`): two validators
+  (AD-xx, AE-xx) found 5 Major and 21 Minor issues; a fresh re-validator confirmed 24 of the 26 fixes and found 2
+  Major and 6 Minor more (AF-xx), two of them residues of AE-02 and AD-01. No Critical. Every finding has a
+  regression test; a final check confirmed the AF fixes.
 
 ## 1.6.0 — 2026-12-10
 
