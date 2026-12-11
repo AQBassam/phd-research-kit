@@ -1,0 +1,2 @@
+# Test-only dependencies (CI and local checks); the kit itself does not need them.
+pyyaml>=6.0      # tests/check_frontmatter.py parses every SKILL.md front matter
