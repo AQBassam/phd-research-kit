@@ -8,10 +8,11 @@
 \usepackage{polyglossia}
 \setmainlanguage[numerals=maghrib]{arabic}
 \setotherlanguage{english}
-\usepackage[backend=biber,style=authoryear,maxcitenames=2,autolang=other]{biblatex}  % AFTER polyglossia
+\usepackage[backend=biber,style=authoryear,maxcitenames=2,language=auto,autolang=other]{biblatex}  % AFTER polyglossia; language=auto: each entry (and citation) in its langid
 \addbibresource{arabic.bib}
 \DeclareLanguageMapping{arabic}{arabic-kit}               % Arabic strings: و، في، ص.
 \DeclareQuoteStyle{arabic}{«}{»}{“}{”}
+\DefineBibliographyExtras{arabic}{\renewcommand*{\revsdnamepunct}{،}}  % «الحارثي، سالم» in the list
 \setmainfont{TeX Gyre Termes}
 \newfontfamily\arabicfont[Script=Arabic]{Amiri}
 \gappto\captionsarabic{\renewcommand{\chaptername}{الفصل}}
