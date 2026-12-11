@@ -11,3 +11,5 @@ guide/*.pdf
 /data/
 # caches written by optional tools run in the kit folder
 synergy_cache.sqlite
+guide/m?.png
+guide/w?.png
