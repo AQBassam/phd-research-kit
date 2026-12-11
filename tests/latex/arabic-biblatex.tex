@@ -3,12 +3,12 @@
 % Same preamble as skills/phd-dissemination/references/latex-arabic.md, plus biblatex (backend=biber).
 \documentclass[12pt,a4paper]{report}
 \usepackage{fontspec}
-\usepackage[backend=biber,style=authoryear,maxcitenames=2]{biblatex}
-\addbibresource{arabic.bib}
 \usepackage{hyperref}
 \usepackage{polyglossia}
 \setmainlanguage[numerals=maghrib]{arabic}
 \setotherlanguage{english}
+\usepackage[backend=biber,style=authoryear,maxcitenames=2,autolang=other]{biblatex}  % AFTER polyglossia
+\addbibresource{arabic.bib}
 \setmainfont{TeX Gyre Termes}
 \newfontfamily\arabicfont[Script=Arabic]{Amiri}
 \gappto\captionsarabic{\renewcommand{\chaptername}{الفصل}}

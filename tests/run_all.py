@@ -58,7 +58,7 @@ OFF = ["--fixtures", LF]  # offline replay of synthetic OpenAlex/Crossref respon
 LR, LL = TMP / "lit_records.csv", TMP / "lit_log.csv"
 V6, RX = FX / "v160", FX / "refx"
 # stateful dossier fixtures (asreview-import / paperqa-import write into the folder): work on copies
-for _src, _dst in ((V6 / "asr_base", "asr1"), (V6 / "asr_rule", "asr2"), (V6 / "asr_base", "asr3"),
+for _src, _dst in ((V6 / "asr_base", "asr_real"), (V6 / "asr_base", "asr1"), (V6 / "asr_rule", "asr2"), (V6 / "asr_base", "asr3"),
                    (FX / "dossier_ready", "pqa"), (V6 / "asr_base", "aa_dup"), (V6 / "asr_base", "aa_ft"),
                    (V6 / "asr_base", "aa_semi"), (V6 / "pdfs", "aa_pdfs"), (FX / "dossier_ready", "aa_pq"),
                    (FX / "dossier_ready", "ab_pq"), (V6 / "asr_rule", "ab_cp"),
@@ -67,6 +67,7 @@ for _src, _dst in ((V6 / "asr_base", "asr1"), (V6 / "asr_rule", "asr2"), (V6 / "
 A1, A2, A3, PQ = TMP / "asr1", TMP / "asr2", TMP / "asr3", TMP / "pqa"
 AA = FX / "aa"  # inputs behind the 1.6.0 round-1 validation findings (AA-xx)
 AB = FX / "ab"  # inputs behind the 1.6.0 round-2 validation findings (AB-xx)
+RL = FX / "real"  # files written by the real tools (ASReview LAB 3.1, QualCoder); see its README
 RF = FX / "refi"  # official REFI-QDA Codebook.xsd (MIT) for schema validation
 HJ = FX / "hijri"  # 1.7.0 Hijri-year citations (synthetic)
 MA = FX / "meta"  # 1.7.0 meta-analysis reference data and integrity-stop fixtures
@@ -747,6 +748,11 @@ CASES = [
     ("refi: the .qdc from the semicolon CSV validates against the official REFI-QDA Codebook.xsd", "qual",
      ["export-codebook", "--in", AB / "cb_s.csv", "--out", TMP / "xsd_5.qdc", "--xsd", RF / "Codebook.xsd"], 0,
      [r"XSD validation against Codebook\.xsd: VALID"], [r"INVALID"]),
+    ("real ASReview LAB 3.1 export (headerless index column, no user columns) imports into the dossier", "dos",
+     ["asreview-import", "--dir", TMP / "asr_real", "--file", RL / "asreview_lab31_export.csv", "--reviewer", "A"], 0,
+     [r"label column 'asreview_label'\): 3 labelled by the reviewer \(2 include, 1 exclude\)", r"1 unlabelled record\(s\) stay unscreened"], []),
+    ("real ASReview export: the reviewer's note and timestamps are not copied into screening.csv", "show",
+     [TMP / "asr_real" / "screening.csv"], 0, [r"R0013,title_abstract,exclude,screened in ASReview LAB"], [r"synthetic note", r"2026-12-11 09:37"]),
     # ---------------- 1.7.0 Hijri ↔ Gregorian years in the reference audit (Umm al-Qura, 1343–1500 AH)
     ("refs hijri: 2019 in the text matches 1440هـ in the list (1440 AH ≈ 2018–2019)", "refs", [HJ / "ch_hijri.txt"], 0,
      [r"\[6\] Matched across calendars.*\(2\)", r"text: العمري, 2019 \| list has: 1440هـ \(1440 AH overlaps 2018–2019\)"], []),
