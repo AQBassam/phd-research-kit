@@ -9,12 +9,12 @@ closed; automated tests on GitHub.**
 
 - **`meta_analysis.py`** (new, phd-literature): pools one outcome from the included studies. Fixed effect (inverse
   variance) and random effects (REML by default, or DerSimonian–Laird), with an optional Hartung–Knapp–Sidik–Jonkman
-  correction. It reports Q, I², H² and τ² with Q-profile confidence intervals, a prediction interval (t with k−2 df,
+  correction (with q* = max(1, q), so it never narrows the interval: Röver, Knapp & Friede 2015). It reports Q, I², H² and τ² with Q-profile confidence intervals, a prediction interval (t with k−2 df,
   or `--pi z` as metafor), study weights, leave-one-out, Egger's regression test when k ≥ 10, an APA sentence in
   English or Arabic, and a reminder of PRISMA 2020 items 13 and 20. `--plots` draws forest and funnel plots (PNG and
   SVG). It STOPs, and never guesses, on missing variances, dependent effects (repeated record ids), mixed outcomes,
-  f-based effects of unknown sign, paired and independent d together, and error rows. `--dossier` restricts the pool
-  to the studies included in the literature dossier.
+  f-based effects of unknown sign, paired and independent d together, and error rows. `--dossier` checks every
+  record against the studies included in the literature dossier and STOPs on one that is not included.
   Expected values are copied from the metafor 5.3-6 documentation for dat.bcg (13 trials) and dat.egger2001: estimates,
   CIs, τ², I², the 13 leave-one-out rows, the prediction interval and the Egger test all match; DL and HKSJ match
   statsmodels 0.15. Sources in `tests/fixtures/meta/README.md`.

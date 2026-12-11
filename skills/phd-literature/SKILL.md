@@ -129,7 +129,8 @@ synthesise narratively (SWiM). It pools one outcome at a time, only included stu
 instead of guessing: a missing variance, a conversion error, two effects from one study, dz mixed with d, or an
 F-based d of unknown sign. Report the model, τ² estimator, Q, I² with its CI, τ² and the prediction interval
 (PRISMA 2020 items 13 and 20). Egger's test runs only when k ≥ 10. With k < 5 prefer `--hksj` and say the
-estimate is imprecise. Whether pooling is meaningful and what heterogeneity means are the student's judgment.
+estimate is imprecise; when the HKSJ factor q < 1 the script uses q* = max(1, q) and prints the unmodified
+interval, so report which one you used. Whether pooling is meaningful and what heterogeneity means are the student's judgment.
 
 ## Quality bar
 

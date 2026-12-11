@@ -29,6 +29,7 @@ Viechtbauer (2005) fixed-point iteration; results agree with R metafor (see test
 import argparse
 import csv
 import math
+import re
 import sys
 from pathlib import Path
 for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and pipes (P-01)
@@ -49,9 +50,15 @@ def die(msg):
     sys.exit(2)
 
 
+DECIMAL_COMMA = False  # set by read_rows for ';'-separated files, where «0,5» is a decimal comma (AD-09)
+
+
 def num(x):
+    s = str(x).strip().translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫−", "01234567890123456789.-"))
+    if DECIMAL_COMMA and re.fullmatch(r"[+-]?\d+,\d+", s):
+        s = s.replace(",", ".")
     try:
-        v = float(str(x).strip())
+        v = float(s)
     except (TypeError, ValueError):
         return None
     return v if math.isfinite(v) else None
@@ -70,10 +77,14 @@ def read_rows(path):
         die(f"{p.name} is not UTF-8. Save it as 'CSV UTF-8' and run again. Nothing was computed.")
     head = text.splitlines()[0] if text.strip() else ""
     delim = ";" if head.count(";") > head.count(",") else ","
+    global DECIMAL_COMMA
+    DECIMAL_COMMA = delim == ";"
     rows = list(csv.DictReader(text.splitlines(), delimiter=delim))
+    rows = [{(k or "").strip(): (v or "").strip() for k, v in r.items() if k is not None} for r in rows]
+    rows = [r for r in rows if any(r.values())]  # fully empty lines (a trailing ',,') are not records (AD-10)
     if not rows:
         die(f"{p.name} has no data rows.")
-    return [{(k or "").strip(): (v or "").strip() for k, v in r.items()} for r in rows]
+    return rows
 
 
 def pick_columns(rows, a):
@@ -94,9 +105,15 @@ def pick_columns(rows, a):
     for c in (eff, var or se):
         if c not in cols:
             die(f"column '{c}' not found in {Path(a.inp).name} (columns: {', '.join(sorted(cols))}).")
+    if a.id and a.id not in cols:
+        die(f"--id column '{a.id}' not found in {Path(a.inp).name} (columns: {', '.join(sorted(cols))}).")
     idc = a.id or next((c for c in ("record_id", "study", "id", "author") if c in cols), None)
     if not idc:
         die("no study identifier column: name it record_id or study, or pass --id COLUMN.")
+    blank_id = [str(n + 2) for n, r in enumerate(rows) if not r.get(idc)]
+    if blank_id:
+        die(f"rows without a study identifier in '{idc}' (file line {', '.join(blank_id)}): every pooled effect must be "
+            "traceable to its study. Fill the identifier.")
     return eff, var, se, idc
 
 
@@ -110,6 +127,8 @@ def select(rows, a, eff, var, se, idc):
             die("--exclude names record(s) not in the file: " + ", ".join(sorted(unknown)))
         notes.append("excluded by the student (--exclude): " + ", ".join(sorted(excl)))
     rows = [r for r in rows if r.get(idc, "") not in excl]
+    if not rows:
+        die("--exclude left no records to pool.")
     if "outcome" in rows[0]:
         outs = sorted({r.get("outcome", "") for r in rows})
         if a.outcome:
@@ -150,7 +169,7 @@ def select(rows, a, eff, var, se, idc):
             v = num(r.get(var))
         else:
             s = num(r.get(se))
-            v = s * s if s is not None else None
+            v = s * s if s is not None and s > 0 else None  # a standard error ≤ 0 is not usable (AD-06)
         if v is None or v <= 0:
             miss.append(r.get(idc, "?"))
             continue
@@ -205,7 +224,7 @@ def tau2_dl(y, v):
     return max(0.0, (q - (len(y) - 1)) / c) if c > 0 else 0.0
 
 
-def tau2_reml(y, v, tol=1e-10, maxit=1000):
+def tau2_reml(y, v, tol=1e-10, maxit=100000):  # the fixed point converges linearly: allow many steps (AD-01)
     t2 = tau2_dl(y, v)
     for _ in range(maxit):
         w = [1 / (vi + t2) for vi in v]
@@ -235,11 +254,14 @@ def tau2_ci(y, v):
     top = max(100.0, 100 * max(abs(x) for x in y) ** 2 + 100 * max(v))
 
     def root(c):
+        hi = top
         if f(0.0, c) <= 0:
             return 0.0
-        if f(top, c) > 0:
+        while f(hi, c) > 0 and hi < 1e15:  # widen until the bound is bracketed (AD-04)
+            hi *= 10
+        if f(hi, c) > 0:
             return float("inf")
-        return _opt.brentq(f, 0.0, top, args=(c,), xtol=1e-12)
+        return _opt.brentq(f, 0.0, hi, args=(c,), xtol=1e-12)
     return root(lo_crit), root(hi_crit)
 
 
@@ -273,7 +295,10 @@ def fit(y, v, method, hksj=False):
     if hksj and method != "fe":
         w = res["weights"]
         qh = sum(wi * (yi - res["est"]) ** 2 for wi, yi in zip(w, y)) / (k - 1)
-        res["se"] = math.sqrt(qh / sum(w))
+        res["hksj_q"], res["se_raw"] = qh, math.sqrt(qh / sum(w))
+        # With q < 1 the HKSJ interval is narrower than the ordinary one and can turn a null result "significant";
+        # q* = max(1, q) (Röver, Knapp & Friede 2015) prevents that and also covers q = 0 (AD-02, AD-03).
+        res["se"] = math.sqrt(max(1.0, qh) / sum(w))
         crit, res["test"], res["tdf"] = _st.t.ppf(0.975, k - 1), "t", k - 1
         res["stat"] = res["est"] / res["se"]
         res["p"] = 2 * _st.t.sf(abs(res["stat"]), k - 1)
@@ -287,7 +312,7 @@ def fit(y, v, method, hksj=False):
 
 def prediction(res, pi):
     k = res["k"]
-    if res.get("t2") is None or k < 3 and pi == "t":
+    if res.get("t2") is None or k < 3:  # k = 2 gives no information on the spread of true effects (AD-11)
         return None
     crit = _st.norm.ppf(0.975) if pi == "z" else _st.t.ppf(0.975, k - 2)
     half = crit * math.sqrt(res["t2"] + res["se"] ** 2)
@@ -298,6 +323,8 @@ def egger(y, v):
     """Classic Egger test: weighted regression of y on SE with multiplicative dispersion (metafor model='lm')."""
     import numpy as np
     k = len(y)
+    if max(y) - min(y) <= 1e-12 * max(1.0, max(abs(x) for x in y)):
+        return None  # identical effects: the slope and the residuals are 0, so t is 0/0 (AD-08)
     se = np.sqrt(np.array(v))
     Y = np.array(y)
     X = np.column_stack([np.ones(k), se])
@@ -360,6 +387,11 @@ def report(rows, a, notes):
     for name, r in rows_out:
         st_lab = f"{r['test']}={r['stat']:.4f}" + (f" (df={r['tdf']})" if r["test"] == "t" else "")
         print(f"{name:<25} {r['est']:>8.4f} {r['se']:>7.4f}  {st_lab:<16} {r['p']:.4g}  [{r['lo']:.4f}, {r['hi']:.4f}]")
+    if a.hksj and res.get("hksj_q", 1) < 1:
+        z_ = _st.t.ppf(0.975, k - 1)
+        print(f"  HKSJ factor q = {res['hksj_q']:.4f} < 1: the unmodified HKSJ interval [{res['est'] - z_ * res['se_raw']:.4f}, "
+              f"{res['est'] + z_ * res['se_raw']:.4f}] would be narrower than the ordinary one, so q* = max(1, q) was used "
+              "(Röver, Knapp & Friede 2015). Report this.")
     if tx == "exp":
         print(f"  back-transformed (exp): {fmt(tr(res['est'], tx))} [{fmt(tr(res['lo'], tx))}, {fmt(tr(res['hi'], tx))}]")
     print(f"\nHeterogeneity: Q({res['df']}) = {res['q']:.4f}, p = {res['qp']:.4g}")
@@ -379,7 +411,7 @@ def report(rows, a, notes):
             print(f"  95% prediction interval ({how}): [{pi[0]:.4f}, {pi[1]:.4f}]" +
                   (f"  back-transformed: [{fmt(tr(pi[0], tx))}, {fmt(tr(pi[1], tx))}]" if tx == "exp" else ""))
         else:
-            print("  prediction interval: not computed (k < 3 with --pi t)")
+            print("  prediction interval: not computed (k < 3)")
     else:
         print(f"  I^2 = {res['i2'] * 100:.2f}%, H^2 = {res['h2']:.4f} (fixed-effect model: τ² is assumed to be 0)")
     # weights
@@ -400,11 +432,14 @@ def report(rows, a, notes):
             r = fit(yy, vv, method, a.hksj)
             loo.append((ids[j], r))
             print(f"-{ids[j][:18]:<19} {r['est']:>8.4f} {r['se']:>7.4f}  [{r['lo']:.4f}, {r['hi']:.4f}]   "
-                  f"{r['t2']:>7.4f}  {r['i2'] * 100:>5.2f}%")
+                  f"{r['t2']:>7.4f}  {r['i2'] * 100:>5.2f}%" + ("" if r["converged"] else "  (REML did not converge: not usable)"))
     # small-study effects
     print()
     if k >= 10:
         e = egger(y, v)
+    if k >= 10 and e is None:
+        print("Egger's test: not run, because all effects are identical (the test statistic is undefined).")
+    elif k >= 10:
         print(f"Egger's regression test (classic, weighted regression on SE): t({e['df']}) = {e['t']:.4f}, p = {e['p']:.4f}; "
               f"limit estimate b = {e['b0']:.4f} [{e['b0_lo']:.4f}, {e['b0_hi']:.4f}]")
         print("  A significant test signals funnel asymmetry, which has several causes besides publication bias "
@@ -421,7 +456,8 @@ def report(rows, a, notes):
     stat = f"{res['test']}{'(' + str(res['tdf']) + ')' if res['test'] == 't' else ''} = {apa2(res['stat'])}"
     het = f"Q({res['df']}) = {res['q']:.2f}, p {pfmt(res['qp'])}"
     if method != "fe":
-        het += f"; τ² = {res['t2']:.2f}; I² = {res['i2'] * 100:.1f}%"
+        het += (f"; τ² = {res['t2']:.2f}, τ = {math.sqrt(res['t2']):.2f}; I² = {res['i2'] * 100:.1f}%, "
+                f"95% CI [{i2(t_lo):.1f}%, {i2(t_hi):.1f}%]")
     pis = f", 95% PI [{apa2(tr(pi[0], tx))}, {apa2(tr(pi[1], tx))}]" if pi else ""
     if ar:
         print(f"أُجري تحليل بعدي بنموذج {model_ar}{' مع تصحيح HKSJ' if a.hksj else ''} على k = {k} دراسة، فبلغ الأثر المجمَّع "
@@ -543,6 +579,9 @@ def main():
     data, notes = select(rows, a, eff, var, se, idc)
     if a.dossier:
         in_dossier([i for i, _, _ in data], a.dossier)
+    if a.transform == "exp" and not a.effect:
+        die("--transform exp is for log ratios (log OR, log RR) given with --effect/--var; d and g are not "
+            "back-transformed.")
     if a.hksj and a.method == "fe":
         die("--hksj applies to random-effects models only (use --method reml or dl).")
     report(data, a, notes)

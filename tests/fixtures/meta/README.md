@@ -32,6 +32,17 @@ Notes:
   against statsmodels 0.15.0 `combine_effects(method_re="chi2")` (independent implementation): bcg τ² 0.308760,
   estimate −0.714117, se 0.178742, HKSJ se 0.180697; egger2001 τ² 0.152841, estimate −0.852302, se 0.198109,
   HKSJ se 0.180898.
+  For egger2001 the HKSJ factor q = 0.834 < 1, so the unmodified HKSJ se (0.180898) is smaller than the ordinary se
+  (0.198109). Since the 1.7.0 validation (AD-02) the kit uses q* = max(1, q) (Röver, Knapp & Friede 2015, BMC Medical
+  Research Methodology 15:99), reports se 0.1981, and prints the unmodified interval [−1.2403, −0.4643] built from
+  statsmodels' se, so both are visible. For bcg q > 1 and nothing changes.
+
+## Validation inputs (`ad/`)
+
+The files in `ad/` are the validator's inputs behind findings AD-01 to AD-12 (`docs/validation/8-…`): one dominant
+trial where REML converges slowly (AD-01), near-identical effects where unmodified HKSJ would be "significant"
+(AD-02), identical effects (AD-03, AD-08), k = 2 (AD-04, AD-11), negative SEs (AD-06), locale formats (AD-09) and
+identifier problems (AD-10). All synthetic.
 
 ## Integrity-stop fixtures (synthetic)
 
