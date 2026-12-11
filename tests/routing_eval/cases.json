@@ -513,5 +513,77 @@
   "tags": [
    "no"
   ]
+ },
+ {
+  "id": "nx-1",
+  "expect": "phd-scoping",
+  "prompt": "ساعدني في إعداد ملف تعريف أطروحتي",
+  "tags": [
+   "nx",
+   "f2"
+  ]
+ },
+ {
+  "id": "nx-2",
+  "expect": "phd-literature",
+  "prompt": "أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية",
+  "tags": [
+   "nx",
+   "f2"
+  ]
+ },
+ {
+  "id": "nx-3",
+  "expect": "phd-design",
+  "prompt": "ساعدني في اختيار المنهج وحساب حجم العينة",
+  "tags": [
+   "nx",
+   "f2"
+  ]
+ },
+ {
+  "id": "nx-4",
+  "expect": "phd-analysis",
+  "prompt": "ساعدني في نزع الهوية من ملف البيانات قبل التحليل",
+  "tags": [
+   "nx",
+   "f2"
+  ]
+ },
+ {
+  "id": "nx-5",
+  "expect": "phd-analysis",
+  "prompt": "حلّل البيانات وفق أسئلة البحث",
+  "tags": [
+   "nx",
+   "f2"
+  ]
+ },
+ {
+  "id": "nx-6",
+  "expect": "phd-writing",
+  "prompt": "اكتب فصل مناقشة النتائج من نتائجي وهذه الدراسات",
+  "tags": [
+   "nx",
+   "f2"
+  ]
+ },
+ {
+  "id": "nx-7",
+  "expect": "phd-review",
+  "prompt": "فحص ما قبل التسليم",
+  "tags": [
+   "nx",
+   "f2"
+  ]
+ },
+ {
+  "id": "nx-8",
+  "expect": "phd-dissemination",
+  "prompt": "جهّزني للمناقشة",
+  "tags": [
+   "nx",
+   "f2"
+  ]
  }
 ]

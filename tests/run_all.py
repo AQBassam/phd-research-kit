@@ -48,6 +48,7 @@ S = {
     "show": ROOT / "tests/show_file.py",
     "qual": ROOT / "skills/phd-analysis/scripts/qual_exchange.py",
     "meta": ROOT / "skills/phd-literature/scripts/meta_analysis.py",
+    "status": ROOT / "skills/phd-planning/scripts/thesis_status.py",
     "lint-nocamel": ROOT / "skills/phd-language/scripts/text_lint.py",  # run with PHDKIT_DISABLE_CAMEL=1
 }
 TMP = Path(tempfile.mkdtemp(prefix="phdkit_tests_"))
@@ -62,7 +63,7 @@ for _src, _dst in ((V6 / "asr_base", "asr_real"), (V6 / "asr_base", "asr1"), (V6
                    (FX / "dossier_ready", "pqa"), (V6 / "asr_base", "aa_dup"), (V6 / "asr_base", "aa_ft"),
                    (V6 / "asr_base", "aa_semi"), (V6 / "pdfs", "aa_pdfs"), (FX / "dossier_ready", "aa_pq"),
                    (FX / "dossier_ready", "ab_pq"), (V6 / "asr_rule", "ab_cp"),
-                   (V6 / "asr_rule", "ac_cp")):
+                   (V6 / "asr_rule", "ac_cp"), (FX / "status" / "s5_deid", "st_save")):
     shutil.copytree(_src, TMP / _dst)
 A1, A2, A3, PQ = TMP / "asr1", TMP / "asr2", TMP / "asr3", TMP / "pqa"
 AA = FX / "aa"  # inputs behind the 1.6.0 round-1 validation findings (AA-xx)
@@ -71,6 +72,7 @@ RL = FX / "real"  # files written by the real tools (ASReview LAB 3.1, QualCoder
 RF = FX / "refi"  # official REFI-QDA Codebook.xsd (MIT) for schema validation
 HJ = FX / "hijri"  # 1.7.0 Hijri-year citations (synthetic)
 MA = FX / "meta"  # 1.7.0 meta-analysis reference data and integrity-stop fixtures
+ST = FX / "status"  # 1.8.0 «أين أنا؟» synthetic thesis folders, one per stage
 AC = FX / "ac"  # inputs behind the 1.6.0 round-3 validation findings (AC-xx)
 # tests that need an optional module run only where it is importable (reported as SKIP otherwise)
 REQUIRES = {"camel: lemma matching finds inflections the suffix rules miss": "camel_tools",
@@ -954,6 +956,39 @@ CASES = [
      ["--in", MA / "ah" / "ah_var_missing.csv", "--effect", "yi", "--var", "vi"], "fail", [r"A missing variance is never estimated"], [r"cannot read", r"AG-02"]),
     ("AH-03 refs hijri: «1438ه - 1440ه» is one range (not audited), not two mismatching citations", "refs",
      [HJ / "ah_hrange_both.txt"], 0, [r"\(in the text\) …وأكد \(البلوشي، 1438ه - 1440ه\)", r"\[2\] Year mismatch.*\(0\)"], []),
+    # ---------------- 1.8.0 thesis_status.py («أين أنا؟»), synthetic thesis folders in tests/fixtures/status/
+    ("status: no profile → stage 1, set up the profile (phd-scoping)", "status", [ST / "s1_noprofile"], 0,
+     [r"المرحلة 1 من 8: ملف التعريف والموضوع", r"thesis-profile\.md غير موجود", r"phd-scoping", r"«ساعدني في إعداد ملف تعريف أطروحتي»"], []),
+    ("status: the empty template → stage 1, title and questions missing", "status", [ST / "s1_template"], 0,
+     [r"المرحلة 1 من 8", r"عنوان الأطروحة أو التخصص فارغ", r"لا أسئلة بحث"], []),
+    ("status: profile filled, no dossier → stage 2 (phd-literature)", "status", [ST / "s2_nodossier"], 0,
+     [r"المرحلة 2 من 8: الدراسات السابقة", r"لا ملف أدبيات", r"phd-literature", r"«أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية»"], []),
+    ("status: dossier NOT READY → stage 2, its first failing criteria listed", "status", [ST / "s2_notready"], 0,
+     [r"المرحلة 2 من 8", r"NOT READY", r"C4 ", r"C6 "], []),
+    ("status: dossier READY → stage 3 (phd-design)", "status", [ST / "s3_ready"], 0,
+     [r"المرحلة 3 من 8: المنهجية والأخلاقيات", r"— READY", r"phd-design", r"قسم التصميم في ملف التعريف فارغ"], []),
+    ("status: literature chapter done without a dossier → stage 3", "status", [ST / "s3_litdone"], 0, [r"المرحلة 3 من 8", r"فصل المنهجية غير منجز"], []),
+    ("status: methodology done, no data file → stage 4, collect data in the field", "status", [ST / "s4_nodata"], 0,
+     [r"المرحلة 4 من 8: جمع البيانات", r"اجمع البيانات في الميدان"], []),
+    ("status: a data file not marked de-identified → stage 4, de-identify first; the file is named, never opened (R9)", "status", [ST / "s4_notdeid"], 0,
+     [r"المرحلة 4 من 8", r"data/responses\.sav", r"لم تُفتح", r"data_deidentified = unknown", r"ethics_ai_processing = unknown", r"«ساعدني في نزع الهوية من ملف البيانات قبل التحليل»"], [r"synthetic placeholder"]),
+    ("status: de-identified data, results not written → stage 5 (phd-analysis)", "status", [ST / "s5_deid"], 0,
+     [r"المرحلة 5 من 8: التحليل", r"phd-analysis", r"«حلّل البيانات وفق أسئلة البحث»"], []),
+    ("status: results done → stage 6 (phd-writing)", "status", [ST / "s6_results"], 0,
+     [r"المرحلة 6 من 8: الصياغة", r"phd-writing", r"فصل المناقشة غير منجز"], []),
+    ("status: all chapters done → stage 7 (phd-review), the AI-use log is asked for", "status", [ST / "s7_alldone"], 0,
+     [r"المرحلة 7 من 8: النقد والتدقيق", r"«فحص ما قبل التسليم»", r"ai-use-log\.md غير موجود", r"phd-language"], []),
+    ("status: chapters submitted → stage 8 (phd-dissemination)", "status", [ST / "s8_submitted"], 0,
+     [r"المرحلة 8 من 8: المناقشة والنشر", r"«جهّزني للمناقشة»"], []),
+    ("status: a finished results chapter with no literature chapter → cannot tell, one question", "status", [ST / "conflict"], 0,
+     [r"لا أستطيع تحديد المرحلة من الملفات", r"سؤال واحد: .*«النتائج» منجز وفصل «الأدبيات» لم يبدأ"], [r"المرحلة \d من 8"]),
+    ("status: no chapter table → cannot tell, asks which chapters are finished", "status", [ST / "nochapters"], 0,
+     [r"لا أستطيع تحديد المرحلة", r"أيّ الفصول أنجزتَ"], [r"المرحلة \d من 8"]),
+    ("status: --lang en", "status", [ST / "s6_results", "--lang", "en"], 0,
+     [r"Stage 6 of 8: Writing", r"Copy into Claude:", r"\"write my discussion chapter from these results\""], [r"المرحلة"]),
+    ("status: writes nothing by default; --save writes thesis-status.md", "status", [TMP / "st_save", "--save"], 0,
+     [r"حُفظ في .*thesis-status\.md"], []),
+    ("status: a missing folder is a clean STOP", "status", [TMP / "no_such_thesis"], "fail", [r"STOP: المجلد غير موجود"], [r"Traceback"]),
     # ---------------- 1.7.0 fifth check (AI-xx), inputs in tests/fixtures/meta/ai/
     ("AI-01 meta: REML refinement is scale-free (ah_hugevar ×1e-5 gives the same z and I² as scale 1)", "meta",
      ["--in", MA / "ai" / "ai_hugevar_1e-5.csv", "--effect", "yi", "--var", "vi"], 0,

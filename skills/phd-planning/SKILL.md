@@ -15,12 +15,22 @@ description: "طوال مراحل الرسالة — إدارة المشروع. 
 
 | Mode | Triggers | Output |
 |---|---|---|
+| **where** | where am I / what next / من أين أبدأ / أين أنا في رسالتي | Stage (1–8) with evidence, what is missing, next step + skill + one sentence to copy |
 | **thesis-plan** | plan my thesis / chapters to weekly goals / خطة الأطروحة | Phase plan + weekly goals per chapter |
 | **backward** | work back from deadline / جدول عكسي | Gantt .xlsx via `scripts/thesis_plan.py` + milestones |
 | **next** | what this week / next steps / الخطوات التالية | Exactly 3 actions for this week |
 | **meeting** | supervisor meeting / اجتماع المشرف | Agenda before; minutes + action log after |
 | **feedback** | track supervisor comments / ملاحظات المشرف | Feedback tracker table with status |
 | **recover** | I'm behind / تأخرت | Re-plan with explicit scope trade-offs |
+
+## where — «أين أنا في رسالتي؟»
+The student does not know which stage they are at, or what to do next. Answer in plain Arabic (or English if they wrote in English), short, no jargon.
+
+- **With a thesis folder** (local route, or files the student shares): run
+  `python3 "<skill base>/scripts/thesis_status.py" "/path/student/thesis-folder"` (`--lang en` for English; `--save` writes `thesis-status.md`). It reads `thesis-profile.md`, a literature dossier's readiness gate and the NAMES of files that may be data. It never opens data files (R9). Relay its result as it is: stage, evidence, what is missing, next step, the sentence to copy.
+- **Chat only, no folder:** ask at most three short questions (Which chapters are finished? Have you collected your data? Is the literature review done, or do you have a dossier?), then answer in the same four parts.
+- **Never guess.** If the answers or files conflict, say you cannot tell yet and ask ONE question. The eight stages and their skills are those of the guide: 1 profile and topic (phd-scoping) · 2 literature (phd-literature) · 3 methodology and ethics (phd-design) · 4 data collection, in the field; de-identification with phd-analysis · 5 analysis (phd-analysis) · 6 writing (phd-writing) · 7 review and checks (phd-review; language: phd-language) · 8 viva and publication (phd-dissemination). phd-planning itself runs alongside all of them.
+- End with the offer of a plan only if a deadline is set: «ابنِ خطة إنجاز الأطروحة حتى الموعد النهائي».
 
 ## thesis-plan
 Break each chapter into deliverables (section drafts, tables, figures) and convert word targets into weekly writing goals: weekly words = remaining words ÷ writing weeks available. Default sustainable pace for working students: 1,000–2,500 words/week of drafting; adjust to the student's stated hours. Make dependencies explicit (Ch.4 needs analysis; Ch.5 needs Ch.4 + Ch.2).
