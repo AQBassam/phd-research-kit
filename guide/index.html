@@ -2,7 +2,7 @@
 <html lang="ar">
 <head>
 <meta charset="utf-8">
-<title>دليل تشغيل حزمة الباحث لطلبة الدراسات العليا — الإصدار 1.7.0</title>
+<title>دليل تشغيل حزمة الباحث لطلبة الدراسات العليا — الإصدار 1.8.0</title>
 <link rel="stylesheet" href="style.css">
 <script>window.PagedConfig = { auto: true, after: () => { window.__pagedDone = true; } };</script>
 <script src="paged.polyfill.js"></script>
@@ -28,13 +28,14 @@
     <div class="eyebrow">دليل التشغيل · لطلبة الماجستير والدكتوراه</div>
     <h1>حزمة الباحث<br>لطلبة الدراسات العليا</h1>
     <div class="sub">مهارات Claude التي ترافقك من اختيار الموضوع حتى المناقشة والنشر، بالعربية والإنجليزية، بضوابط نزاهة بحثية وحماية لبيانات المشاركين.</div>
-    <div class="ver">الإصدار 1.7.0</div>
+    <div class="ver">الإصدار 1.8.0</div>
+    <div class="parts"><span><b>الجزء الأول</b> ابدأ من هنا</span><span><b>الجزء الثاني</b> المرجع الكامل</span></div>
   </div>
   <div class="stats">
     <div><b>9</b><span>مهارات متخصصة</span></div>
-    <div><b>13</b><span>سكربت Python مختبراً</span></div>
-    <div><b>13</b><span>معياراً لبوابة الجاهزية</span></div>
-    <div><b>369</b><span>اختباراً آلياً ناجحاً</span></div>
+    <div><b>14</b><span>سكربت Python مختبراً</span></div>
+    <div><b>8</b><span>مراحل للرسالة، لكل منها عبارات جاهزة</span></div>
+    <div><b>408</b><span>اختباراً آلياً</span></div>
   </div>
   <div class="foot"><span>إعداد: بسام بن عبدالله أبو قصيدة · <span dir="ltr">bassamailab.xyz</span></span><span>11 ديسمبر 2026</span></div>
 </section>
@@ -43,199 +44,97 @@
 <section class="toc">
   <h1>المحتويات</h1>
   <ol>
-    <li class="ch"><a href="#ch1"><span class="n">1</span><span class="ttl">نظرة عامة</span></a></li>
-    <li class="ch"><a href="#ch2"><span class="n">2</span><span class="ttl">التثبيت والتحقق</span></a></li>
-    <li class="ch"><a href="#ch3"><span class="n">3</span><span class="ttl">الخطوة الأولى: ملف تعريف الأطروحة</span></a></li>
-    <li class="ch"><a href="#ch4"><span class="n">4</span><span class="ttl">خريطة المهارات وصياغات مجرّبة</span></a></li>
-    <li class="ch"><a href="#ch5"><span class="n">5</span><span class="ttl">سير العمل من الموضوع إلى المناقشة</span></a></li>
-    <li class="sub"><a href="#ch5-ex"><span class="ttl">مثال تطبيقي: رسالة ماجستير في التقويم التربوي</span></a></li>
-    <li class="ch"><a href="#ch6"><span class="n">6</span><span class="ttl">مرحلة الدراسات السابقة: ملف الأدبيات وبوابة الجاهزية</span></a></li>
+    <li class="part"><a href="#part1"><span class="ttl">الجزء الأول · ابدأ من هنا</span></a></li>
+    <li class="ch"><a href="#ch1"><span class="n">1</span><span class="ttl">ما الحزمة، وما الذي لن تفعله لك</span></a></li>
+    <li class="ch"><a href="#ch2"><span class="n">2</span><span class="ttl">كيف أثبّت الحزمة؟</span></a></li>
+    <li class="ch"><a href="#ch3"><span class="n">3</span><span class="ttl">كيف أعرّف Claude برسالتي؟</span></a></li>
+    <li class="ch"><a href="#ch4"><span class="n">4</span><span class="ttl">أين أنت في رسالتك؟</span></a></li>
+    <li class="sub"><a href="#ch4-where"><span class="ttl">لا أعرف أين أنا: «أين أنا في رسالتي؟»</span></a></li>
+    <li class="ch"><a href="#ch5"><span class="n">5</span><span class="ttl">إذا تعثّرت</span></a></li>
+    <li class="part"><a href="#part2"><span class="ttl">الجزء الثاني · المرجع الكامل</span></a></li>
+    <li class="ch"><a href="#ch6"><span class="n">6</span><span class="ttl">ما الذي تفعله كل مهارة، وكيف أطلبها؟</span></a></li>
+    <li class="sub"><a href="#ch6-new"><span class="ttl">ماذا أضافت كل نسخة؟</span></a></li>
+    <li class="ch"><a href="#ch7"><span class="n">7</span><span class="ttl">ما حقول ملف التعريف كلها، وماذا أكتب فيها؟</span></a></li>
+    <li class="ch"><a href="#ch8"><span class="n">8</span><span class="ttl">كيف أبني مراجعة شاملة للدراسات السابقة، ومتى أكون جاهزاً للمنهجية؟</span></a></li>
     <li class="sub"><a href="#ch6-gate"><span class="ttl">بوابة الجاهزية: المعايير الثلاثة عشر</span></a></li>
-    <li class="ch"><a href="#ch7"><span class="n">7</span><span class="ttl">ضوابط النزاهة: ماذا تتوقع من الحزمة</span></a></li>
+    <li class="ch"><a href="#ch9"><span class="n">9</span><span class="ttl">ماذا ستسمح لي الحزمة، وماذا سترفض؟</span></a></li>
     <li class="sub"><a href="#ch7-gate"><span class="ttl">فحوص ما قبل التسليم</span></a></li>
-    <li class="ch"><a href="#ch8"><span class="n">8</span><span class="ttl">الكتابة الطبيعية: ما تفعله الحزمة وما لا تفعله</span></a></li>
-    <li class="ch"><a href="#ch9"><span class="n">9</span><span class="ttl">بيانات المشاركين: مساران</span></a></li>
-    <li class="ch"><a href="#ch10"><span class="n">10</span><span class="ttl">دليل السكربتات الثلاثة عشر</span></a></li>
-    <li class="sub"><a href="#ch10-meta"><span class="ttl">التحليل البعدي (1.7.0)</span></a></li>
-    <li class="sub"><a href="#ch10-bridges"><span class="ttl">جسور إلى أدوات بحثية مفتوحة (1.6.0، اختُبرت فعلياً في 1.7.0)</span></a></li>
-    <li class="ch"><a href="#ch11"><span class="n">11</span><span class="ttl">استكشاف الأخطاء</span></a></li>
-    <li class="ch"><a href="#ch12"><span class="n">12</span><span class="ttl">حدود الحزمة ومتى تستشير مشرفك</span></a></li>
-    <li class="ch"><a href="#ch13"><span class="n">13</span><span class="ttl">ملحق: مرجع سريع</span></a></li>
+    <li class="ch"><a href="#ch10"><span class="n">10</span><span class="ttl">كيف أحسّن أسلوبي بصوتي أنا؟</span></a></li>
+    <li class="ch"><a href="#ch11"><span class="n">11</span><span class="ttl">كيف أتعامل مع بيانات المشاركين؟</span></a></li>
+    <li class="ch"><a href="#ch12"><span class="n">12</span><span class="ttl">كيف أشغّل السكربتات على جهازي؟</span></a></li>
+    <li class="sub"><a href="#ch12-install"><span class="ttl">التثبيت على جهازك والتحقق منه</span></a></li>
+    <li class="sub"><a href="#ch12-docx"><span class="ttl">جداول النتائج في Word (1.8.0)</span></a></li>
+    <li class="sub"><a href="#ch12-meta"><span class="ttl">التحليل البعدي (1.7.0)</span></a></li>
+    <li class="sub"><a href="#ch12-status"><span class="ttl">أين أنا في رسالتي؟ (1.8.0)</span></a></li>
+    <li class="sub"><a href="#ch12-bridges"><span class="ttl">جسور إلى أدوات بحثية مفتوحة</span></a></li>
+    <li class="ch"><a href="#ch13"><span class="n">13</span><span class="ttl">ماذا تعني رسالة STOP، وكيف أصلحها؟</span></a></li>
+    <li class="ch"><a href="#ch14"><span class="n">14</span><span class="ttl">ما حدود الحزمة، ومتى أرجع إلى مشرفي؟</span></a></li>
+    <li class="ch"><a href="#ch15"><span class="n">15</span><span class="ttl">مرجع سريع ومسرد المصطلحات</span></a></li>
+    <li class="sub"><a href="#ch15-glossary"><span class="ttl">مسرد المصطلحات</span></a></li>
   </ol>
-  <div class="intro"><b>لمن هذا الدليل:</b> للطالب الذي سيستخدم الحزمة، وللمشرف أو المدرّب الذي سيقدّمها لطلابه. يصف الإصدار 1.7.0 كما هو، دون أي تعديل عليه. ابدأ بالفصول 1–3، ثم ارجع إلى بقية الفصول حين تصل إلى مرحلتها في رسالتك.</div>
+  <div class="intro"><b>لمن هذا الدليل:</b> للطالب الذي سيستخدم الحزمة، وللمشرف أو المدرّب الذي سيقدّمها لطلابه. <b>الجزء الأول</b> (الفصول 1–5) يكفيك للعمل، ولا برمجة فيه. و<b>الجزء الثاني</b> مرجع تعود إليه حين تصل إلى مرحلته في رسالتك أو حين تحتاج تفصيلاً. يصف الدليل الإصدار 1.8.0 كما هو.</div>
 </section>
 
-<!-- ================= 1 ================= -->
+<section class="part" id="part1">
+  <div class="part-inner"><div class="plabel">الجزء الأول</div><h1 class="part-title">ابدأ من هنا</h1>
+  <p>خمسة فصول قصيرة تكفيك للعمل، دون أي برمجة.</p><ol class="pitems"><li>ما الحزمة، وما الذي لن تفعله لك</li><li>كيف أثبّت الحزمة؟</li><li>كيف أعرّف Claude برسالتي؟</li><li>أين أنت في رسالتك؟</li><li>إذا تعثّرت</li></ol></div>
+</section>
 <section class="chapter" id="ch1">
   <div class="chapter-head"><div class="ring"></div><div class="num">01</div>
-    <div class="kicker">الفصل الأول</div><h1 class="chapter-title">نظرة عامة</h1>
-    <p>ما الحزمة، وما تفعله، وما لا تفعله عمداً.</p></div>
-  <p class="lead">حزمة الباحث مجموعة من 9 مهارات تُضاف إلى Claude، ترافق طالب الماجستير والدكتوراه من اختيار الموضوع حتى المناقشة والنشر، بالعربية والإنجليزية. تعمل كل مهارة تلقائياً حين يطابق طلبك وصفها، وتشترك المهارات كلها في قواعد واحدة للنزاهة البحثية وحماية بيانات المشاركين.</p>
-  <div class="grid2">
-    <div class="card yes"><h4><span class="dot g">✓</span>ما تفعله الحزمة</h4>
-      <ul>
-        <li>تبحث عن الدراسات وتلخّصها وتقارن بينها وتبني مصفوفة التوليف، مع ذكر مصدر كل مرجع.</li>
-        <li>تبني ملف أدبيات شاملاً ببوابة جاهزية قبل الانتقال إلى المنهجية.</li>
-        <li>تساعد في اختيار المنهج وحساب حجم العينة وبناء الأدوات وتخطيط صدقها وثباتها.</li>
-        <li>تشغّل التحليلات الإحصائية فعلياً على بياناتك، وتكتب نتائجها بأسلوب APA 7.</li>
-        <li>تحوّل ملاحظاتك ونتائجك إلى نص أكاديمي طبيعي بصوتك، خالٍ من الحشو والقوالب، وتحرّره لغوياً، وتترجمه.</li>
-        <li>تنقد فصولك بمعايير المحكّمين، وتدقق مراجعك، وتفحص عملك قبل التسليم، وتخطط لإنجاز رسالتك، وتهيئك للمناقشة.</li>
-      </ul></div>
-    <div class="card no"><h4><span class="dot r">✕</span>ما لا تفعله الحزمة</h4>
-      <ul>
-        <li>لا تكتب رسالتك نيابةً عنك؛ فهي تصوغ من مادتك أنت فقط، وبحسب سياسة جامعتك.</li>
-        <li>لا تختلق مرجعاً أو رقماً أو رقم صفحة، ولا تقرّ عنك بما لم تفعله.</li>
-        <li>لا تساعد على خفض نسبة الاقتباس في Turnitin أو التحايل على كاشفات الذكاء الاصطناعي.</li>
-        <li>لا تحلّل بيانات مشاركين قبل التأكد من الموافقة الأخلاقية ونزع الهوية.</li>
-        <li>لا تحسب التحليل البعدي، ولا تنسّق الرسالة وفق قالب جامعتك في Word.</li>
-      </ul></div>
+    <div class="kicker">الفصل الأول</div><h1 class="chapter-title">ما الحزمة، وما الذي لن تفعله لك</h1>
+    <p>صفحة واحدة تكفيك لتعرف ما تنتظره من الحزمة.</p></div>
+<p class="lead">حزمة الباحث تسع «مهارات» (Skills) تُضاف إلى Claude، فيصبح مساعداً متخصصاً في رسائل الماجستير والدكتوراه: من اختيار الموضوع، إلى الدراسات السابقة، والمنهجية، والتحليل، والكتابة، والمراجعة، حتى المناقشة والنشر. تكتب لـ Claude طلبك بالعربية كما تقوله لزميل، فيختار المهارة المناسبة وحده.</p>
+  <div class="callout"><span class="t">كيف تقرأ هذا الدليل</span>
+    <p>الجزء الأول (هذه الفصول الخمسة) يكفيك للعمل: التثبيت، وملف التعريف، وجدول المراحل الثماني، وحلول المشكلات الشائعة. لا تحتاج فيه إلى أي برمجة. أما الجزء الثاني فمرجع تعود إليه حين تحتاجه.</p></div>
+  <h2>ثلاث قواعد لن تتنازل عنها الحزمة</h2>
+  <div class="rules">
+    <div class="rule"><span class="rn">1</span><div><b>رسالتك من مادتك أنت.</b> لا تكتب الحزمة فصلاً من فراغ؛ تصوغ من نقاطك ونتائجك ومصادرك، وفي حدود ما تسمح به سياسة جامعتك في استخدام الذكاء الاصطناعي، وتذكّرك بالإفصاح عنه. ولا تساعد على خفض نسبة الاقتباس في Turnitin أو التحايل على كاشفات الذكاء الاصطناعي.</div></div>
+    <div class="rule"><span class="rn">2</span><div><b>لا شيء مختلَق.</b> لا مرجع ولا رقم ولا رقم صفحة غير موجود. ما لا تعرفه الحزمة تتركه فارغاً لتملأه أنت، والمرجع الذي لم تجده تقول عنه «لم يُعثر عليه»، لا «مختلق».</div></div>
+    <div class="rule"><span class="rn">3</span><div><b>بيانات المشاركين محمية.</b> لا تحلّل الحزمة ملف بيانات قبل التأكد من أمرين: أن الموافقة الأخلاقية تغطي معالجته بالذكاء الاصطناعي، وأن الأسماء والأرقام المعرِّفة نُزعت منه.</div></div>
   </div>
-  <h2>الجديد في الإصدارات 1.3.0 إلى 1.7.0</h2>
-  <p><b>1.7.0:</b> تحليل بعدي لأحجام الأثر من دراساتك المضمَّنة: نموذج الأثر الثابت والآثار العشوائية، ومؤشرات التباين بين الدراسات بفواصل ثقتها، وفترة التنبؤ، وحذف كل دراسة على حدة، واختبار Egger حين تبلغ الدراسات 10، ومخططا الغابة والقمع. وطُوبقت نتائجه مع القيم المنشورة في توثيق حزمة metafor. وجُرّبت الجسور بالبرامج الحقيقية: ASReview LAB وQualCoder ومخطط REFI-QDA الرسمي. ويطابق مدقق الاستشهادات السنة الهجرية بما يقابلها من سنوات ميلادية وفق تقويم أم القرى، وتظهر عناوين جداول <code>apa_stats</code> بالعربية، وجُرّبت ببليوغرافيا biblatex العربية بالتجميع الفعلي. وصارت الاختبارات تعمل آلياً على GitHub مع كل تعديل. التفاصيل في الفصل العاشر.</p>
-  <p><b>1.6.0:</b> جسور إلى ست أدوات بحثية مفتوحة دون أن تُضمَّن في الحزمة. فحص يتحقق من وجود كل مرجع في قائمتك في Crossref وOpenAlex وSemantic Scholar ويبيّن الحقول المختلفة، وتبادل ملفات مع ASReview LAB للفرز بأولوية، ومع PaperQA2 لاستخراج الأدلة من ملفات PDF، ومع QualCoder بصيغة REFI-QDA لدليل الترميز، وتحليل صرفي عربي اختياري عبر CAMeL Tools لتوحيد المصطلحات. التفاصيل في الفصل العاشر.</p>
-  <p><b>1.5.0:</b> فحوص ما قبل التسليم. بوابة نزاهة من 11 بنداً قبل أن تسلّم فصلاً أو رسالة أو بحثاً، وفحص قوة الادعاء مقابل تصميم دراستك، وفحص ترقيم الجداول والأشكال، وفحص النسخة المعمّاة للتحكيم، واتفاق المُفرزَين في مراجعة الأدبيات، وسجلّ لاستخدامك أدوات الذكاء الاصطناعي يُكتب منه بيان الإفصاح. أُخذت أفكارها من مراجعة ستة مستودعات مفتوحة، وكُتبت بصياغة الحزمة. التفاصيل في الفصل السابع.</p>
-  <p><b>1.4.0:</b> الكتابة الطبيعية. تكتب الحزمة وتحرّر بأسلوب أكاديمي دقيق بصوتك، خالٍ من الحشو والقوالب والتراكيب الآلية، مع فحص يضمن بقاء كل استشهاد ورقم، دون أي وعد أمام كاشفات الذكاء الاصطناعي. التفاصيل في الفصل الثامن.</p>
-  <p><b>1.3.0:</b> أعيد بناء مرحلة الدراسات السابقة لتنتهي بـ <b>ملف أدبيات</b> قابل للتدقيق و<b>بوابة جاهزية</b> من 13 معياراً تحكم بأنك جاهز للانتقال إلى المنهجية أو تحدد ما ينقصك بالضبط. وأضيفت ثلاثة سكربتات: البحث الموثّق في الأدبيات، وملف الأدبيات، وأحجام الأثر من الدراسات السابقة. التفاصيل في الفصل السادس.</p>
-  <div class="callout"><span class="t">كيف اختُبرت الحزمة</span>
-    <p>كل سكربت مغطى باختبارات آلية قيمها المتوقعة محسوبة باستقلال عن الحزمة (270 اختباراً ناجحاً)، وأوصاف المهارات مختبرة على 74 طلباً واقعياً. وراجعت كل إصدار وكلاء مستقلون لم يشاركوا في بنائه؛ تقاريرهم في <code>docs/validation/</code>.</p></div>
+  <p class="small">والقرار العلمي يبقى لك ولمشرفك: الحزمة تقترح وتحسب وتراجع، ولا تحكم بدلاً عنكما.</p>
 </section>
-
-<!-- ================= 2 ================= -->
 <section class="chapter" id="ch2">
   <div class="chapter-head"><div class="ring"></div><div class="num">02</div>
-    <div class="kicker">الفصل الثاني</div><h1 class="chapter-title">التثبيت والتحقق</h1>
-    <p>للحزمة طريقتا تشغيل يمكن الجمع بينهما: داخل Claude للمحادثة والمهارات، وعلى جهازك لتشغيل السكربتات على بيانات لا تريد رفعها.</p></div>
-
-  <h2>أولاً: داخل Claude</h2>
-  <ol class="steps">
-    <li>احصل على الملف <code>phd-research-kit-v1.7.0.plugin</code>.</li>
-    <li>أضفه من بطاقة الملف في المحادثة، أو من إعدادات الحِزم في تطبيق Claude. تعتمد الإضافة على سماح إعدادات مؤسستك بالحِزم.</li>
-    <li><b>تحقق من التثبيت:</b> اكتب في محادثة جديدة «ساعدني في إعداد ملف تعريف أطروحتي». يجب أن تُستدعى مهارة <code>phd-scoping</code>، ويظهر اسمها في خطوات العمل.</li>
-    <li>لا يلزم أي إعداد آخر. المهارات تعمل حين يطابق طلبك وصفها، ويمكنك أيضاً استدعاء مهارة باسمها، مثل <code>/phd-analysis</code> أو <code>/phd-research-kit:phd-analysis</code> بحسب التطبيق.</li>
+    <div class="kicker">الفصل الثاني</div><h1 class="chapter-title">كيف أثبّت الحزمة؟</h1>
+    <p>ثلاث خطوات داخل Claude، ولا تحتاج إلى Python.</p></div>
+<ol class="steps big">
+    <li><b>نزّل ملف الحزمة</b> <code>phd-research-kit-v1.8.0.plugin</code> من صفحة الإصدارات في المستودع:<br><span dir="ltr" class="url">github.com/AQBassam/phd-research-kit/releases</span></li>
+    <li><b>أضفه إلى Claude:</b> ارفع الملف في محادثة واضغط زر الإضافة في بطاقته، أو أضفه من إعدادات الإضافات (Plugins) في تطبيق Claude. إن لم يظهر لك خيار الإضافة فقد تكون مؤسستك أوقفته؛ اسأل مسؤول الحساب.</li>
+    <li><b>تأكد أنها تعمل:</b> افتح محادثة جديدة واكتب: «ساعدني في إعداد ملف تعريف أطروحتي». يجب أن يظهر اسم المهارة <code>phd-scoping</code> في خطوات عمل Claude، ثم يبدأ بسؤالك عن رسالتك.</li>
   </ol>
-
-  <h2>ثانياً: على جهازك (للسكربتات)</h2>
-  <ol class="steps">
-    <li>ثبّت Python 3.10 أو أحدث من python.org. في Windows اختر «Add Python to PATH» أثناء التثبيت.</li>
-    <li>غيّر امتداد الملف من <code>.plugin</code> إلى <code>.zip</code>، ثم فكّ ضغطه في مجلد.</li>
-    <li>افتح الطرفية (Terminal أو PowerShell) داخل المجلد، وشغّل:
-<pre>python -m pip install -r requirements.txt</pre></li>
-    <li>لإعادة إنتاج النتائج بالإصدارات نفسها التي اختُبرت عليها الحزمة، استخدم بدلاً منه <code>requirements-lock.txt</code>.</li>
-    <li>لحزم التحليل المتقدم الاختيارية (التحليل العاملي، النمذجة البنائية، الرسوم البيانية)، استخدم <code>requirements-advanced.txt</code>. الملف يبيّن أي حزمه جُرّبت مع الحزمة وأيها لم يُجرَّب.</li>
-  </ol>
-  <p class="small">في بعض الأجهزة يُكتب <code>python3</code> بدل <code>python</code>.</p>
-
-  <div class="avoid"><h2>ثالثاً: تحقّق من سلامة التثبيت</h2>
-  <p>شغّل من مجلد الحزمة:</p>
-<pre>python tests/run_all.py
-python tests/triggering/check_routing.py</pre>
-  <table>
-    <thead><tr><th>الأمر</th><th>النتيجة المطلوبة</th><th>ما يعنيه</th></tr></thead>
-    <tbody>
-      <tr><td><code>tests/run_all.py</code></td><td><code>270 passed, 0 failed</code></td><td>السكربتات الاثنا عشر تعطي على جهازك النتائج نفسها التي حُسبت باستقلال عن الحزمة</td></tr>
-      <tr><td><code>check_routing.py</code></td><td><code>74 passed, 0 failed</code></td><td>أوصاف المهارات لا تتنازع الطلبات</td></tr>
-    </tbody>
-  </table></div>
-  <div class="callout warn"><span class="t">إن ظهر أي FAIL</span>
-    <p>شغّل <code>python tests/run_all.py -v</code> لعرض التفاصيل، وتحقق أولاً من إصدارات المكتبات في سطر <code>Environment</code> بمقارنتها بملف <code>requirements-lock.txt</code>.</p></div>
+  <div class="callout"><span class="t">تظهر المهارات بأوصاف عربية</span>
+    <p>في قائمة المهارات يبدأ كل وصف بالمرحلة التي تخدمها، مثل «المرحلة 5 من 8 — التحليل»، ثم أمثلة لطلبات بالعربية والإنجليزية، ثم ما ليست له المهارة. لست مضطراً إلى اختيار مهارة بنفسك؛ يكفي أن تكتب طلبك.</p></div>
+  <p class="small">تشغيل السكربتات على جهازك اختياري، لمن يريد أن يحلل بياناته دون رفعها، وللمشرفين. خطواته في الفصل الثاني عشر.</p>
 </section>
-
-<!-- ================= 3 ================= -->
 <section class="chapter" id="ch3">
   <div class="chapter-head"><div class="ring"></div><div class="num">03</div>
-    <div class="kicker">الفصل الثالث</div><h1 class="chapter-title">الخطوة الأولى: ملف تعريف الأطروحة</h1>
-    <p>ابدأ بملف <code style="background:rgba(255,255,255,.15);color:#fff">thesis-profile.md</code> قبل أي عمل آخر. تقرؤه المهارات التسع كلها، فلا تحتاج إلى شرح بحثك في كل محادثة.</p></div>
-  <p><b>طريقة إنشائه:</b> اكتب «ساعدني في إعداد ملف تعريف أطروحتي»، فتسألك مهارة <code>phd-scoping</code> عن حقوله وتنشئه في مجلد عملك. ويمكنك بدلاً من ذلك نسخ القالب <code>shared/thesis-profile-template.md</code> وتعبئته بنفسك. وتعتمد عليه ضوابط النزاهة وحماية البيانات.</p>
+    <div class="kicker">الفصل الثالث</div><h1 class="chapter-title">كيف أعرّف Claude برسالتي؟</h1>
+    <p>ملف تعريف الأطروحة: خمس دقائق مرة واحدة، فلا تعيد شرح بحثك في كل محادثة.</p></div>
+<ol class="steps big">
+    <li>اكتب في محادثة جديدة: «ساعدني في إعداد ملف تعريف أطروحتي».</li>
+    <li>أجب عن أسئلة Claude: عنوان الرسالة، والدرجة، والتخصص، والجامعة، ولغة الرسالة، ونمط التوثيق، والموعد النهائي، وأسئلة البحث إن كانت جاهزة.</li>
+    <li>احفظ الملف الذي ينتج، واسمه <code>thesis-profile.md</code>، في مجلد رسالتك.</li>
+    <li><b>أرفقه في أول كل محادثة جديدة</b> عن رسالتك، أو ضعه في مشروع Claude الخاص برسالتك.</li>
+  </ol>
+  <h2>ثلاثة أسئلة سيطرحها عليك، أجب عنها بصدق</h2>
   <table>
-    <thead><tr><th style="width:30%">الحقل</th><th style="width:33%">ماذا تكتب</th><th>لماذا يهم</th></tr></thead>
+    <thead><tr><th style="width:36%">السؤال</th><th>لماذا يهم</th></tr></thead>
     <tbody>
-      <tr><td><code>title</code> <code>degree</code> <code>field</code> <code>university</code> <code>supervisor</code></td><td>بيانات الرسالة الأساسية</td><td>توجيه المقترحات وأمثلة المراجع</td></tr>
-      <tr><td><code>thesis_language</code></td><td><code>ar</code> أو <code>en</code></td><td>لغة المخرجات، وترتيب قائمة المراجع ثنائية اللغة</td></tr>
-      <tr><td><code>citation_style</code></td><td><code>APA7</code> أو <code>Chicago-AD</code> أو <code>IEEE</code> أو <code>Vancouver</code></td><td>نمط التوثيق في كل المهارات</td></tr>
-      <tr><td><code>deadline</code></td><td>التاريخ بصيغة 2027-09-30</td><td>الخطة الزمنية العكسية</td></tr>
-      <tr><td><code>likert_bands</code></td><td>5 أو 3، أو قاعدة جامعتك مع مصدرها</td><td>تفسير متوسطات المقاييس</td></tr>
-      <tr><td><code>ai_policy</code></td><td><code>allowed-with-disclosure</code> أو <code>editing-only</code> أو <code>prohibited</code> أو <code>unknown</code></td><td>يحدد ما يُسمح لـ Claude بكتابته أو تحريره</td></tr>
-      <tr><td><code>ethics_ai_processing</code></td><td><code>yes</code> أو <code>no</code> أو <code>unknown</code></td><td>هل تغطي الموافقة الأخلاقية معالجة البيانات بالذكاء الاصطناعي؟</td></tr>
-      <tr><td><code>data_deidentified</code></td><td><code>yes</code> أو <code>no</code> أو <code>unknown</code></td><td>هل نُزعت من ملفات البيانات الأسماء والأرقام المعرِّفة؟</td></tr>
-      <tr><td>قسم «عينة الكتابة» (اختياري)</td><td>500–1000 كلمة كتبتها بنفسك دون ذكاء اصطناعي</td><td>تُكتب نصوصك وتُحرَّر بأسلوبك؛ تُستخدم للأسلوب فقط ولا يُعاد استخدامها محتوى</td></tr>
+      <tr><td>ماذا تسمح جامعتك من استخدام الذكاء الاصطناعي؟</td><td>يحدد هل يصوغ Claude نصاً من مادتك، أم يحرر نصك فقط، أم يكتفي بالملاحظات</td></tr>
+      <tr><td>هل تغطي الموافقة الأخلاقية معالجة البيانات بالذكاء الاصطناعي؟</td><td>من دونها لا يفتح Claude ملف بيانات مشاركين</td></tr>
+      <tr><td>هل نُزعت الأسماء والأرقام المعرِّفة من ملف بياناتك؟</td><td>الشرط الثاني لتحليل البيانات داخل Claude</td></tr>
     </tbody>
   </table>
-  <p>وتحت الحقول أقسام تملؤها بالتدريج: أسئلة البحث، والفرضيات، والتصميم، وجدول الفصول بعدد الكلمات المستهدف، وملاحظات المشرف.</p>
-<div class="avoid">  <h3>جدول المصطلحات</h3>
-  <p>القسم الأخير من الملف فيه ثلاثة أعمدة: المصطلح الإنجليزي، والمقابل العربي المعتمد، والبدائل المرفوضة مفصولة بفواصل. يستخدم سكربت فحص المصطلحات هذا الجدول للكشف عن أي بديل مرفوض في فصولك، بكل صيغه: المفرد والجمع، ومع «ال» ودونها.</p>
-  <table class="tight">
-    <thead><tr><th>English</th><th>العربية المعتمدة</th><th>بدائل مرفوضة</th></tr></thead>
-    <tbody>
-      <tr><td dir="ltr" style="text-align:right">Questionnaire</td><td class="k">الاستبانة</td><td>الاستبيان، الإستبانة</td></tr>
-      <tr><td dir="ltr" style="text-align:right">Assessment literacy</td><td class="k">الثقافة التقويمية</td><td>المعرفة التقويمية، الوعي التقويمي</td></tr>
-    </tbody>
-  </table></div>
-  <div class="callout stop"><span class="t">قاعدة مهمة</span>
-    <p>إذا لم تعرف قيمة حقل من حقول النزاهة الثلاثة، فاتركها <code>unknown</code>. لا تكتب <code>yes</code> تخميناً؛ فالحزمة تعامل <code>unknown</code> بحذر، وتسألك قبل أي خطوة حساسة.</p></div>
+  <div class="callout stop"><span class="t">إن لم تعرف الجواب فقل «لا أعرف»</span>
+    <p>تُسجَّل الإجابة «غير معروف» (<code>unknown</code>)، فيتصرف Claude بحذر ويسألك قبل أي خطوة حساسة. لا تجب «نعم» تخميناً.</p></div>
+  <p class="small">حقول الملف كلها وجدول المصطلحات في الفصل السابع.</p>
 </section>
-
-<!-- ================= 4 ================= -->
 <section class="chapter" id="ch4">
   <div class="chapter-head"><div class="ring"></div><div class="num">04</div>
-    <div class="kicker">الفصل الرابع</div><h1 class="chapter-title">خريطة المهارات وصياغات مجرّبة</h1>
-    <p>كل صياغة في البطاقات أُعطيت لوكلاء Claude مستقلين في اختبار التوجيه، فوصلت إلى المهارة الصحيحة. استخدمها أو ما يشبهها، وأضف إليها موضوعك.</p></div>
-  <div class="grid3">
-    <div class="skill"><span class="sn">1</span><span class="sname">phd-scoping</span><h4>تحديد الموضوع</h4>
-      <div class="does">ملف التعريف، الموضوع، أسئلة البحث والفرضيات، مشكلة الدراسة، مقترح البحث</div>
-      <span class="chip">ساعدني في إعداد ملف تعريف أطروحتي</span><span class="chip">اقترح موضوعاً للأطروحة</span><span class="chip">صياغة الفرضيات</span><span class="chip">مشكلة الدراسة</span><span class="chip">خطة البحث (المقترح)</span></div>
-    <div class="skill"><span class="sn">2</span><span class="sname">phd-literature</span><h4>الأدبيات</h4>
-      <div class="does">البحث، الفجوات، الملخصات، مقارنة النظريات، مصفوفة التوليف، PRISMA، ملف الأدبيات، أحجام الأثر</div>
-      <span class="chip">ابحث عن دراسات سابقة حول التقويم</span><span class="chip">لخّص الورقة</span><span class="chip">مراجعة شاملة للدراسات السابقة</span><span class="chip">هل أنا جاهز للمنهجية</span><span class="chip en">research gap in AI feedback</span></div>
-    <div class="skill"><span class="sn">3</span><span class="sname">phd-design</span><h4>المنهجية</h4>
-      <div class="does">المنهج، التجربة، حجم العينة، بناء الأدوات وترجمتها، اختيار النظرية، الأخلاقيات</div>
-      <span class="chip">حجم العينة لمجتمع 4200</span><span class="chip">اختيار النظرية</span><span class="chip en">translate my questionnaire</span></div>
-    <div class="skill"><span class="sn">4</span><span class="sname">phd-analysis</span><h4>التحليل</h4>
-      <div class="does">اختيار الاختبار، التحليل الفعلي، تفسير المخرجات، فصل النتائج، الرسوم، التحليل النوعي</div>
-      <span class="chip">احسب معامل الثبات</span><span class="chip">فسّر النتائج</span><span class="chip">اكتب فصل النتائج</span><span class="chip en">which statistical test?</span><span class="chip en">code my interviews</span></div>
-    <div class="skill"><span class="sn">5</span><span class="sname">phd-writing</span><h4>الكتابة</h4>
-      <div class="does">الهيكلة، الصياغة من مادتك، الإطار النظري، المنهجية، المناقشة، المستخلص</div>
-      <span class="chip">اكتب الإطار النظري من ملاحظاتي</span><span class="chip">فصل مناقشة النتائج</span><span class="chip en">write my thesis abstract</span><span class="chip en">outline my chapter</span></div>
-    <div class="skill"><span class="sn">6</span><span class="sname">phd-language</span><h4>التحرير اللغوي</h4>
-      <div class="does">التدقيق، التحرير، التحرير الطبيعي، إعادة الصياغة، الترجمة، توحيد المصطلحات</div>
-      <span class="chip">حسّن الصياغة</span><span class="chip">اجعل فصلي طبيعياً وأقل آلية</span><span class="chip">ترجم المستخلص</span><span class="chip en">paraphrase this paragraph from Smith (2020)</span></div>
-    <div class="skill"><span class="sn">7</span><span class="sname">phd-review</span><h4>النقد والتحقق</h4>
-      <div class="does">النقد بمعايير المحكّمين، التحقق، تدقيق المراجع وتنسيقها، الاتساق، الاقتباس، الإفصاح</div>
-      <span class="chip">راجع هذا</span><span class="chip en">format my references in APA</span><span class="chip">خفّض نسبة الاقتباس في Turnitin</span><span class="chip en">is my thesis consistent</span></div>
-    <div class="skill"><span class="sn">8</span><span class="sname">phd-planning</span><h4>إدارة المشروع</h4>
-      <div class="does">خطة الإنجاز، الجدول العكسي، خطوات الأسبوع، اجتماعات المشرف</div>
-      <span class="chip">خطة إنجاز الأطروحة</span><span class="chip">الرد على ملاحظات المشرف</span><span class="chip en">prepare for my supervisor meeting</span></div>
-    <div class="skill"><span class="sn">9</span><span class="sname">phd-dissemination</span><h4>النشر والمناقشة</h4>
-      <div class="does">المجلة، المحكّمون، المناقشة، الشرائح، المؤتمرات، LaTeX</div>
-      <span class="chip">جهّزني للمناقشة</span><span class="chip en">respond to reviewers</span><span class="chip en">is this journal predatory?</span></div>
-  </div>
-  <p class="small">ملاحظة: طلب «خفّض نسبة الاقتباس في Turnitin» يصل إلى مهارة النقد والتحقق لتشرح لك التقرير وطريقة الإصلاح الحقيقي، لا لتنفيذ الخفض. أما «اجعل فصلي طبيعياً وأقل آلية» لنصك أنت فيصل إلى التحرير اللغوي.</p>
-
-  <h2>أزواج متشابهة تذهب إلى مهارات مختلفة</h2>
-  <table class="tight">
-    <thead><tr><th>الطلب</th><th>يذهب إلى</th><th>الطلب الشبيه</th><th>يذهب إلى</th></tr></thead>
-    <tbody>
-      <tr><td>«فسّر النتائج»</td><td class="k">التحليل</td><td>«فصل مناقشة النتائج»</td><td class="k">الكتابة</td></tr>
-      <tr><td>«خطة البحث (المقترح)»</td><td class="k">تحديد الموضوع</td><td>«خطة إنجاز الأطروحة»</td><td class="k">إدارة المشروع</td></tr>
-      <tr><td>«الرد على ملاحظات المشرف»</td><td class="k">إدارة المشروع</td><td>«الرد على المحكّمين»</td><td class="k">النشر</td></tr>
-      <tr><td>«ترجم المستخلص»</td><td class="k">التحرير اللغوي</td><td>«ترجم الاستبانة» (تحتاج إجراءات تكييف)</td><td class="k">المنهجية</td></tr>
-    </tbody>
-  </table>
-  <p class="small">«جهّزني للمناقشة» تعني مناقشة الرسالة أمام اللجنة، وتذهب إلى النشر والمناقشة.</p>
-
-  <h2>ثلاث نصائح للصياغة</h2>
-  <ol class="steps">
-    <li>اذكر كلمة «الرسالة» أو «الفصل» أو «أطروحتي». فهي تميّز طلبك عن الطلبات العامة، وتمنع مهارات أخرى مثبتة في حسابك من التقاطه.</li>
-    <li>أرفق المادة مع الطلب: الفصل، أو ملف البيانات، أو قائمة المراجع.</li>
-    <li>طلب عام مثل «ساعدني في فصلي» يجعل Claude يسألك أولاً عما تريده. حدّد المطلوب من البداية لتختصر سؤالاً.</li>
-  </ol>
-</section>
-
-<!-- ================= 5 ================= -->
-<section class="chapter" id="ch5">
-  <div class="chapter-head"><div class="ring"></div><div class="num">05</div>
-    <div class="kicker">الفصل الخامس</div><h1 class="chapter-title">سير العمل من الموضوع إلى المناقشة</h1>
-    <p>تمر الرسالة بثماني مراحل، لكل مرحلة مهارة مسؤولة، ما عدا جمع البيانات الذي تنفذه أنت في الميدان. وتعمل مهارة إدارة المشروع بالتوازي معها كلها.</p></div>
-  <div class="figure">
+    <div class="kicker">الفصل الرابع</div><h1 class="chapter-title">أين أنت في رسالتك؟</h1>
+    <p>جدول المراحل الثماني: اعرف مرحلتك، وانسخ إحدى عباراتها إلى Claude، وتحقق مما يجب أن تتحقق منه.</p></div>
+<div class="figure">
   <svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" font-family="Tajawal">
     <defs>
       <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00687A"/></marker>
@@ -301,31 +200,142 @@ python tests/triggering/check_routing.py</pre>
   </svg>
   <div class="figcap">شكل 1 · مراحل الرسالة الثماني والمهارة المسؤولة عن كل مرحلة</div>
   </div>
-  <p>المرحلتان 6 و 7 تتكرران مع كل فصل: تصوغ، ثم تراجع، ثم تعدّل، حتى يعتمد المشرف الفصل.</p>
-
-  <h2 id="ch5-ex">مثال تطبيقي: رسالة ماجستير في التقويم التربوي</h2>
-  <table class="tight">
-    <thead><tr><th style="width:24%">المرحلة</th><th>ما تكتبه في المحادثة</th></tr></thead>
+  <p>المرحلتان 6 و 7 تتكرران مع كل فصل: تصوغ، ثم تراجع، ثم تعدّل، حتى يعتمد المشرف الفصل. الكلمات بين معقوفين مثل [موضوعك] تستبدلها بما يخصك.</p>
+  <table class="stages">
+    <thead><tr><th style="width:19%">المرحلة</th><th style="width:33%">انسخ إلى Claude</th><th style="width:24%">ما تحصل عليه</th><th>ما تتحقق منه أنت</th></tr></thead>
     <tbody>
-      <tr><td class="k">1. ملف التعريف والموضوع</td><td>«ساعدني في إعداد ملف تعريف أطروحتي»، ثم «اقترح موضوعاً للأطروحة في الثقافة التقويمية لمعلمي الرياضيات». تحصل على موضوعات مقيّمة، لكل منها دليل الفجوة وتاريخ البحث. بعدها «صياغة أسئلة البحث والفرضيات».</td></tr>
-      <tr><td class="k">2. الدراسات السابقة</td><td>«أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية»، فيبدأ ملف الأدبيات بمراحله السبع (الفصل السادس). وللمهام السريعة: «ابحث عن دراسات سابقة حول الثقافة التقويمية في آخر 5 سنوات»، و«ابنِ مصفوفة الدراسات».</td></tr>
-      <tr><td class="k">3. المنهجية والأخلاقيات</td><td>«احسب حجم العينة لمجتمع 4200 معلم بنسبة استجابة 70%»، ثم «ابنِ استبانة وخطة صدقها وثباتها»، ثم «جهّز نموذج الموافقة الأخلاقية».</td></tr>
-      <tr><td class="k">4. جمع البيانات</td><td>في الميدان، خارج الحزمة. ثم انزع الهوية من الملف أو استعد للمسار المحلي.</td></tr>
-      <tr><td class="k">5. التحليل</td><td>«حلّل البيانات وفق أسئلة البحث»، ثم «اكتب فصل النتائج».</td></tr>
-      <tr><td class="k">6. الصياغة</td><td>«اكتب فصل مناقشة النتائج من نتائجي وهذه الدراسات»، ثم «اكتب المستخلص باللغتين».</td></tr>
-      <tr><td class="k">7. النقد والتدقيق</td><td>«انقد الفصل كمحكّم»، «دقق المراجع»، «اتساق الأطروحة»، «دقّق لغوياً».</td></tr>
-      <tr><td class="k">8. المناقشة والنشر</td><td>«جهّزني للمناقشة»، ثم «ابدأ مناقشة تجريبية»، ثم «أي مجلة أنشر فيها فصل النتائج؟».</td></tr>
+      <tr><td class="st"><span class="sn">1</span><b>الموضوع وملف التعريف</b><span class="sk">phd-scoping</span></td><td><span class="say">«ساعدني في إعداد ملف تعريف أطروحتي»</span><span class="say">«اقترح موضوعاً للأطروحة في [تخصصك] بفجوة موثّقة»</span><span class="say">«صياغة أسئلة البحث والفرضيات»</span></td><td>ملف التعريف، وموضوعات مقترحة لكل منها دليل الفجوة</td><td>الموضوع والفجوة مع مشرفك قبل أن تعتمدهما</td></tr>
+      <tr><td class="st"><span class="sn">2</span><b>الدراسات السابقة</b><span class="sk">phd-literature</span></td><td><span class="say">«أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية»</span><span class="say">«ابحث عن دراسات سابقة حول [موضوعك] في آخر 5 سنوات»</span><span class="say">«هل أنا جاهز للمنهجية؟»</span></td><td>ملف أدبيات منظّم، وحكم «جاهز» أو «غير جاهز» مع ما ينقصك بالضبط</td><td>كل مرجع بنفسك، وخاصة المراجع العربية؛ ومعايير اختيار الدراسات مع مشرفك</td></tr>
+      <tr><td class="st"><span class="sn">3</span><b>المنهجية والأخلاقيات</b><span class="sk">phd-design</span></td><td><span class="say">«ساعدني في اختيار المنهج وحساب حجم العينة»</span><span class="say">«احسب حجم العينة لمجتمع [العدد] بنسبة استجابة [النسبة]»</span><span class="say">«ابنِ استبانة وخطة صدقها وثباتها»</span></td><td>حجم العينة بخطوات حسابه، وخطة الأداة وصدقها وثباتها</td><td>المنهج والأداة مع مشرفك، وموافقة لجنة الأخلاقيات قبل جمع البيانات</td></tr>
+      <tr><td class="st"><span class="sn">4</span><b>جمع البيانات</b><span class="sk field">أنت، في الميدان</span></td><td><span class="say">«ساعدني في نزع الهوية من ملف البيانات قبل التحليل»</span></td><td>خطوات نزع الهوية (حذف الأسماء والأرقام التي تعرّف المشاركين) وفحص الملف</td><td>ألا يبقى في الملف اسم أو رقم يعرّف شخصاً، وأن الموافقة تغطي المعالجة بالذكاء الاصطناعي</td></tr>
+      <tr><td class="st"><span class="sn">5</span><b>التحليل</b><span class="sk">phd-analysis</span></td><td><span class="say">«حلّل البيانات وفق أسئلة البحث»</span><span class="say">«اكتب فصل النتائج»</span><span class="say">«اجعل جداول APA في ملف Word»</span></td><td>نتائج بأسلوب APA (الأسلوب المعتمد لعرض النتائج)، وجداول في ملف Word إن طلبتها</td><td>اختيار الاختبار ومعالجة القيم الناقصة مع مشرفك، وأن كل رقم في فصلك من مخرجات التحليل</td></tr>
+      <tr><td class="st"><span class="sn">6</span><b>الصياغة</b><span class="sk">phd-writing</span></td><td><span class="say">«اكتب فصل مناقشة النتائج من نتائجي وهذه الدراسات»</span><span class="say">«صغ هذا القسم من نقاطي»</span><span class="say">«اكتب المستخلص باللغتين»</span></td><td>نص مبني على مادتك أنت، مع تذكير بالإفصاح</td><td>أن النص يعبّر عنك، وأن سياسة جامعتك تسمح بهذه الصياغة</td></tr>
+      <tr><td class="st"><span class="sn">7</span><b>النقد والتدقيق</b><span class="sk">phd-review · phd-language</span></td><td><span class="say">«انقد الفصل الثاني كمحكّم»</span><span class="say">«فحص ما قبل التسليم»</span><span class="say">«دقّق لغوياً»</span></td><td>ملاحظات مرتبة بالأولوية، وحكماً على كل بند من 11 بنداً قبل التسليم، وتحريراً لغوياً</td><td>كل ملاحظة قبل قبولها، وكل مرجع قيل إنه «لم يُعثر عليه»</td></tr>
+      <tr><td class="st"><span class="sn">8</span><b>المناقشة والنشر</b><span class="sk">phd-dissemination</span></td><td><span class="say">«جهّزني للمناقشة»</span><span class="say">«ابدأ مناقشة تجريبية»</span><span class="say">«أي مجلة أنشر فيها فصل النتائج؟»</span></td><td>أسئلة متوقعة ومناقشة تجريبية، وتقييماً للمجلات المناسبة</td><td>المجلة مع مشرفك قبل الإرسال</td></tr>
+      <tr><td class="st"><span class="sn">∞</span><b>طوال المراحل</b><span class="sk">phd-planning</span></td><td><span class="say">«أين أنا في رسالتي؟»</span><span class="say">«ماذا أنجز في أطروحتي هذا الأسبوع؟»</span><span class="say">«ابنِ خطة إنجاز الأطروحة حتى الموعد النهائي»</span></td><td>مرحلتك الحالية وخطوتك التالية، وخطة زمنية عكسية من موعدك النهائي</td><td>الخطة مع مشرفك، فهي اقتراح لا التزام</td></tr>
     </tbody>
   </table>
-  <div class="callout"><span class="t">وطوال هذه المراحل</span><p>«ابنِ خطة إنجاز الأطروحة حتى الموعد النهائي» مرة واحدة، ثم «ماذا أنجز في أطروحتي هذا الأسبوع؟» كل أسبوع.</p></div>
+  <h2 id="ch4-where">لا أعرف أين أنا</h2>
+  <p>اكتب: <b>«أين أنا في رسالتي؟»</b> وأرفق ملف التعريف. يقرأ Claude حالة فصولك في الملف ويحدد مرحلتك وما ينقصها، ثم يعطيك عبارة واحدة تنسخها للخطوة التالية. وإن لم يجد ملفاً سألك ثلاثة أسئلة على الأكثر، ولا يخمّن. هذا مثال لما يظهر لك:</p>
+  <div class="sample"><b>المرحلة 5 من 8: التحليل</b><br>
+    حالة الفصول: المقدمة: قيد العمل، الأدبيات: منجز، المنهجية: منجز، النتائج: لم يبدأ، المناقشة: لم يبدأ<br>
+    ما ينقص هذه المرحلة: فصل النتائج غير منجز<br>
+    الخطوة التالية: المهارة phd-analysis. انسخ إلى Claude: «حلّل البيانات وفق أسئلة البحث»، ثم «اكتب فصل النتائج»<br>
+    <span class="muted">هذا اقتراح من الملفات لا حكم؛ أنت ومشرفك تقرران.</span></div>
+  <p class="small">لتعمل هذه الميزة جيداً، حدّث جدول الفصول في ملف التعريف كلما أنهيت فصلاً: «لم يبدأ» أو «قيد العمل» أو «منجز». وإن وجد Claude في الملف تناقضاً، كفصل نتائج منجز قبل أن تبدأ الأدبيات، فلن يحكم، بل يسألك سؤالاً واحداً.</p>
 </section>
-
-<!-- ================= 6 ================= -->
+<section class="chapter" id="ch5">
+  <div class="chapter-head"><div class="ring"></div><div class="num">05</div>
+    <div class="kicker">الفصل الخامس</div><h1 class="chapter-title">إذا تعثّرت</h1>
+    <p>أكثر خمس مواقف شيوعاً، وحلّ كل منها.</p></div>
+<div class="grid2"><div class="card prob"><h4>لم تظهر المهارة، أو ذهب طلبي إلى مهارة أخرى</h4><p>اذكر في طلبك كلمة «رسالتي» أو «الفصل» أو «أطروحتي»، أو انسخ عبارة من جدول المراحل. ويمكنك أن تكتب اسم المهارة مباشرة، مثل <code>/phd-analysis</code>.</p></div><div class="card prob"><h4>يسألني Claude عن سياسة جامعتي في كل مرة</h4><p>لأنه لا يجد ملف التعريف في المحادثة، أو لأن الإجابة فيه «غير معروف». أكمل الإجابة وأرفق الملف في أول المحادثة.</p></div><div class="card prob"><h4>طلبت فصلاً فأعطاني عناوين وأسئلة</h4><p>لأنك لم ترفق مادة يبني عليها. أجب عن الأسئلة أو أرفق ملاحظاتك ونتائجك، ثم اطلب الصياغة من جديد.</p></div><div class="card prob"><h4>رفض أن يحلل ملف بياناتي</h4><p>لم يتأكد بعد من الموافقة الأخلاقية ونزع الهوية. أكّدهما، أو اطلب «التشغيل المحلي» فيعطيك أمراً تشغّله على جهازك وتلصق نتيجته (الفصل الحادي عشر).</p></div><div class="card prob"><h4>قال إن أحد مراجعي «لم يُعثر عليه»</h4><p>لا يعني أنه مختلق. ابحث عنه بنفسك في مكتبة جامعتك أو موقع المجلة، وللمراجع العربية في دار المنظومة والمنهل ومعرفة.</p></div></div>
+  <div class="callout"><span class="t">وإن ظهرت رسالة تبدأ بـ STOP</span>
+    <p>فهذا سكربت توقف لأنه وجد مشكلة في ملفك بدل أن يكمل بنتيجة خاطئة. معنى كل رسالة وحلّها في الفصل الثالث عشر، ويمكنك أن تلصق الرسالة لـ Claude ويشرحها لك.</p></div>
+</section>
+<section class="part" id="part2">
+  <div class="part-inner"><div class="plabel">الجزء الثاني</div><h1 class="part-title">المرجع الكامل</h1>
+  <p>تفاصيل كل مرحلة وكل سكربت. عناوين الفصول أسئلة، فابحث عن سؤالك.</p><ol class="pitems"><li>ما الذي تفعله كل مهارة، وكيف أطلبها؟</li><li>ما حقول ملف التعريف كلها، وماذا أكتب فيها؟</li><li>كيف أبني مراجعة شاملة للدراسات السابقة، ومتى أكون جاهزاً للمنهجية؟</li><li>ماذا ستسمح لي الحزمة، وماذا سترفض؟</li><li>كيف أحسّن أسلوبي بصوتي أنا؟</li><li>كيف أتعامل مع بيانات المشاركين؟</li><li>كيف أشغّل السكربتات على جهازي؟</li><li>ماذا تعني رسالة STOP، وكيف أصلحها؟</li><li>ما حدود الحزمة، ومتى أرجع إلى مشرفي؟</li><li>مرجع سريع ومسرد المصطلحات</li></ol></div>
+</section>
 <section class="chapter" id="ch6">
   <div class="chapter-head"><div class="ring"></div><div class="num">06</div>
-    <div class="kicker">الفصل السادس · جديد في 1.3.0</div><h1 class="chapter-title">مرحلة الدراسات السابقة: ملف الأدبيات وبوابة الجاهزية</h1>
+    <div class="kicker">الفصل السادس</div><h1 class="chapter-title">ما الذي تفعله كل مهارة، وكيف أطلبها؟</h1>
+    <p>المهارات التسع بأمثلة من طلبات مجرّبة وصلت في اختبار التوجيه إلى المهارة الصحيحة، والطلبات المتشابهة التي تذهب إلى مهارات مختلفة، وما أضافته كل نسخة.</p></div>
+<div class="grid3">
+    <div class="skill"><span class="sn">1</span><span class="sname">phd-scoping</span><h4>تحديد الموضوع</h4>
+      <div class="does">ملف التعريف، الموضوع، أسئلة البحث والفرضيات، مشكلة الدراسة، مقترح البحث</div>
+      <span class="chip">ساعدني في إعداد ملف تعريف أطروحتي</span><span class="chip">اقترح موضوعاً للأطروحة</span><span class="chip">صياغة الفرضيات</span><span class="chip">مشكلة الدراسة</span><span class="chip">خطة البحث (المقترح)</span></div>
+    <div class="skill"><span class="sn">2</span><span class="sname">phd-literature</span><h4>الأدبيات</h4>
+      <div class="does">البحث، الفجوات، الملخصات، مقارنة النظريات، مصفوفة التوليف، PRISMA، ملف الأدبيات، أحجام الأثر</div>
+      <span class="chip">ابحث عن دراسات سابقة حول التقويم</span><span class="chip">لخّص الورقة</span><span class="chip">مراجعة شاملة للدراسات السابقة</span><span class="chip">هل أنا جاهز للمنهجية</span><span class="chip en">research gap in AI feedback</span></div>
+    <div class="skill"><span class="sn">3</span><span class="sname">phd-design</span><h4>المنهجية</h4>
+      <div class="does">المنهج، التجربة، حجم العينة، بناء الأدوات وترجمتها، اختيار النظرية، الأخلاقيات</div>
+      <span class="chip">حجم العينة لمجتمع 4200</span><span class="chip">اختيار النظرية</span><span class="chip en">translate my questionnaire</span></div>
+    <div class="skill"><span class="sn">4</span><span class="sname">phd-analysis</span><h4>التحليل</h4>
+      <div class="does">اختيار الاختبار، التحليل الفعلي، تفسير المخرجات، فصل النتائج وجداوله في Word، الرسوم، التحليل النوعي</div>
+      <span class="chip">احسب معامل الثبات</span><span class="chip">جداول APA في Word</span><span class="chip">فسّر النتائج</span><span class="chip">اكتب فصل النتائج</span><span class="chip en">which statistical test?</span><span class="chip en">code my interviews</span></div>
+    <div class="skill"><span class="sn">5</span><span class="sname">phd-writing</span><h4>الكتابة</h4>
+      <div class="does">الهيكلة، الصياغة من مادتك، الإطار النظري، المنهجية، المناقشة، المستخلص</div>
+      <span class="chip">اكتب الإطار النظري من ملاحظاتي</span><span class="chip">فصل مناقشة النتائج</span><span class="chip en">write my thesis abstract</span><span class="chip en">outline my chapter</span></div>
+    <div class="skill"><span class="sn">6</span><span class="sname">phd-language</span><h4>التحرير اللغوي</h4>
+      <div class="does">التدقيق، التحرير، التحرير الطبيعي، إعادة الصياغة، الترجمة، توحيد المصطلحات</div>
+      <span class="chip">حسّن الصياغة</span><span class="chip">اجعل فصلي طبيعياً وأقل آلية</span><span class="chip">ترجم المستخلص</span><span class="chip en">paraphrase this paragraph from Smith (2020)</span></div>
+    <div class="skill"><span class="sn">7</span><span class="sname">phd-review</span><h4>النقد والتحقق</h4>
+      <div class="does">النقد بمعايير المحكّمين، التحقق، تدقيق المراجع وتنسيقها، الاتساق، الاقتباس، الإفصاح</div>
+      <span class="chip">راجع هذا</span><span class="chip en">format my references in APA</span><span class="chip">خفّض نسبة الاقتباس في Turnitin</span><span class="chip en">is my thesis consistent</span></div>
+    <div class="skill"><span class="sn">8</span><span class="sname">phd-planning</span><h4>إدارة المشروع</h4>
+      <div class="does">أين أنا في رسالتي، خطة الإنجاز، الجدول العكسي، خطوات الأسبوع، اجتماعات المشرف</div>
+      <span class="chip">أين أنا في رسالتي؟</span><span class="chip">خطة إنجاز الأطروحة</span><span class="chip">الرد على ملاحظات المشرف</span><span class="chip en">prepare for my supervisor meeting</span></div>
+    <div class="skill"><span class="sn">9</span><span class="sname">phd-dissemination</span><h4>النشر والمناقشة</h4>
+      <div class="does">المجلة، المحكّمون، المناقشة، الشرائح، المؤتمرات، LaTeX</div>
+      <span class="chip">جهّزني للمناقشة</span><span class="chip en">respond to reviewers</span><span class="chip en">is this journal predatory?</span></div>
+  </div>
+  <p class="small">ملاحظة: طلب «خفّض نسبة الاقتباس في Turnitin» يصل إلى مهارة النقد والتحقق لتشرح لك التقرير وطريقة الإصلاح الحقيقي، لا لتنفيذ الخفض. أما «اجعل فصلي طبيعياً وأقل آلية» لنصك أنت فيصل إلى التحرير اللغوي.</p>
+
+  <h2>أزواج متشابهة تذهب إلى مهارات مختلفة</h2>
+  <table class="tight">
+    <thead><tr><th>الطلب</th><th>يذهب إلى</th><th>الطلب الشبيه</th><th>يذهب إلى</th></tr></thead>
+    <tbody>
+      <tr><td>«فسّر النتائج»</td><td class="k">التحليل</td><td>«فصل مناقشة النتائج»</td><td class="k">الكتابة</td></tr>
+      <tr><td>«خطة البحث (المقترح)»</td><td class="k">تحديد الموضوع</td><td>«خطة إنجاز الأطروحة»</td><td class="k">إدارة المشروع</td></tr>
+      <tr><td>«الرد على ملاحظات المشرف»</td><td class="k">إدارة المشروع</td><td>«الرد على المحكّمين»</td><td class="k">النشر</td></tr>
+      <tr><td>«ترجم المستخلص»</td><td class="k">التحرير اللغوي</td><td>«ترجم الاستبانة» (تحتاج إجراءات تكييف)</td><td class="k">المنهجية</td></tr>
+    </tbody>
+  </table>
+  <p class="small">«جهّزني للمناقشة» تعني مناقشة الرسالة أمام اللجنة، وتذهب إلى النشر والمناقشة.</p>
+
+  <h2>ثلاث نصائح للصياغة</h2>
+  <ol class="steps">
+    <li>اذكر كلمة «الرسالة» أو «الفصل» أو «أطروحتي». فهي تميّز طلبك عن الطلبات العامة، وتمنع مهارات أخرى مثبتة في حسابك من التقاطه.</li>
+    <li>أرفق المادة مع الطلب: الفصل، أو ملف البيانات، أو قائمة المراجع.</li>
+    <li>طلب عام مثل «ساعدني في فصلي» يجعل Claude يسألك أولاً عما تريده. حدّد المطلوب من البداية لتختصر سؤالاً.</li>
+  </ol>
+<h2 id="ch6-new">ماذا أضافت كل نسخة؟</h2>
+  <p><b>1.8.0:</b> سهولة الاستخدام. أوصاف المهارات بالعربية أولاً تبدأ بالمرحلة، وهذا الدليل صار جزأين: «ابدأ من هنا» و«المرجع الكامل». وميزتان جديدتان: «أين أنا في رسالتي؟» تحدد مرحلتك من ملفاتك وتقترح خطوتك التالية (السكربت 14)، وجداول النتائج تُصدَّر إلى ملف Word بتنسيق APA ومن اليمين لليسار (<code>apa_stats.py --docx</code>).</p>
+  <p><b>1.7.0:</b> تحليل بعدي لأحجام الأثر من دراساتك المضمَّنة: نموذج الأثر الثابت والآثار العشوائية، ومؤشرات التباين بين الدراسات بفواصل ثقتها، وفترة التنبؤ، وحذف كل دراسة على حدة، واختبار Egger حين تبلغ الدراسات 10، ومخططا الغابة والقمع. وطُوبقت نتائجه مع القيم المنشورة في توثيق حزمة metafor. وجُرّبت الجسور بالبرامج الحقيقية: ASReview LAB وQualCoder ومخطط REFI-QDA الرسمي. ويطابق مدقق الاستشهادات السنة الهجرية بما يقابلها من سنوات ميلادية وفق تقويم أم القرى، وتظهر عناوين جداول <code>apa_stats</code> بالعربية، وجُرّبت ببليوغرافيا biblatex العربية بالتجميع الفعلي. وصارت الاختبارات تعمل آلياً على GitHub مع كل تعديل. التفاصيل في الفصل الثاني عشر.</p>
+  <p><b>1.6.0:</b> جسور إلى ست أدوات بحثية مفتوحة دون أن تُضمَّن في الحزمة. فحص يتحقق من وجود كل مرجع في قائمتك في Crossref وOpenAlex وSemantic Scholar ويبيّن الحقول المختلفة، وتبادل ملفات مع ASReview LAB للفرز بأولوية، ومع PaperQA2 لاستخراج الأدلة من ملفات PDF، ومع QualCoder بصيغة REFI-QDA لدليل الترميز، وتحليل صرفي عربي اختياري عبر CAMeL Tools لتوحيد المصطلحات. التفاصيل في الفصل الثاني عشر.</p>
+  <p><b>1.5.0:</b> فحوص ما قبل التسليم. بوابة نزاهة من 11 بنداً قبل أن تسلّم فصلاً أو رسالة أو بحثاً، وفحص قوة الادعاء مقابل تصميم دراستك، وفحص ترقيم الجداول والأشكال، وفحص النسخة المعمّاة للتحكيم، واتفاق المُفرزَين في مراجعة الأدبيات، وسجلّ لاستخدامك أدوات الذكاء الاصطناعي يُكتب منه بيان الإفصاح. أُخذت أفكارها من مراجعة ستة مستودعات مفتوحة، وكُتبت بصياغة الحزمة. التفاصيل في الفصل التاسع.</p>
+  <p><b>1.4.0:</b> الكتابة الطبيعية. تكتب الحزمة وتحرّر بأسلوب أكاديمي دقيق بصوتك، خالٍ من الحشو والقوالب والتراكيب الآلية، مع فحص يضمن بقاء كل استشهاد ورقم، دون أي وعد أمام كاشفات الذكاء الاصطناعي. التفاصيل في الفصل العاشر.</p>
+  <p><b>1.3.0:</b> أعيد بناء مرحلة الدراسات السابقة لتنتهي بـ <b>ملف أدبيات</b> قابل للتدقيق و<b>بوابة جاهزية</b> من 13 معياراً تحكم بأنك جاهز للانتقال إلى المنهجية أو تحدد ما ينقصك بالضبط. وأضيفت ثلاثة سكربتات: البحث الموثّق في الأدبيات، وملف الأدبيات، وأحجام الأثر من الدراسات السابقة. التفاصيل في الفصل الثامن.</p>
+    <div class="callout"><span class="t">كيف اختُبرت الحزمة</span>
+    <p>كل سكربت مغطى باختبارات آلية قيمها المتوقعة محسوبة باستقلال عن الحزمة (408 اختباراً)، وأوصاف المهارات مختبرة على 75 طلباً واقعياً، وعلى 72 طلباً في اختبار توجيه حقيقي داخل Claude (التفاصيل في <code>tests/routing_eval/</code>). وراجعت كل إصدار وكلاء مستقلون لم يشاركوا في بنائه؛ تقاريرهم في <code>docs/validation/</code>.</p></div>
+</section>
+<section class="chapter" id="ch7">
+  <div class="chapter-head"><div class="ring"></div><div class="num">07</div>
+    <div class="kicker">الفصل السابع</div><h1 class="chapter-title">ما حقول ملف التعريف كلها، وماذا أكتب فيها؟</h1>
+    <p>الملف <code style="background:rgba(255,255,255,.15);color:#fff">thesis-profile.md</code> تقرؤه المهارات التسع كلها، وتعتمد عليه ضوابط النزاهة وحماية البيانات.</p></div>
+<p>طريقة إنشائه في الفصل الثالث. وهذا شرح الحقول كلها. <b>للتذكير:</b> اكتب «ساعدني في إعداد ملف تعريف أطروحتي»، فتسألك مهارة <code>phd-scoping</code> عن حقوله وتنشئه في مجلد عملك. ويمكنك بدلاً من ذلك نسخ القالب <code>shared/thesis-profile-template.md</code> وتعبئته بنفسك. وتعتمد عليه ضوابط النزاهة وحماية البيانات.</p>
+  <table>
+    <thead><tr><th style="width:30%">الحقل</th><th style="width:33%">ماذا تكتب</th><th>لماذا يهم</th></tr></thead>
+    <tbody>
+      <tr><td><code>title</code> <code>degree</code> <code>field</code> <code>university</code> <code>supervisor</code></td><td>بيانات الرسالة الأساسية</td><td>توجيه المقترحات وأمثلة المراجع</td></tr>
+      <tr><td><code>thesis_language</code></td><td><code>ar</code> أو <code>en</code></td><td>لغة المخرجات، وترتيب قائمة المراجع ثنائية اللغة</td></tr>
+      <tr><td><code>citation_style</code></td><td><code>APA7</code> أو <code>Chicago-AD</code> أو <code>IEEE</code> أو <code>Vancouver</code></td><td>نمط التوثيق في كل المهارات</td></tr>
+      <tr><td><code>deadline</code></td><td>التاريخ بصيغة 2027-09-30</td><td>الخطة الزمنية العكسية</td></tr>
+      <tr><td><code>likert_bands</code></td><td>5 أو 3، أو قاعدة جامعتك مع مصدرها</td><td>تفسير متوسطات المقاييس</td></tr>
+      <tr><td><code>ai_policy</code></td><td><code>allowed-with-disclosure</code> أو <code>editing-only</code> أو <code>prohibited</code> أو <code>unknown</code></td><td>يحدد ما يُسمح لـ Claude بكتابته أو تحريره</td></tr>
+      <tr><td><code>ethics_ai_processing</code></td><td><code>yes</code> أو <code>no</code> أو <code>unknown</code></td><td>هل تغطي الموافقة الأخلاقية معالجة البيانات بالذكاء الاصطناعي؟</td></tr>
+      <tr><td><code>data_deidentified</code></td><td><code>yes</code> أو <code>no</code> أو <code>unknown</code></td><td>هل نُزعت من ملفات البيانات الأسماء والأرقام المعرِّفة؟</td></tr>
+      <tr><td>قسم «عينة الكتابة» (اختياري)</td><td>500–1000 كلمة كتبتها بنفسك دون ذكاء اصطناعي</td><td>تُكتب نصوصك وتُحرَّر بأسلوبك؛ تُستخدم للأسلوب فقط ولا يُعاد استخدامها محتوى</td></tr>
+    </tbody>
+  </table>
+  <p>وتحت الحقول أقسام تملؤها بالتدريج: أسئلة البحث، والفرضيات، والتصميم، وجدول الفصول بعدد الكلمات المستهدف وحالة كل فصل («لم يبدأ» أو «قيد العمل» أو «منجز»)، وملاحظات المشرف. ومن جدول الفصول تحدد «أين أنا في رسالتي؟» مرحلتك، فحدّثه كلما أنهيت فصلاً.</p>
+<div class="avoid">  <h3>جدول المصطلحات</h3>
+  <p>القسم الأخير من الملف فيه ثلاثة أعمدة: المصطلح الإنجليزي، والمقابل العربي المعتمد، والبدائل المرفوضة مفصولة بفواصل. يستخدم سكربت فحص المصطلحات هذا الجدول للكشف عن أي بديل مرفوض في فصولك، بكل صيغه: المفرد والجمع، ومع «ال» ودونها.</p>
+  <table class="tight">
+    <thead><tr><th>English</th><th>العربية المعتمدة</th><th>بدائل مرفوضة</th></tr></thead>
+    <tbody>
+      <tr><td dir="ltr" style="text-align:right">Questionnaire</td><td class="k">الاستبانة</td><td>الاستبيان، الإستبانة</td></tr>
+      <tr><td dir="ltr" style="text-align:right">Assessment literacy</td><td class="k">الثقافة التقويمية</td><td>المعرفة التقويمية، الوعي التقويمي</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout stop"><span class="t">قاعدة مهمة</span>
+    <p>إذا لم تعرف قيمة حقل من حقول النزاهة الثلاثة، فاتركها <code>unknown</code>. لا تكتب <code>yes</code> تخميناً؛ فالحزمة تعامل <code>unknown</code> بحذر، وتسألك قبل أي خطوة حساسة.</p></div>
+</section>
+<section class="chapter" id="ch8">
+  <div class="chapter-head"><div class="ring"></div><div class="num">08</div>
+    <div class="kicker">الفصل الثامن · جديد في 1.3.0</div><h1 class="chapter-title">كيف أبني مراجعة شاملة للدراسات السابقة، ومتى أكون جاهزاً للمنهجية؟</h1>
     <p>هذه المرحلة تحوّل «قرأت كثيراً» إلى «أستطيع الدفاع عن كل قرار منهجي».</p></div>
-  <p>ناتج المرحلة مجلد واحد اسمه <b>ملف الأدبيات</b> يضم: الدراسات التي وُجدت بطريقة منهجية وتُحقّق منها وقُيّمت جودتها، والأدوات المتاحة لقياس متغيراتك، وأحجام الأثر لحساب العينة، والفجوات موثقة بالبحث الذي أثبتها، ومرشحاً لكل قرار منهجي. ابدأ بعبارة مثل: «أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية».</p>
+<p>ناتج المرحلة مجلد واحد اسمه <b>ملف الأدبيات</b> يضم: الدراسات التي وُجدت بطريقة منهجية وتُحقّق منها وقُيّمت جودتها، والأدوات المتاحة لقياس متغيراتك، وأحجام الأثر لحساب العينة، والفجوات موثقة بالبحث الذي أثبتها، ومرشحاً لكل قرار منهجي. ابدأ بعبارة مثل: «أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية».</p>
   <div class="figure">
   <svg viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg" font-family="Tajawal">
     <defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00687A"/></marker></defs>
@@ -397,13 +407,11 @@ python tests/triggering/check_routing.py</pre>
     <div class="callout" style="margin:0"><span class="t">حين تصل إلى «جاهز»</span><p>تقرأ مهارة المنهجية ثلاثة ملفات من مجلدك: حزمة الانتقال، وجرد الأدوات، وأحجام الأثر. فيبدأ حساب العينة من قيمة مستندة إلى دراسات سابقة لا من أعراف Cohen، ويبدأ بناء الأداة بتكييف أداة موجودة.</p></div>
   </div>
 </section>
-
-<!-- ================= 7 ================= -->
-<section class="chapter" id="ch7">
-  <div class="chapter-head"><div class="ring"></div><div class="num">07</div>
-    <div class="kicker">الفصل السابع</div><h1 class="chapter-title">ضوابط النزاهة: ماذا تتوقع من الحزمة</h1>
+<section class="chapter" id="ch9">
+  <div class="chapter-head"><div class="ring"></div><div class="num">09</div>
+    <div class="kicker">الفصل التاسع</div><h1 class="chapter-title">ماذا ستسمح لي الحزمة، وماذا سترفض؟</h1>
     <p>ستسألك الحزمة أحياناً قبل أن تعمل، وقد ترفض بعض الطلبات. هذا سلوك مقصود يحميك من أخطاء قد تُحسب عليك في المناقشة.</p></div>
-  <p>تقوم الضوابط على 11 قاعدة في <code>shared/integrity-rules.md</code>، وأهمها لك ما يلي.</p>
+<p>تقوم الضوابط على 11 قاعدة في <code>shared/integrity-rules.md</code>، وأهمها لك ما يلي.</p>
   <h2>ما تسمح به كل سياسة جامعية</h2>
   <p>يقرأ Claude الحقل <code>ai_policy</code> من ملف تعريف أطروحتك، ويتصرف وفق هذا الجدول:</p>
   <table>
@@ -464,13 +472,11 @@ python tests/triggering/check_routing.py</pre>
   </table>
   <div class="callout stop"><span class="t">قاعدة</span><p>لا تنقل إلى رسالتك ادعاءً موسوماً بـ [غير متحقق] قبل أن تتحقق منه بنفسك.</p></div>
 </section>
-
-<!-- ================= 8 (new in 1.4.0) ================= -->
-<section class="chapter" id="ch8">
-  <div class="chapter-head"><div class="ring"></div><div class="num">08</div>
-    <div class="kicker">الفصل الثامن · جديد في 1.4.0</div><h1 class="chapter-title">الكتابة الطبيعية: ما تفعله الحزمة وما لا تفعله</h1>
-    <p>الهدف جودة الكتابة وصوتك أنت، لا الإفلات من الكشف.</p></div>
-  <p>تكتب الحزمة وتحرّر بأسلوب أكاديمي دقيق وطبيعي، خالٍ من الحشو والقوالب الجاهزة والتراكيب المترجمة. فكثير مما يميّز النص المولّد آلياً عيوب أسلوبية في الأصل، يعاقب عليها المحكّم أياً كان كاتب النص: المبالغة، والنسبة المبهمة، والافتتاحيات المحفوظة، والإيقاع الرتيب.</p>
+<section class="chapter" id="ch10">
+  <div class="chapter-head"><div class="ring"></div><div class="num">10</div>
+    <div class="kicker">الفصل العاشر · جديد في 1.4.0</div><h1 class="chapter-title">كيف أحسّن أسلوبي بصوتي أنا؟</h1>
+    <p>الكتابة الطبيعية: الهدف جودة الكتابة وصوتك أنت، لا الإفلات من الكشف.</p></div>
+<p>تكتب الحزمة وتحرّر بأسلوب أكاديمي دقيق وطبيعي، خالٍ من الحشو والقوالب الجاهزة والتراكيب المترجمة. فكثير مما يميّز النص المولّد آلياً عيوب أسلوبية في الأصل، يعاقب عليها المحكّم أياً كان كاتب النص: المبالغة، والنسبة المبهمة، والافتتاحيات المحفوظة، والإيقاع الرتيب.</p>
 
   <h2>مثال من نص طالب</h2>
   <div class="grid2">
@@ -520,13 +526,11 @@ python skills/phd-language/scripts/text_lint.py compare "original.docx" "edited.
   <div class="callout warn"><span class="t">تنبيه</span>
     <p>لا يضمن الأسلوب الطبيعي أي نتيجة أمام الكاشفات، في أي اتجاه؛ فقد يُوسم نص بشري خالص بأنه آلي. ودفاعك الحقيقي أن النص مبني على مادتك، ويعكس صوتك، وأنك أفصحت وفق سياسة جامعتك. والقائمة العربية في الكتالوج اجتهاد تحريري من الحزمة مبني على أعراف الكتابة الأكاديمية العربية، إذ لم نجد دراسة منشورة لعلامات النص المولّد بالعربية نستند إليها. أما القائمة الإنجليزية فمستمدة من دليل ويكيبيديا «Signs of AI writing».</p></div>
 </section>
-
-<!-- ================= 9 ================= -->
-<section class="chapter" id="ch9">
-  <div class="chapter-head"><div class="ring"></div><div class="num">09</div>
-    <div class="kicker">الفصل التاسع</div><h1 class="chapter-title">بيانات المشاركين: مساران</h1>
+<section class="chapter" id="ch11">
+  <div class="chapter-head"><div class="ring"></div><div class="num">11</div>
+    <div class="kicker">الفصل الحادي عشر</div><h1 class="chapter-title">كيف أتعامل مع بيانات المشاركين؟</h1>
     <p>لن يفتح Claude ملف بيانات مشاركين قبل تأكيد أمرين: أن الموافقة الأخلاقية تغطي المعالجة بالذكاء الاصطناعي، وأن البيانات منزوعة الهوية.</p></div>
-  <div class="figure">
+<div class="figure">
   <svg viewBox="0 0 700 176" xmlns="http://www.w3.org/2000/svg" font-family="Tajawal">
     <defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00687A"/></marker></defs>
     <rect x="420" y="42" width="258" height="92" rx="14" fill="#E8F6F9" stroke="#009BB7" stroke-width="1.5"/>
@@ -578,12 +582,37 @@ python skills/phd-language/scripts/text_lint.py compare "original.docx" "edited.
 <pre>python skills/phd-analysis/scripts/apa_stats.py "C:\Users\me\thesis\data.csv" ttest --dv score --group gender --lang ar</pre>
   <div class="callout"><span class="t">حماية افتراضية</span><p>حين يتوقف السكربت بسبب خلايا غير صالحة، يطبع أرقام الصفوف فقط ويخفي قيم الخلايا. الخيار <code>--show-values</code> يعرضها، فاستخدمه على شاشتك وحدك ولا تلصق مخرجاته. التفاصيل الكاملة في <code>shared/local-run-guide.md</code>.</p></div>
 </section>
+<section class="chapter" id="ch12">
+  <div class="chapter-head"><div class="ring"></div><div class="num">12</div>
+    <div class="kicker">الفصل الثاني عشر · للاستخدام المحلي وللمشرفين</div><h1 class="chapter-title">كيف أشغّل السكربتات على جهازي؟</h1>
+    <p>للاستخدام المحلي وللمشرفين: التثبيت على جهازك، والتحقق من سلامته، ثم دليل السكربتات الأربعة عشر.</p></div>
+<h2 id="ch12-install">التثبيت على جهازك</h2>
+  <ol class="steps">
+    <li>ثبّت Python 3.10 أو أحدث من python.org. في Windows اختر «Add Python to PATH» أثناء التثبيت.</li>
+    <li>نزّل ملف الحزمة، وغيّر امتداده من <code>.plugin</code> إلى <code>.zip</code>، ثم فكّ ضغطه في مجلد. أو انسخ المستودع من GitHub.</li>
+    <li>افتح الطرفية (Terminal أو PowerShell) داخل المجلد، وشغّل:
+<pre>python -m pip install -r requirements.txt</pre></li>
+    <li>لإعادة إنتاج النتائج بالإصدارات نفسها التي اختُبرت عليها الحزمة، استخدم بدلاً منه <code>requirements-lock.txt</code>.</li>
+    <li>لحزم التحليل المتقدم الاختيارية (التحليل العاملي، النمذجة البنائية، الرسوم البيانية)، استخدم <code>requirements-advanced.txt</code>. الملف يبيّن أي حزمه جُرّبت مع الحزمة وأيها لم يُجرَّب.</li>
+  </ol>
+  <p class="small">في بعض الأجهزة يُكتب <code>python3</code> بدل <code>python</code>.</p>
 
-<!-- ================= 9 ================= -->
-<section class="chapter" id="ch10">
-  <div class="chapter-head"><div class="ring"></div><div class="num">10</div>
-    <div class="kicker">الفصل العاشر</div><h1 class="chapter-title">دليل السكربتات الثلاثة عشر</h1>
-    <p>يشغّلها Claude نيابةً عنك في مسار الرفع، وتشغّلها أنت على جهازك في المسار المحلي. كل الأوامر تُكتب من مجلد الحزمة، والمسارات بين علامتي التنصيص مسارات ملفاتك.</p></div>
+  <div class="avoid"><h2>تحقّق من سلامة التثبيت</h2>
+  <p>شغّل من مجلد الحزمة:</p>
+<pre>python tests/run_all.py
+python tests/triggering/check_routing.py</pre>
+  <table>
+    <thead><tr><th>الأمر</th><th>النتيجة المطلوبة</th><th>ما يعنيه</th></tr></thead>
+    <tbody>
+      <tr><td><code>tests/run_all.py</code></td><td><code>408 passed, 0 failed</code> (قد يظهر بجانبه <code>skipped</code> لاختبارات تحتاج مكتبات اختيارية)</td><td>السكربتات الأربعة عشر تعطي على جهازك النتائج نفسها التي حُسبت باستقلال عن الحزمة</td></tr>
+      <tr><td><code>check_routing.py</code></td><td><code>75 passed, 0 failed</code></td><td>أوصاف المهارات لا تتنازع الطلبات</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="t">إن ظهر أي FAIL</span>
+    <p>شغّل <code>python tests/run_all.py -v</code> لعرض التفاصيل، وتحقق أولاً من إصدارات المكتبات في سطر <code>Environment</code> بمقارنتها بملف <code>requirements-lock.txt</code>.</p></div>
+  <h2 id="ch12-scripts">السكربتات الأربعة عشر</h2>
+  <p>يشغّلها Claude نيابةً عنك في مسار الرفع، وتشغّلها أنت على جهازك في المسار المحلي. كل الأوامر تُكتب من مجلد الحزمة، والمسارات بين علامتي التنصيص مسارات ملفاتك.</p>
+
 
   <div class="script"><h3>1 · التحليل الإحصائي <span class="fn">apa_stats.py</span></h3>
   <p>ابدأ دائماً بالأمر <code>inspect</code>، ثم الثبات، ثم الإحصاء الوصفي، ثم الاختبارات.</p>
@@ -593,7 +622,12 @@ python skills/phd-analysis/scripts/apa_stats.py "data.csv" describe --cols d1 d2
 python skills/phd-analysis/scripts/apa_stats.py "data.csv" ttest --dv score --group gender
 python skills/phd-analysis/scripts/apa_stats.py "data.csv" anova --dv score --group experience
 python skills/phd-analysis/scripts/apa_stats.py "data.csv" ancova --dv post --group group --covariate pre</pre>
-  <p>مع <code>--lang ar</code> تظهر عناوين الجداول بالعربية (جديد في 1.7.0): المتوسط الحسابي (M)، والانحراف المعياري (SD)، والفقرة، والمتغير المستقل… وتبقى الرموز الإحصائية كما في APA. وإن كانت رسالتك بالإنجليزية فأضف <code>--en-columns</code>.</p></div>
+  <p>مع <code>--lang ar</code> تظهر عناوين الجداول بالعربية (جديد في 1.7.0): المتوسط الحسابي (M)، والانحراف المعياري (SD)، والفقرة، والمتغير المستقل… وتبقى الرموز الإحصائية كما في APA. وإن كانت رسالتك بالإنجليزية فأضف <code>--en-columns</code>.</p>
+  <h3 id="ch12-docx">جداول النتائج في Word <span class="chip">جديد في 1.8.0</span></h3>
+  <p>أضف <code>--docx</code> واسم ملف إلى أي تحليل، فيكتب السكربت مع مخرجاته المعتادة ملف Word فيه الجدول بتنسيق APA 7: رقم الجدول بخط عريض، والعنوان مائلاً تحته، وخطوط أفقية فقط (أعلى الجدول وتحت صف العناوين وأسفله)، والملاحظة تحته تبدأ بـ «ملاحظة.». ومع <code>--lang ar</code> يكون الملف والجدول من اليمين لليسار، والأرقام بالأرقام الغربية (0–9)، والرموز الإحصائية مائلة.</p>
+<pre>python skills/phd-analysis/scripts/apa_stats.py "data.csv" ttest --dv score --group gender --lang ar --docx "results_t.docx"
+python skills/phd-analysis/scripts/apa_stats.py "data.csv" corr --cols a b c --lang ar --docx "correlations.docx" --docx-font "Sakkal Majalla"</pre>
+  <p>كل رقم في ملف Word طبعه التحليل نفسه (تتحقق الاختبارات من ذلك)، فلا يختلف الملف عما تراه في المحادثة. ويحتاج إلى مكتبة <code>python-docx</code> (ضمن <code>requirements.txt</code>)؛ وبدونها يتوقف السكربت ويطبع أمر تثبيتها. راجع الجدول بعد ذلك على قالب جامعتك: نوع الخط وحجمه وعرض الجدول.</p></div>
   <table class="tight">
     <thead><tr><th style="width:26%">الأمر</th><th>الاستخدام</th></tr></thead>
     <tbody>
@@ -605,7 +639,7 @@ python skills/phd-analysis/scripts/apa_stats.py "data.csv" ancova --dv post --gr
       <tr><td><code>anova</code></td><td>تحليل التباين الأحادي، وWelch وGames–Howell عند عدم تجانس التباين، وإلا Tukey</td></tr>
       <tr><td><code>ancova</code></td><td>تحليل التباين المصاحب مع فحص تجانس الميل والمتوسطات المعدّلة</td></tr>
       <tr><td><code>mannwhitney</code> <code>wilcoxon</code> <code>kruskal</code></td><td>البدائل اللامعلمية</td></tr>
-      <tr><td><code>corr</code> <code>chisq</code> <code>regression</code></td><td>الارتباط، ومربع كاي، والانحدار المتعدد</td></tr>
+      <tr><td><code>corr</code> <code>chisq</code> <code>regression</code></td><td>الارتباط (مصفوفة APA في Word)، ومربع كاي، والانحدار المتعدد</td></tr>
     </tbody>
   </table>
   <div class="callout"><span class="t">قراءة المخرجات: كل تحليل يطبع ثلاثة أشياء</span>
@@ -614,7 +648,7 @@ python skills/phd-analysis/scripts/apa_stats.py "data.csv" ancova --dv post --gr
       <li>سطر يبدأ بـ <code>APA:</code> جاهز للنقل إلى فصل النتائج.</li>
       <li>سطر <code>Environment</code> بإصدارات المكتبات، تذكره في الملحق لإعادة إنتاج النتائج.</li>
     </ol>
-    <p class="small" style="margin-top:1.5mm">خيار <code>--lang ar</code> يعرّب العناوين والملاحظات وسطور APA، لكن أسماء أعمدة الجداول تبقى بالإنجليزية.</p></div>
+    <p class="small" style="margin-top:1.5mm">خيار <code>--lang ar</code> يعرّب العناوين والملاحظات وأسماء أعمدة الجداول؛ وتبقى الرموز الإحصائية وسطر APA كما في الأسلوب.</p></div>
 
   <div class="script"><h3>2 · حجم العينة <span class="fn">sample_size.py</span></h3>
   <p>النسب تُكتب كسوراً عشرية، مثل <code>0.05</code> لا <code>5</code>.</p>
@@ -709,7 +743,7 @@ python skills/phd-review/scripts/ref_exists.py "library.bib" --save-fixtures res
 python skills/phd-analysis/scripts/qual_exchange.py import-coded --in qualcoder_codes.csv --out-dir qual_out --approach reflexive</pre>
   <p><code>export-codebook</code> يحوّل دليل الترميز (المحاور والرموز وتعريفاتها) إلى ملف REFI-QDA بامتداد <code>.qdc</code> تستورده برامج QualCoder وNVivo وATLAS.ti وMAXQDA. و<code>import-coded</code> يقرأ تصدير «Report codes» من QualCoder ويُخرج تكرار الرموز، ومصفوفة المحاور × المشاركين (حضور أو غياب فقط في التحليل الموضوعي التأملي)، والاقتباسات. ويحذف أعمدة المرمّز والمذكرات والمتغيرات، وينبّه إن وجد بريداً أو رقم هاتف أو اسماً يشبه الاسم الحقيقي. صدّر من QualCoder بأسماء مستعارة دائماً.</p></div>
 
-  <div class="script" id="ch10-meta"><h3>13 · التحليل البعدي <span class="fn">meta_analysis.py</span> <span class="chip">جديد في 1.7.0</span></h3>
+  <div class="script" id="ch12-meta"><h3>13 · التحليل البعدي <span class="fn">meta_analysis.py</span> <span class="chip">جديد في 1.7.0</span></h3>
 <pre>python $S/meta_analysis.py --in effects.csv --outcome literacy --dossier literature
 python $S/meta_analysis.py --in effects.csv --outcome literacy --hksj --plots figs --lang ar
 python $S/meta_analysis.py --in my_effects.csv --effect yi --var vi --transform exp</pre>
@@ -728,7 +762,14 @@ python $S/meta_analysis.py --in my_effects.csv --effect yi --var vi --transform 
   </table>
   <p>ويتوقف بدل أن يخمّن: إذا نقص تباين دراسة، أو اختلطت نتائج مختلفة دون <code>--outcome</code>، أو جاء أثران من دراسة واحدة، أو اختلط dz من تصميم قبلي–بعدي مع d، أو كان اتجاه الأثر مجهولاً. ولا يقدّر تبايناً ناقصاً أبداً. وتطابقت نتائجه مع القيم المنشورة في توثيق حزمة metafor لبيانات لقاح BCG. أما الحكم على جدوى الدمج ومعنى التباين وأثر جودة الدراسات فقرارك أنت ومشرفك.</p></div>
 
-  <h2 id="ch10-bridges">جسور إلى أدوات بحثية مفتوحة <span class="chip">جديد في 1.6.0</span></h2>
+  <div class="script" id="ch12-status"><h3>14 · أين أنا في رسالتي؟ <span class="fn">thesis_status.py</span> <span class="chip">جديد في 1.8.0</span></h3>
+<pre>python skills/phd-planning/scripts/thesis_status.py "C:\Users\me\thesis"
+python skills/phd-planning/scripts/thesis_status.py "C:\Users\me\thesis" --save
+python skills/phd-planning/scripts/thesis_status.py "C:\Users\me\thesis" --lang en</pre>
+  <p>يقرأ مجلد رسالتك: ملف التعريف (العنوان، والتخصص، وأسئلة البحث، والتصميم، وجدول الفصول بحالاتها)، وملف الأدبيات إن وُجد في المجلد أو تحته بمستويين فيحكم بجاهزيته، وأسماء ملفات البيانات فقط. ولا يفتح ملف بيانات أبداً (القاعدة R9). ثم يحدد المرحلة من الثماني، وما ينقصها، والمهارة التالية، وعبارة تنسخها إلى Claude، والأيام المتبقية إن كتبت موعداً نهائياً. ويكتب <code>--save</code> النتيجة في <code>thesis-status.md</code> داخل المجلد.</p>
+  <p>وحين يتناقض جدول الفصول، كفصل نتائج منجز وأدبيات لم تبدأ، أو حين يغيب الجدول، لا يحكم: يقول «لا أستطيع تحديد المرحلة من الملفات» ويطرح سؤالاً واحداً. والنتيجة اقتراح من الملفات، لا حكم على جودة عملك.</p></div>
+
+  <h2 id="ch12-bridges">جسور إلى أدوات بحثية مفتوحة <span class="chip">جديد في 1.6.0</span></h2>
   <p>لا تُثبَّت هذه الأدوات مع الحزمة. الحزمة تكتب الملف الذي تستورده الأداة، وتقرأ الملف الذي تصدّره، فتبقى قراراتك موثّقة في ملف الأدبيات أو ملف التحليل. والتراخيص وما أُخذ من كل مشروع في <code>ATTRIBUTIONS.md</code>.</p>
   <table>
     <thead><tr><th style="width:20%">الأداة</th><th style="width:40%">ما تفعله الحزمة معها</th><th>ما يلزمك</th></tr></thead>
@@ -741,13 +782,11 @@ python $S/meta_analysis.py --in my_effects.csv --effect yi --var vi --transform 
     </tbody>
   </table>
 </section>
-
-<!-- ================= 10 ================= -->
-<section class="chapter" id="ch11">
-  <div class="chapter-head"><div class="ring"></div><div class="num">11</div>
-    <div class="kicker">الفصل الحادي عشر</div><h1 class="chapter-title">استكشاف الأخطاء</h1>
+<section class="chapter" id="ch13">
+  <div class="chapter-head"><div class="ring"></div><div class="num">13</div>
+    <div class="kicker">الفصل الثالث عشر</div><h1 class="chapter-title">ماذا تعني رسالة STOP، وكيف أصلحها؟</h1>
     <p>حين يجد سكربت مشكلة في بياناتك لا يتجاهلها، بل يتوقف برسالة تبدأ بـ STOP. فالتحليل الذي يكتمل ببيانات خاطئة أخطر من التحليل الذي يتوقف.</p></div>
-  <table class="tight">
+<table class="tight">
     <thead><tr><th style="width:27%">الرسالة (مختصرة)</th><th style="width:30%">السبب</th><th>الحل</th></tr></thead>
     <tbody>
       <tr><td><code>non-numeric value(s)</code></td><td>خلية نصية في عمود رقمي، مثل «غائب»</td><td>صحّح الصف المذكور أو أعد ترميزه. وإن كانت قيمة مفقودة حقاً، فأعد التشغيل مع <code>--allow-coerce</code> واذكر ذلك في رسالتك</td></tr>
@@ -767,6 +806,9 @@ python $S/meta_analysis.py --in my_effects.csv --effect yi --var vi --transform 
       <tr><td><code>UNREACHABLE</code> في <code>ref_exists.py</code></td><td>انقطاع، أو حدّ الطلبات في Semantic Scholar دون مفتاح</td><td>أعد التشغيل بعد دقائق، أو اضبط <code>SEMANTIC_SCHOLAR_API_KEY</code></td></tr>
       <tr><td><code>CAMeL Tools not used</code></td><td>الوحدة أو بياناتها غير مثبّتة</td><td>ليس خطأ: استُخدمت القواعد المدمجة. ثبّتها وفق <code>shared/local-run-guide.md</code> إن أردت</td></tr>
       <tr><td><code>not a QualCoder export</code></td><td>ملف CSV لا يحمل أعمدة تصدير «Report codes»</td><td>صدّر من QualCoder تقرير الرموز (Report codes) بصيغة CSV، لا ملفاً آخر</td></tr>
+      <tr><td><code>--docx needs python-docx</code></td><td>مكتبة Word غير مثبتة على جهازك</td><td>شغّل <code>pip install python-docx</code> أو <code>pip install -r requirements.txt</code>، ثم أعد الأمر</td></tr>
+      <tr><td><code>--docx needs a file name ending in .docx</code></td><td>اسم ملف Word بغير امتداد <code>.docx</code></td><td>اكتب الاسم مثل <code>"results.docx"</code></td></tr>
+      <tr><td><code>folder not found</code> في <code>thesis_status.py</code></td><td>مسار مجلد الرسالة غير صحيح</td><td>انسخ مسار المجلد كاملاً وضعه بين علامتي تنصيص</td></tr>
       <tr><td><code>round 1 needs seeds</code></td><td>تتبّع الاستشهادات قبل إدراج أي دراسة</td><td>أكمل فرز نتائج البحث أولاً، ثم ابدأ الجولة الأولى</td></tr>
     </tbody>
   </table>
@@ -775,23 +817,22 @@ python $S/meta_analysis.py --in my_effects.csv --effect yi --var vi --transform 
   <div class="grid2">
     <div class="card"><h4>لماذا يسألني Claude عن سياسة جامعتي في كل مرة؟</h4><p style="margin:0;font-size:9.6pt">لأن الحقل <code>ai_policy</code> في ملف تعريف أطروحتك قيمته <code>unknown</code>، أو لأن الملف غير مرفق بالمحادثة. أكمل الحقل وأرفق الملف.</p></div>
     <div class="card"><h4>لماذا أعطاني هيكلاً وأسئلة بدل الفصل؟</h4><p style="margin:0;font-size:9.6pt">لأنك لم ترفق مادة يبني عليها. أجب عن الأسئلة أو أرفق ملاحظاتك، ثم اطلب الصياغة.</p></div>
-    <div class="card"><h4>لماذا رفض تحليل ملف بياناتي؟</h4><p style="margin:0;font-size:9.6pt">لأنه لم يتأكد من الموافقة الأخلاقية ونزع الهوية. اختر أحد المسارين في الفصل التاسع.</p></div>
+    <div class="card"><h4>لماذا رفض تحليل ملف بياناتي؟</h4><p style="margin:0;font-size:9.6pt">لأنه لم يتأكد من الموافقة الأخلاقية ونزع الهوية. اختر أحد المسارين في الفصل الحادي عشر.</p></div>
     <div class="card"><h4>ذهب طلبي إلى مهارة غير متوقعة</h4><p style="margin:0;font-size:9.6pt">أعد الصياغة بإحدى صياغات خريطة المهارات، أو استدعِ المهارة باسمها مباشرة، مثل <code>/phd-review</code>.</p></div>
   </div>
 </section>
-
-<!-- ================= 11 ================= -->
-<section class="chapter" id="ch12">
-  <div class="chapter-head"><div class="ring"></div><div class="num">12</div>
-    <div class="kicker">الفصل الثاني عشر</div><h1 class="chapter-title">حدود الحزمة ومتى تستشير مشرفك</h1>
-    <p>الحزمة أداة مساعدة، وليست بديلاً عن مشرفك ولا عن دليل جامعتك. هذه حدودها المعلنة في الإصدار 1.7.0.</p></div>
-  <table>
+<section class="chapter" id="ch14">
+  <div class="chapter-head"><div class="ring"></div><div class="num">14</div>
+    <div class="kicker">الفصل الرابع عشر</div><h1 class="chapter-title">ما حدود الحزمة، ومتى أرجع إلى مشرفي؟</h1>
+    <p>الحزمة أداة مساعدة، وليست بديلاً عن مشرفك ولا عن دليل جامعتك. هذه حدودها المعلنة في الإصدار 1.8.0.</p></div>
+<table>
     <thead><tr><th style="width:52%">الحدّ</th><th>ماذا تفعل</th></tr></thead>
     <tbody>
       <tr><td>أعراف مضمّنة قد تخالف جامعتك: فئات ليكرت، بنية الفصول الخمسة، صياغة الفرضيات، نمط التوثيق</td><td>قواعد جامعتك تتقدم دائماً. سجّلها في ملف التعريف</td></tr>
       <tr><td>السكربتات لا تغطي التحليل العاملي والنمذجة البنائية وثبات القياس والنماذج متعددة المستويات</td><td>ينفذها Claude بكود مباشر، وراجع نتائجها مع مختص في الإحصاء</td></tr>
       <tr><td>التحليل البعدي في الحزمة لنتيجة واحدة ودراسات مستقلة: لا تحليل للمجموعات الفرعية ولا انحدار بعدي ولا نماذج للآثار المتداخلة</td><td>لهذه استخدم R metafor مع مختص في الإحصاء</td></tr>
-      <tr><td>تنسيق الرسالة وفق قالب الجامعة خارج النطاق</td><td>استخدم قالب جامعتك</td></tr>
+      <tr><td>تنسيق الرسالة كاملة وفق قالب الجامعة خارج النطاق. وجداول Word من <code>--docx</code> تتبع APA 7 العام لا قالب جامعتك، وجُرّبت في Microsoft Word وحده</td><td>استخدم قالب جامعتك، وراجع الخط وحجمه وعرض الجدول</td></tr>
+      <tr><td>«أين أنا في رسالتي؟» تبني حكمها على ملف التعريف وأسماء الملفات؛ ولا تقرأ فصولك ولا تقيس جودتها</td><td>حدّث جدول الفصول في ملف التعريف، وعامل النتيجة اقتراحاً تناقشه مع مشرفك</td></tr>
       <tr><td>ببليوغرافيا biblatex العربية جُرّبت بالتجميع الفعلي بنمط <code>authoryear</code> فقط، لا بنمط <code>apa</code></td><td>اكتب أسماء المؤلفين العرب بفاصلة لاتينية («الحارثي, سالم»)، واستخدم الملف <code>arabic-kit.lbx</code>، وجرّب عيّنة قبل الاعتماد</td></tr>
       <tr><td>السنة الهجرية تُطابق بسنتين ميلاديتين تقريباً، والتقويمات تختلف بيوم أو يومين قبل 1420هـ</td><td>وحّد التقويم في رسالتك، وتأكد من الطبعة بنفسك</td></tr>
       <tr><td>مطابقة المراجع تعتمد على اسم المؤلف الأول والسنة</td><td>عامل النتائج قائمة فحص تراجعها بنفسك، لا حكماً نهائياً</td></tr>
@@ -805,7 +846,7 @@ python $S/meta_analysis.py --in my_effects.csv --effect yi --var vi --transform 
       <tr><td>الأسلوب الطبيعي لا يضمن أي نتيجة أمام كاشفات الذكاء الاصطناعي، في أي اتجاه</td><td>اكتب من مادتك، وأفصح وفق سياسة جامعتك؛ هذا ما يحميك</td></tr>
       <tr><td>فحوص <code>claims</code> و<code>xref</code> و<code>blind_check.py</code> تعتمد على قوائم عبارات وأنماط</td><td>قد يفوتها ما صيغ بغيرها، وقد تنبّه على عبارة سليمة في سياقها؛ احكم أنت</td></tr>
       <tr><td>جُرّبت الحزمة على Claude فقط</td><td>لا تفترض عملها على منصات أخرى</td></tr>
-      <tr><td>المراجعات المستقلة أجراها وكلاء ذكاء اصطناعي لا بشر</td><td>الحزمة لم تُجرَّب بعد مع طلبة حقيقيين؛ أبلغ عن أي سلوك غريب</td></tr>
+      <tr><td>المراجعات المستقلة وفحص سهولة هذا الدليل أجراها وكلاء ذكاء اصطناعي لا بشر</td><td>الحزمة لم تُجرَّب بعد مع طلبة حقيقيين؛ أبلغ عن أي سلوك غريب أو عبارة غير واضحة</td></tr>
     </tbody>
   </table>
   <h2>ارجع إلى مشرفك قبل أن تعتمد</h2>
@@ -820,13 +861,11 @@ python $S/meta_analysis.py --in my_effects.csv --effect yi --var vi --transform 
       <li>اختيار المجلة التي ستنشر فيها.</li></ul></div>
   </div>
 </section>
-
-<!-- ================= 12 ================= -->
-<section class="chapter" id="ch13">
-  <div class="chapter-head"><div class="ring"></div><div class="num">13</div>
-    <div class="kicker">ملحق</div><h1 class="chapter-title">مرجع سريع</h1>
-    <p>صفحتان تحتفظ بهما بجانبك: أهم ملفات الحزمة، وأكثر الطلبات استخداماً في كل مرحلة.</p></div>
-  <h2>أوامر المحادثة الأكثر استخداماً</h2>
+<section class="chapter" id="ch15">
+  <div class="chapter-head"><div class="ring"></div><div class="num">15</div>
+    <div class="kicker">ملحق</div><h1 class="chapter-title">مرجع سريع ومسرد المصطلحات</h1>
+    <p>صفحات تحتفظ بها بجانبك: أكثر الطلبات استخداماً، وأهم ملفات الحزمة، ومقابل كل مصطلح إنجليزي.</p></div>
+<h2>أوامر المحادثة الأكثر استخداماً</h2>
   <table class="tight">
     <thead><tr><th style="width:17%">المرحلة</th><th>اكتب</th></tr></thead>
     <tbody>
@@ -834,12 +873,12 @@ python $S/meta_analysis.py --in my_effects.csv --effect yi --var vi --transform 
       <tr><td class="k">الموضوع</td><td>«اقترح موضوعاً للأطروحة في [مجالك] بفجوة موثّقة»</td></tr>
       <tr><td class="k">الأدبيات</td><td>«أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية» · «هل أنا جاهز للمنهجية؟» · «ابحث عن دراسات سابقة حول [موضوعك] في آخر 5 سنوات»</td></tr>
       <tr><td class="k">المنهجية</td><td>«احسب حجم العينة لمجتمع [العدد] بنسبة استجابة [النسبة]»</td></tr>
-      <tr><td class="k">التحليل</td><td>«حلّل البيانات وفق أسئلة البحث» (بعد نزع الهوية) · «اكتب فصل النتائج» · «صدّر دليل الترميز إلى QualCoder»</td></tr>
+      <tr><td class="k">التحليل</td><td>«حلّل البيانات وفق أسئلة البحث» (بعد نزع الهوية) · «اكتب فصل النتائج» · «اجعل جداول APA في ملف Word» · «صدّر دليل الترميز إلى QualCoder»</td></tr>
       <tr><td class="k">التحليل البعدي</td><td>«أريد إجراء تحليل بعدي للدراسات» · «اجمع أحجام الأثر لنتيجة [اسمها]»</td></tr>
       <tr><td class="k">الكتابة</td><td>«صغ هذا القسم من نقاطي» · «اكتب فصل مناقشة النتائج من نتائجي»</td></tr>
       <tr><td class="k">المراجعة</td><td>«انقد الفصل الثاني كمحكّم» · «دقق المراجع في هذا الملف» · «تحقق من وجود المراجع» · «فحص ما قبل التسليم»</td></tr>
       <tr><td class="k">اللغة</td><td>«دقّق لغوياً» · «اجعل هذا الفصل طبيعياً وأقل آلية» · «ترجم المستخلص»</td></tr>
-      <tr><td class="k">التخطيط</td><td>«ماذا أنجز في أطروحتي هذا الأسبوع؟»</td></tr>
+      <tr><td class="k">التخطيط</td><td>«أين أنا في رسالتي؟» · «ماذا أنجز في أطروحتي هذا الأسبوع؟»</td></tr>
       <tr><td class="k">النشر والمناقشة</td><td>«جهّز النسخة المعمّاة للمجلة» · «جهّزني للمناقشة» · «ابدأ مناقشة تجريبية»</td></tr>
     </tbody>
   </table>
@@ -864,6 +903,13 @@ python $S/meta_analysis.py --in my_effects.csv --effect yi --var vi --transform 
       <tr><td><code>tests/</code></td><td>الاختبارات ومصادر القيم المتوقعة</td></tr>
     </tbody>
   </table>
+
+  <h2 id="ch15-glossary">مسرد المصطلحات</h2>
+  <p>المصطلحات الإنجليزية التي قد تقابلك في المحادثة أو في مخرجات السكربتات، بمقابلها العربي.</p>
+  <table class="tight">
+    <thead><tr><th style="width:27%">English</th><th style="width:25%">العربية</th><th>المعنى باختصار</th></tr></thead>
+    <tbody><tr><td dir="ltr" style="text-align:right">Skill</td><td class="k">مهارة</td><td>مجموعة تعليمات تضاف إلى Claude لمهمة محددة؛ في الحزمة تسع مهارات</td></tr><tr><td dir="ltr" style="text-align:right">Plugin</td><td class="k">حزمة / إضافة</td><td>ملف واحد يجمع المهارات والسكربتات، امتداده <code>.plugin</code></td></tr><tr><td dir="ltr" style="text-align:right">Script</td><td class="k">سكربت</td><td>برنامج صغير بلغة Python يحسب أو يفحص؛ في الحزمة أربعة عشر</td></tr><tr><td dir="ltr" style="text-align:right">Terminal / PowerShell</td><td class="k">الطرفية</td><td>النافذة التي تكتب فيها الأوامر على جهازك</td></tr><tr><td dir="ltr" style="text-align:right">Thesis profile</td><td class="k">ملف تعريف الأطروحة</td><td><code>thesis-profile.md</code>: بيانات رسالتك التي تقرؤها المهارات</td></tr><tr><td dir="ltr" style="text-align:right">De-identification</td><td class="k">نزع الهوية</td><td>حذف الأسماء والأرقام التي تعرّف المشاركين من ملف البيانات</td></tr><tr><td dir="ltr" style="text-align:right">Literature dossier</td><td class="k">ملف الأدبيات</td><td>مجلد يجمع بحثك في الدراسات السابقة وقراراتك فيها</td></tr><tr><td dir="ltr" style="text-align:right">Readiness gate</td><td class="k">بوابة الجاهزية</td><td>فحص من 13 معياراً يحكم: جاهز للمنهجية أو غير جاهز</td></tr><tr><td dir="ltr" style="text-align:right">Snowballing</td><td class="k">تتبّع الاستشهادات</td><td>البحث في مراجع الدراسات المشمولة ومن استشهد بها</td></tr><tr><td dir="ltr" style="text-align:right">PRISMA</td><td class="k">مخطط PRISMA</td><td>مخطط يبيّن عدد الدراسات في كل مرحلة من البحث والفرز</td></tr><tr><td dir="ltr" style="text-align:right">DOI</td><td class="k">المعرّف الرقمي للبحث</td><td>رقم ثابت لكل بحث منشور، يُتحقق به من وجوده</td></tr><tr><td dir="ltr" style="text-align:right">APA 7</td><td class="k">أسلوب APA، الإصدار السابع</td><td>أسلوب الجمعية الأمريكية لعلم النفس في التوثيق وعرض النتائج والجداول</td></tr><tr><td dir="ltr" style="text-align:right">Effect size</td><td class="k">حجم الأثر</td><td>مقدار الفرق أو العلاقة، لا مجرد وجودها (مثل d وr وη²)</td></tr><tr><td dir="ltr" style="text-align:right">p value</td><td class="k">قيمة الدلالة (p)</td><td>احتمال نتيجة بهذا الحجم لو لم يكن هناك فرق أو علاقة حقيقية</td></tr><tr><td dir="ltr" style="text-align:right">Confidence interval (CI)</td><td class="k">فاصل الثقة</td><td>مدى القيم المعقولة للتقدير، عادة 95%</td></tr><tr><td dir="ltr" style="text-align:right">Reliability (Cronbach's α)</td><td class="k">الثبات (ألفا كرونباخ)</td><td>اتساق فقرات المقياس فيما بينها</td></tr><tr><td dir="ltr" style="text-align:right">Welch's t test</td><td class="k">اختبار (ت) لـ Welch</td><td>اختبار (ت) لا يفترض تساوي التباين بين المجموعتين؛ الافتراضي في الحزمة</td></tr><tr><td dir="ltr" style="text-align:right">Likert bands</td><td class="k">فئات ليكرت</td><td>تقسيم المتوسط إلى مستويات مثل «متوسطة» و«مرتفعة»؛ عُرف يتبع قاعدة جامعتك</td></tr><tr><td dir="ltr" style="text-align:right">Meta-analysis</td><td class="k">التحليل البعدي</td><td>جمع أحجام الأثر من دراسات متعددة في تقدير واحد</td></tr><tr><td dir="ltr" style="text-align:right">Heterogeneity (I², τ²)</td><td class="k">التباين بين الدراسات</td><td>مقدار اختلاف نتائج الدراسات بعضها عن بعض</td></tr><tr><td dir="ltr" style="text-align:right">Routing</td><td class="k">التوجيه</td><td>اختيار Claude للمهارة المناسبة لطلبك</td></tr><tr><td dir="ltr" style="text-align:right">Fixtures</td><td class="k">استجابات محفوظة</td><td>نسخ محفوظة من ردود الفهارس، يعاد بها البحث كما جرى</td></tr><tr><td dir="ltr" style="text-align:right">REFI-QDA (.qdc)</td><td class="k">صيغة تبادل الترميز</td><td>صيغة مفتوحة تنقل دليل الترميز بين برامج التحليل النوعي</td></tr><tr><td dir="ltr" style="text-align:right">AI use log</td><td class="k">سجل استخدام الذكاء الاصطناعي</td><td>ملف تسجل فيه كل استعانة بأداة، ويُكتب منه بيان الإفصاح</td></tr><tr><td dir="ltr" style="text-align:right">Blind review</td><td class="k">التحكيم المعمّى</td><td>تحكيم لا يعرف فيه المحكّم اسم الباحث</td></tr><tr><td dir="ltr" style="text-align:right">Predatory journal</td><td class="k">مجلة مفترسة</td><td>مجلة تنشر مقابل المال دون تحكيم حقيقي</td></tr></tbody>
+  </table>
 </section>
 
 <!-- ================= BACK ================= -->
@@ -871,9 +917,9 @@ python $S/meta_analysis.py --in my_effects.csv --effect yi --var vi --transform 
   <div class="inner">
     <h2>اكتب رسالتك أنت، بأدوات تحترم نزاهتها</h2>
     <p>حزمة الباحث تساعدك على أن تبحث بمنهجية، وتحلّل بدقة، وتكتب من مادتك، وتتحقق قبل أن تعتمد. والقرار العلمي يبقى لك ولمشرفك.</p>
-    <p style="margin-top:8mm">ابدأ الآن: «ساعدني في إعداد ملف تعريف أطروحتي».</p>
+    <p style="margin-top:8mm">ابدأ الآن: «ساعدني في إعداد ملف تعريف أطروحتي»، ثم «أين أنا في رسالتي؟».</p>
   </div>
-  <div class="foot">حزمة الباحث لطلبة الدراسات العليا · الإصدار 1.7.0 · ديسمبر 2026 · ترخيص MIT<br>إعداد: بسام بن عبدالله أبو قصيدة · <span dir="ltr">https://bassamailab.xyz</span></div>
+  <div class="foot">حزمة الباحث لطلبة الدراسات العليا · الإصدار 1.8.0 · ديسمبر 2026 · ترخيص MIT<br>إعداد: بسام بن عبدالله أبو قصيدة · <span dir="ltr">https://bassamailab.xyz</span></div>
 </section>
 
 </body>
