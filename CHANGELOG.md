@@ -1,5 +1,46 @@
 # Changelog
 
+## 1.7.0 — 2026-12-11
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+**Meta-analysis, checked against R metafor; the 1.6.0 bridges tried with the real tools; three declared limits
+closed; automated tests on GitHub.**
+
+- **`meta_analysis.py`** (new, phd-literature): pools one outcome from the included studies. Fixed effect (inverse
+  variance) and random effects (REML by default, or DerSimonian–Laird), with an optional Hartung–Knapp–Sidik–Jonkman
+  correction. It reports Q, I², H² and τ² with Q-profile confidence intervals, a prediction interval (t with k−2 df,
+  or `--pi z` as metafor), study weights, leave-one-out, Egger's regression test when k ≥ 10, an APA sentence in
+  English or Arabic, and a reminder of PRISMA 2020 items 13 and 20. `--plots` draws forest and funnel plots (PNG and
+  SVG). It STOPs, and never guesses, on missing variances, dependent effects (repeated record ids), mixed outcomes,
+  f-based effects of unknown sign, paired and independent d together, and error rows. `--dossier` restricts the pool
+  to the studies included in the literature dossier.
+  Expected values are copied from the metafor 5.3-6 documentation for dat.bcg (13 trials) and dat.egger2001: estimates,
+  CIs, τ², I², the 13 leave-one-out rows, the prediction interval and the Egger test all match; DL and HKSJ match
+  statsmodels 0.15. Sources in `tests/fixtures/meta/README.md`.
+- **`effect_sizes.py batch`** now writes `var_d` and `var_g`, the sampling variances that meta-analysis needs.
+  Files written by earlier versions lack them; `meta_analysis.py` says so and asks for a re-run.
+- **Real tools for the 1.6.0 bridges** (`tests/fixtures/real/README.md`): ASReview LAB 3.1 was run and its own CSV
+  export read back (it has an unnamed first column, which the kit handles). The kit's Arabic codebook `.qdc` was
+  imported into QualCoder 4.0 by QualCoder's own, unmodified REFI-QDA importer: 2 categories and 4 codes, Arabic
+  intact, memos kept. Every `.qdc` in the tests is now validated against the official REFI-QDA `Codebook.xsd` (MIT).
+  Not done: a "Report codes" export from QualCoder's GUI, PaperQA2 (it needs an LLM key), NVivo/ATLAS.ti/MAXQDA.
+- **Hijri years** (`reference_audit.py`): a Hijri year in the text or the list («1440هـ») is matched with the
+  Gregorian years it overlaps (Umm al-Qura, 1343–1500 AH, 2-day margin), and listed in a new section [6]. Years
+  outside the table are named, not converted. The table was checked against ICU's `islamic-umalqura` calendar;
+  hijridate (MIT) is credited for the data.
+- **Arabic table headers** (`apa_stats.py --lang ar`): column headers are now Arabic with the statistical symbol kept,
+  e.g. «المتوسط الحسابي (M)». `--en-columns` keeps English headers.
+- **Arabic biblatex, compiled** (`phd-dissemination`): a bilingual biblatex setup is now compiled in CI with XeLaTeX and
+  biber (TeX Live 2025). The compile found four real problems, now fixed and documented in
+  `references/latex-arabic.md`: biblatex must load after polyglossia; Arabic author names need a Latin comma; biblatex
+  has no Arabic strings, so `assets/arabic-kit.lbx` supplies و، في، ص.; and csquotes gives «» quotes.
+  Tested with `style=authoryear` only.
+- **GitHub Actions** (`.github/workflows/tests.yml`): every push and pull request runs the four test suites on Ubuntu
+  and Windows with Python 3.10 and 3.12, `claude plugin validate`, and the Arabic LaTeX compile (its PDF is kept as an
+  artifact). `tests/check_frontmatter.py` (new) parses every skill's YAML header.
+- Routing: "meta-analysis" / «تحليل بعدي» now belong to phd-literature (77 routing cases).
+
 ## 1.6.0 — 2026-12-10
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz

@@ -2,7 +2,7 @@
 <html lang="ar">
 <head>
 <meta charset="utf-8">
-<title>دليل تشغيل حزمة الباحث لطلبة الدراسات العليا — الإصدار 1.6.0</title>
+<title>دليل تشغيل حزمة الباحث لطلبة الدراسات العليا — الإصدار 1.7.0</title>
 <link rel="stylesheet" href="style.css">
 <script>window.PagedConfig = { auto: true, after: () => { window.__pagedDone = true; } };</script>
 <script src="paged.polyfill.js"></script>
@@ -28,15 +28,15 @@
     <div class="eyebrow">دليل التشغيل · لطلبة الماجستير والدكتوراه</div>
     <h1>حزمة الباحث<br>لطلبة الدراسات العليا</h1>
     <div class="sub">مهارات Claude التي ترافقك من اختيار الموضوع حتى المناقشة والنشر، بالعربية والإنجليزية، بضوابط نزاهة بحثية وحماية لبيانات المشاركين.</div>
-    <div class="ver">الإصدار 1.6.0</div>
+    <div class="ver">الإصدار 1.7.0</div>
   </div>
   <div class="stats">
     <div><b>9</b><span>مهارات متخصصة</span></div>
-    <div><b>12</b><span>سكربت Python مختبراً</span></div>
+    <div><b>13</b><span>سكربت Python مختبراً</span></div>
     <div><b>13</b><span>معياراً لبوابة الجاهزية</span></div>
-    <div><b>270</b><span>اختباراً آلياً ناجحاً</span></div>
+    <div><b>N_PASS</b><span>اختباراً آلياً ناجحاً</span></div>
   </div>
-  <div class="foot"><span>إعداد: بسام بن عبدالله أبو قصيدة · <span dir="ltr">bassamailab.xyz</span></span><span>10 ديسمبر 2026</span></div>
+  <div class="foot"><span>إعداد: بسام بن عبدالله أبو قصيدة · <span dir="ltr">bassamailab.xyz</span></span><span>11 ديسمبر 2026</span></div>
 </section>
 
 <!-- ================= TOC ================= -->
@@ -55,13 +55,14 @@
     <li class="sub"><a href="#ch7-gate"><span class="ttl">فحوص ما قبل التسليم</span></a></li>
     <li class="ch"><a href="#ch8"><span class="n">8</span><span class="ttl">الكتابة الطبيعية: ما تفعله الحزمة وما لا تفعله</span></a></li>
     <li class="ch"><a href="#ch9"><span class="n">9</span><span class="ttl">بيانات المشاركين: مساران</span></a></li>
-    <li class="ch"><a href="#ch10"><span class="n">10</span><span class="ttl">دليل السكربتات الاثني عشر</span></a></li>
-    <li class="sub"><a href="#ch10-bridges"><span class="ttl">جسور إلى أدوات بحثية مفتوحة (1.6.0)</span></a></li>
+    <li class="ch"><a href="#ch10"><span class="n">10</span><span class="ttl">دليل السكربتات الثلاثة عشر</span></a></li>
+    <li class="sub"><a href="#ch10-meta"><span class="ttl">التحليل البعدي (1.7.0)</span></a></li>
+    <li class="sub"><a href="#ch10-bridges"><span class="ttl">جسور إلى أدوات بحثية مفتوحة (1.6.0، اختُبرت فعلياً في 1.7.0)</span></a></li>
     <li class="ch"><a href="#ch11"><span class="n">11</span><span class="ttl">استكشاف الأخطاء</span></a></li>
     <li class="ch"><a href="#ch12"><span class="n">12</span><span class="ttl">حدود الحزمة ومتى تستشير مشرفك</span></a></li>
     <li class="ch"><a href="#ch13"><span class="n">13</span><span class="ttl">ملحق: مرجع سريع</span></a></li>
   </ol>
-  <div class="intro"><b>لمن هذا الدليل:</b> للطالب الذي سيستخدم الحزمة، وللمشرف أو المدرّب الذي سيقدّمها لطلابه. يصف الإصدار 1.6.0 كما هو، دون أي تعديل عليه. ابدأ بالفصول 1–3، ثم ارجع إلى بقية الفصول حين تصل إلى مرحلتها في رسالتك.</div>
+  <div class="intro"><b>لمن هذا الدليل:</b> للطالب الذي سيستخدم الحزمة، وللمشرف أو المدرّب الذي سيقدّمها لطلابه. يصف الإصدار 1.7.0 كما هو، دون أي تعديل عليه. ابدأ بالفصول 1–3، ثم ارجع إلى بقية الفصول حين تصل إلى مرحلتها في رسالتك.</div>
 </section>
 
 <!-- ================= 1 ================= -->
@@ -89,7 +90,8 @@
         <li>لا تحسب التحليل البعدي، ولا تنسّق الرسالة وفق قالب جامعتك في Word.</li>
       </ul></div>
   </div>
-  <h2>الجديد في الإصدارات 1.3.0 إلى 1.6.0</h2>
+  <h2>الجديد في الإصدارات 1.3.0 إلى 1.7.0</h2>
+  <p><b>1.7.0:</b> تحليل بعدي لأحجام الأثر من دراساتك المضمَّنة: نموذج الأثر الثابت والآثار العشوائية، ومؤشرات التباين بين الدراسات بفواصل ثقتها، وفترة التنبؤ، وحذف كل دراسة على حدة، واختبار Egger حين تبلغ الدراسات 10، ومخططا الغابة والقمع. وطُوبقت نتائجه مع القيم المنشورة في توثيق حزمة metafor. وجُرّبت الجسور بالبرامج الحقيقية: ASReview LAB وQualCoder ومخطط REFI-QDA الرسمي. ويطابق مدقق الاستشهادات السنة الهجرية بما يقابلها من سنوات ميلادية وفق تقويم أم القرى، وتظهر عناوين جداول <code>apa_stats</code> بالعربية، وجُرّبت ببليوغرافيا biblatex العربية بالتجميع الفعلي. وصارت الاختبارات تعمل آلياً على GitHub مع كل تعديل. التفاصيل في الفصل العاشر.</p>
   <p><b>1.6.0:</b> جسور إلى ست أدوات بحثية مفتوحة دون أن تُضمَّن في الحزمة. فحص يتحقق من وجود كل مرجع في قائمتك في Crossref وOpenAlex وSemantic Scholar ويبيّن الحقول المختلفة، وتبادل ملفات مع ASReview LAB للفرز بأولوية، ومع PaperQA2 لاستخراج الأدلة من ملفات PDF، ومع QualCoder بصيغة REFI-QDA لدليل الترميز، وتحليل صرفي عربي اختياري عبر CAMeL Tools لتوحيد المصطلحات. التفاصيل في الفصل العاشر.</p>
   <p><b>1.5.0:</b> فحوص ما قبل التسليم. بوابة نزاهة من 11 بنداً قبل أن تسلّم فصلاً أو رسالة أو بحثاً، وفحص قوة الادعاء مقابل تصميم دراستك، وفحص ترقيم الجداول والأشكال، وفحص النسخة المعمّاة للتحكيم، واتفاق المُفرزَين في مراجعة الأدبيات، وسجلّ لاستخدامك أدوات الذكاء الاصطناعي يُكتب منه بيان الإفصاح. أُخذت أفكارها من مراجعة ستة مستودعات مفتوحة، وكُتبت بصياغة الحزمة. التفاصيل في الفصل السابع.</p>
   <p><b>1.4.0:</b> الكتابة الطبيعية. تكتب الحزمة وتحرّر بأسلوب أكاديمي دقيق بصوتك، خالٍ من الحشو والقوالب والتراكيب الآلية، مع فحص يضمن بقاء كل استشهاد ورقم، دون أي وعد أمام كاشفات الذكاء الاصطناعي. التفاصيل في الفصل الثامن.</p>
@@ -106,7 +108,7 @@
 
   <h2>أولاً: داخل Claude</h2>
   <ol class="steps">
-    <li>احصل على الملف <code>phd-research-kit-v1.6.0.plugin</code>.</li>
+    <li>احصل على الملف <code>phd-research-kit-v1.7.0.plugin</code>.</li>
     <li>أضفه من بطاقة الملف في المحادثة، أو من إعدادات الحِزم في تطبيق Claude. تعتمد الإضافة على سماح إعدادات مؤسستك بالحِزم.</li>
     <li><b>تحقق من التثبيت:</b> اكتب في محادثة جديدة «ساعدني في إعداد ملف تعريف أطروحتي». يجب أن تُستدعى مهارة <code>phd-scoping</code>، ويظهر اسمها في خطوات العمل.</li>
     <li>لا يلزم أي إعداد آخر. المهارات تعمل حين يطابق طلبك وصفها، ويمكنك أيضاً استدعاء مهارة باسمها، مثل <code>/phd-analysis</code> أو <code>/phd-research-kit:phd-analysis</code> بحسب التطبيق.</li>
@@ -580,7 +582,7 @@ python skills/phd-language/scripts/text_lint.py compare "original.docx" "edited.
 <!-- ================= 9 ================= -->
 <section class="chapter" id="ch10">
   <div class="chapter-head"><div class="ring"></div><div class="num">10</div>
-    <div class="kicker">الفصل العاشر</div><h1 class="chapter-title">دليل السكربتات الاثني عشر</h1>
+    <div class="kicker">الفصل العاشر</div><h1 class="chapter-title">دليل السكربتات الثلاثة عشر</h1>
     <p>يشغّلها Claude نيابةً عنك في مسار الرفع، وتشغّلها أنت على جهازك في المسار المحلي. كل الأوامر تُكتب من مجلد الحزمة، والمسارات بين علامتي التنصيص مسارات ملفاتك.</p></div>
 
   <div class="script"><h3>1 · التحليل الإحصائي <span class="fn">apa_stats.py</span></h3>
@@ -590,7 +592,8 @@ python skills/phd-analysis/scripts/apa_stats.py "data.csv" reliability --cols q1
 python skills/phd-analysis/scripts/apa_stats.py "data.csv" describe --cols d1 d2 d3 --bands 5 --lang ar
 python skills/phd-analysis/scripts/apa_stats.py "data.csv" ttest --dv score --group gender
 python skills/phd-analysis/scripts/apa_stats.py "data.csv" anova --dv score --group experience
-python skills/phd-analysis/scripts/apa_stats.py "data.csv" ancova --dv post --group group --covariate pre</pre></div>
+python skills/phd-analysis/scripts/apa_stats.py "data.csv" ancova --dv post --group group --covariate pre</pre>
+  <p>مع <code>--lang ar</code> تظهر عناوين الجداول بالعربية (جديد في 1.7.0): المتوسط الحسابي (M)، والانحراف المعياري (SD)، والفقرة، والمتغير المستقل… وتبقى الرموز الإحصائية كما في APA. وإن كانت رسالتك بالإنجليزية فأضف <code>--en-columns</code>.</p></div>
   <table class="tight">
     <thead><tr><th style="width:26%">الأمر</th><th>الاستخدام</th></tr></thead>
     <tbody>
@@ -632,6 +635,7 @@ python skills/phd-literature/scripts/bib_tools.py matrix "library.ris" --out "ma
   <div class="script"><h3>4 · تدقيق الاستشهادات <span class="fn">reference_audit.py</span></h3>
 <pre>python skills/phd-review/scripts/reference_audit.py "chapter2.docx"
 python skills/phd-review/scripts/reference_audit.py "chapter2.docx" --style numeric</pre>
+  <p>وفي 1.7.0: إن استشهدت بـ «العمري (2019)» والمرجع في القائمة «1440هـ»، يطابق المدقق السنتين لأن 1440هـ تقابل 2018–2019 وفق تقويم أم القرى، ويضعهما في قائمة مستقلة لتتأكد أنها الطبعة نفسها وتوحّد التقويم. والسنوات الهجرية خارج 1343–1500 لا تُحوَّل، ويقول المدقق ذلك.</p>
   <p>يقرأ ملفات Word والنصوص، ولا يقرأ PDF. يعرض خمسة أنواع من الملاحظات: استشهاد غير موجود في القائمة · اختلاف السنة بين النص والقائمة · مرجع في القائمة لم يُستشهد به · «وآخرون» لبحث له مؤلفان فقط · استشهادات سردية تحتاج مراجعة يدوية.</p></div>
 
   <div class="script"><h3>5 · المصطلحات والأسلوب <span class="fn">text_lint.py</span></h3>
@@ -677,7 +681,7 @@ python $S/lit_dossier.py paperqa-import --dir literature --answers answers.jsonl
   <p>يحوّل ما نشرته الدراسات (متوسطات وانحرافات، t، F، r، نسبة أرجحية، η²) إلى d وg وr وf بفواصل ثقة، ويقترح قيمة تخطيط لحجم العينة:</p>
 <pre>python $S/effect_sizes.py batch --in effects_input.csv --out effects.csv
 python $S/effect_sizes.py summary --in effects.csv --outcome literacy</pre>
-  <p>القيمة المقترحة هي الربيع الأدنى عند وجود 4 قيم فأكثر، لأن الآثار المنشورة تميل إلى التضخم. وهذا ملخص للتخطيط، لا تحليل بعدي.</p></div>
+  <p>القيمة المقترحة هي الربيع الأدنى عند وجود 4 قيم فأكثر، لأن الآثار المنشورة تميل إلى التضخم. وهذا ملخص للتخطيط، لا تحليل بعدي؛ وللتحليل البعدي السكربت 13. ومنذ 1.7.0 يكتب <code>batch</code> عمودي التباين <code>var_d</code> و<code>var_g</code> اللذين يحتاجهما؛ فإن كان ملفك من إصدار أقدم فأعد تشغيل <code>batch</code>.</p></div>
 
   <div class="script"><h3>10 · النسخة المعمّاة للتحكيم <span class="fn">blind_check.py</span> <span class="chip">جديد</span></h3>
 <pre>python skills/phd-dissemination/scripts/blind_check.py "manuscript.docx" --names "Name|Supervisor|University"
@@ -705,14 +709,33 @@ python skills/phd-review/scripts/ref_exists.py "library.bib" --save-fixtures res
 python skills/phd-analysis/scripts/qual_exchange.py import-coded --in qualcoder_codes.csv --out-dir qual_out --approach reflexive</pre>
   <p><code>export-codebook</code> يحوّل دليل الترميز (المحاور والرموز وتعريفاتها) إلى ملف REFI-QDA بامتداد <code>.qdc</code> تستورده برامج QualCoder وNVivo وATLAS.ti وMAXQDA. و<code>import-coded</code> يقرأ تصدير «Report codes» من QualCoder ويُخرج تكرار الرموز، ومصفوفة المحاور × المشاركين (حضور أو غياب فقط في التحليل الموضوعي التأملي)، والاقتباسات. ويحذف أعمدة المرمّز والمذكرات والمتغيرات، وينبّه إن وجد بريداً أو رقم هاتف أو اسماً يشبه الاسم الحقيقي. صدّر من QualCoder بأسماء مستعارة دائماً.</p></div>
 
+  <div class="script" id="ch10-meta"><h3>13 · التحليل البعدي <span class="fn">meta_analysis.py</span> <span class="chip">جديد في 1.7.0</span></h3>
+<pre>python $S/meta_analysis.py --in effects.csv --outcome literacy --dossier literature
+python $S/meta_analysis.py --in effects.csv --outcome literacy --hksj --plots figs --lang ar
+python $S/meta_analysis.py --in my_effects.csv --effect yi --var vi --transform exp</pre>
+  <p>يجمع أحجام الأثر من دراساتك المضمَّنة في تقدير واحد. استخدمه حين تجيب الدراسات عن السؤال نفسه بتصاميم ومقاييس متقاربة؛ وإلا فالتوليف السردي أصدق.</p>
+  <table class="tight">
+    <thead><tr><th style="width:30%">ما يحسبه</th><th>ما تكتبه في رسالتك</th></tr></thead>
+    <tbody>
+      <tr><td>الأثر الثابت، والآثار العشوائية بطريقة REML (الافتراضية) أو DerSimonian–Laird</td><td>اسم النموذج وطريقة تقدير τ²، والتقدير المجمَّع بفاصل ثقة 95%</td></tr>
+      <tr><td>تصحيح HKSJ (<code>--hksj</code>)</td><td>يُنصح به حين تقل الدراسات عن 5، ويُذكر في المنهجية</td></tr>
+      <tr><td>Q وI² وτ² وτ بفواصل ثقتها</td><td>التباين بين الدراسات: I² نسبة لا مقدار، فاذكر τ أيضاً</td></tr>
+      <tr><td>فترة التنبؤ 95%</td><td>المدى المتوقع للأثر في دراسة جديدة؛ وهي أهم من فاصل الثقة حين يكون التباين كبيراً</td></tr>
+      <tr><td>حذف كل دراسة على حدة</td><td>تحليل الحساسية: هل تغيّر دراسة واحدة النتيجة؟</td></tr>
+      <tr><td>اختبار Egger (حين تبلغ الدراسات 10 فأكثر)</td><td>عدم تماثل مخطط القمع، وله أسباب غير تحيز النشر</td></tr>
+      <tr><td>مخطط الغابة ومخطط القمع (<code>--plots</code>)</td><td>شكلان في فصل النتائج، بعناوين عربية مع <code>--lang ar</code></td></tr>
+    </tbody>
+  </table>
+  <p>ويتوقف بدل أن يخمّن: إذا نقص تباين دراسة، أو اختلطت نتائج مختلفة دون <code>--outcome</code>، أو جاء أثران من دراسة واحدة، أو اختلط dz من تصميم قبلي–بعدي مع d، أو كان اتجاه الأثر مجهولاً. ولا يقدّر تبايناً ناقصاً أبداً. وتطابقت نتائجه مع القيم المنشورة في توثيق حزمة metafor لبيانات لقاح BCG. أما الحكم على جدوى الدمج ومعنى التباين وأثر جودة الدراسات فقرارك أنت ومشرفك.</p></div>
+
   <h2 id="ch10-bridges">جسور إلى أدوات بحثية مفتوحة <span class="chip">جديد في 1.6.0</span></h2>
   <p>لا تُثبَّت هذه الأدوات مع الحزمة. الحزمة تكتب الملف الذي تستورده الأداة، وتقرأ الملف الذي تصدّره، فتبقى قراراتك موثّقة في ملف الأدبيات أو ملف التحليل. والتراخيص وما أُخذ من كل مشروع في <code>ATTRIBUTIONS.md</code>.</p>
   <table>
     <thead><tr><th style="width:20%">الأداة</th><th style="width:40%">ما تفعله الحزمة معها</th><th>ما يلزمك</th></tr></thead>
     <tbody>
-      <tr><td>ASReview LAB</td><td>تصدّر السجلات غير المفروزة، وتستورد قرارات الفرز إلى <code>screening_log.csv</code> بعد فحصها كاملة قبل الكتابة. وإن سجّلت قاعدة توقف في <code>protocol.csv</code> قبل الفرز، تظهر السجلات المتبقية في مخطط PRISMA «لم تُفرز — توقف وفق القاعدة المسجّلة مسبقاً»</td><td><code>pip install asreview</code> ثم <code>asreview lab</code>. اكتب قاعدة التوقف قبل أن تبدأ</td></tr>
+      <tr><td>ASReview LAB</td><td>تصدّر السجلات غير المفروزة، وتستورد قرارات الفرز إلى <code>screening_log.csv</code> بعد فحصها كاملة قبل الكتابة. وفي 1.7.0 جُرّب الاستيراد على تصدير حقيقي من ASReview LAB 3.1. وإن سجّلت قاعدة توقف في <code>protocol.csv</code> قبل الفرز، تظهر السجلات المتبقية في مخطط PRISMA «لم تُفرز — توقف وفق القاعدة المسجّلة مسبقاً»</td><td><code>pip install asreview</code> ثم <code>asreview lab</code>. اكتب قاعدة التوقف قبل أن تبدأ</td></tr>
       <tr><td>PaperQA2</td><td>تبني بياناً يربط كل ملف PDF بسجلّه وDOI، وتستورد إجاباته أدلةً «غير متحقق منها». ولا يُستشهد بدليل قبل أن تؤكد رقم صفحته بنفسك</td><td>Python 3.11 أو أحدث، ومفتاح نموذج لغوي؛ وتُرسل نصوص الملفات إلى مزوّد النموذج. الدليل في <code>paperqa-guide.md</code></td></tr>
-      <tr><td>QualCoder (REFI-QDA)</td><td>تكتب دليل الترميز بصيغة <code>.qdc</code> وتقرأ تصدير الرموز (السكربت 12)</td><td>تثبيت QualCoder من موقعه</td></tr>
+      <tr><td>QualCoder (REFI-QDA)</td><td>تكتب دليل الترميز بصيغة <code>.qdc</code> وتقرأ تصدير الرموز (السكربت 12). وفي 1.7.0 يُتحقق من كل ملف <code>.qdc</code> بمخطط REFI-QDA الرسمي، واستُورد الدليل في QualCoder 4.0 بشيفرة الاستيراد الخاصة به</td><td>تثبيت QualCoder من موقعه</td></tr>
       <tr><td>CAMeL Tools</td><td>تحليل صرفي عربي اختياري لـ <code>text_lint.py terms --morph camel</code></td><td>Python 3.11 أو أحدث في بيئة مستقلة، و<code>camel_data -i light</code> (نحو 540 MB على القرص (قيس على Windows: 536 MB))</td></tr>
       <tr><td>RefChecker</td><td>فحص ثانٍ اختياري لقائمة المراجع؛ أخذت الحزمة منه قاعدة الـ 60% لتطابق المؤلفين</td><td><code>pip install academic-refchecker</code>؛ ميزاته المعتمدة على النماذج تحتاج مفتاحاً. لا تستخدم خيار كشف الذكاء الاصطناعي فيه (القاعدة R10)</td></tr>
     </tbody>
@@ -761,18 +784,21 @@ python skills/phd-analysis/scripts/qual_exchange.py import-coded --in qualcoder_
 <section class="chapter" id="ch12">
   <div class="chapter-head"><div class="ring"></div><div class="num">12</div>
     <div class="kicker">الفصل الثاني عشر</div><h1 class="chapter-title">حدود الحزمة ومتى تستشير مشرفك</h1>
-    <p>الحزمة أداة مساعدة، وليست بديلاً عن مشرفك ولا عن دليل جامعتك. هذه حدودها المعلنة في الإصدار 1.6.0.</p></div>
+    <p>الحزمة أداة مساعدة، وليست بديلاً عن مشرفك ولا عن دليل جامعتك. هذه حدودها المعلنة في الإصدار 1.7.0.</p></div>
   <table>
     <thead><tr><th style="width:52%">الحدّ</th><th>ماذا تفعل</th></tr></thead>
     <tbody>
       <tr><td>أعراف مضمّنة قد تخالف جامعتك: فئات ليكرت، بنية الفصول الخمسة، صياغة الفرضيات، نمط التوثيق</td><td>قواعد جامعتك تتقدم دائماً. سجّلها في ملف التعريف</td></tr>
       <tr><td>السكربتات لا تغطي التحليل العاملي والنمذجة البنائية وثبات القياس والنماذج متعددة المستويات</td><td>ينفذها Claude بكود مباشر، وراجع نتائجها مع مختص في الإحصاء</td></tr>
-      <tr><td>التحليل البعدي وتنسيق الرسالة وفق قالب الجامعة خارج النطاق</td><td>استخدم برامج متخصصة (R metafor أو JASP) وقالب جامعتك</td></tr>
+      <tr><td>التحليل البعدي في الحزمة لنتيجة واحدة ودراسات مستقلة: لا تحليل للمجموعات الفرعية ولا انحدار بعدي ولا نماذج للآثار المتداخلة</td><td>لهذه استخدم R metafor مع مختص في الإحصاء</td></tr>
+      <tr><td>تنسيق الرسالة وفق قالب الجامعة خارج النطاق</td><td>استخدم قالب جامعتك</td></tr>
+      <tr><td>ببليوغرافيا biblatex العربية جُرّبت بالتجميع الفعلي بنمط <code>authoryear</code> فقط، لا بنمط <code>apa</code></td><td>اكتب أسماء المؤلفين العرب بفاصلة لاتينية («الحارثي, سالم»)، واستخدم الملف <code>arabic-kit.lbx</code>، وجرّب عيّنة قبل الاعتماد</td></tr>
+      <tr><td>السنة الهجرية تُطابق بسنتين ميلاديتين تقريباً، والتقويمات تختلف بيوم أو يومين قبل 1420هـ</td><td>وحّد التقويم في رسالتك، وتأكد من الطبعة بنفسك</td></tr>
       <tr><td>مطابقة المراجع تعتمد على اسم المؤلف الأول والسنة</td><td>عامل النتائج قائمة فحص تراجعها بنفسك، لا حكماً نهائياً</td></tr>
       <tr><td>الترميز النوعي بالذكاء الاصطناعي مرحلة أولى فقط</td><td>راجع كل رمز وكل اقتباس على نصوص المقابلات بنفسك</td></tr>
       <tr><td>اختُبر <code>lit_search.py</code> على استجابات مطابقة لبنية OpenAlex وCrossref المنشورة. أما <code>ref_exists.py</code> فشُغّل حيّاً على الفهارس الثلاثة في 2026-12-10، والواجهات تتغير</td><td>احفظ استجابات تشغيلك بـ <code>--save-fixtures</code> ليعيدها مشرفك أو مراجعك</td></tr>
       <tr><td>«غير موجود» في فحص المراجع يعني أنه لم يُعثر عليه في Crossref وOpenAlex وSemantic Scholar، ومطابقة العنوان تقريبية</td><td>تحقق يدوياً من المكتبة أو قواعد البيانات العربية؛ لا تحذف مرجعاً ولا تصفه بالمختلق بناءً على الفحص وحده</td></tr>
-      <tr><td>لم تُشغَّل ASReview LAB وPaperQA2 وQualCoder في الاختبارات؛ اختُبرت الحزمة على ملفات بالأعمدة الموثّقة لكل منها، وملف <code>.qdc</code> تحقق من مخطط REFI-QDA لا من الاستيراد الفعلي في كل برنامج</td><td>جرّب ملفاً صغيراً أولاً في البرنامج الذي تستخدمه</td></tr>
+      <tr><td>جُرّب ASReview LAB 3.1 فعلياً، واستُورد دليل الترميز في QualCoder 4.0 بشيفرته دون واجهته. أما تصدير «Report codes» من QualCoder فلم يُنتَج من البرنامج نفسه، ولم يُشغَّل PaperQA2، ولم يُجرَّب الاستيراد في NVivo وATLAS.ti وMAXQDA</td><td>جرّب ملفاً صغيراً أولاً في البرنامج الذي تستخدمه</td></tr>
       <tr><td>PaperQA2 يرسل نصوص ملفات PDF إلى مزوّد النموذج اللغوي، وإجاباته أدلة غير متحقق منها</td><td>راجع سياسة جامعتك، وأكّد كل صفحة واقتباس بنفسك قبل الاستشهاد</td></tr>
       <tr><td>بوابة الجاهزية تقيس الاكتمال والاتساق لا جودة الحكم</td><td>اعرض حزمة الانتقال والفجوات على مشرفك قبل بدء فصل المنهجية</td></tr>
       <tr><td>مهارات أخرى مثبتة في حسابك قد تلتقط طلباً عاماً</td><td>اذكر «الرسالة» أو «الفصل» في طلبك، أو استدعِ المهارة باسمها</td></tr>
@@ -809,6 +835,7 @@ python skills/phd-analysis/scripts/qual_exchange.py import-coded --in qualcoder_
       <tr><td class="k">الأدبيات</td><td>«أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية» · «هل أنا جاهز للمنهجية؟» · «ابحث عن دراسات سابقة حول [موضوعك] في آخر 5 سنوات»</td></tr>
       <tr><td class="k">المنهجية</td><td>«احسب حجم العينة لمجتمع [العدد] بنسبة استجابة [النسبة]»</td></tr>
       <tr><td class="k">التحليل</td><td>«حلّل البيانات وفق أسئلة البحث» (بعد نزع الهوية) · «اكتب فصل النتائج» · «صدّر دليل الترميز إلى QualCoder»</td></tr>
+      <tr><td class="k">التحليل البعدي</td><td>«أريد إجراء تحليل بعدي للدراسات» · «اجمع أحجام الأثر لنتيجة [اسمها]»</td></tr>
       <tr><td class="k">الكتابة</td><td>«صغ هذا القسم من نقاطي» · «اكتب فصل مناقشة النتائج من نتائجي»</td></tr>
       <tr><td class="k">المراجعة</td><td>«انقد الفصل الثاني كمحكّم» · «دقق المراجع في هذا الملف» · «تحقق من وجود المراجع» · «فحص ما قبل التسليم»</td></tr>
       <tr><td class="k">اللغة</td><td>«دقّق لغوياً» · «اجعل هذا الفصل طبيعياً وأقل آلية» · «ترجم المستخلص»</td></tr>
@@ -830,6 +857,7 @@ python skills/phd-analysis/scripts/qual_exchange.py import-coded --in qualcoder_
       <tr><td><code>shared/ai-use-log-template.md</code></td><td>سجل استخدام أدوات الذكاء الاصطناعي</td></tr>
       <tr><td><code>skills/phd-review/references/ref-existence.md</code></td><td>فحص وجود المراجع وأحكامه الخمسة</td></tr>
       <tr><td><code>skills/phd-literature/references/paperqa-guide.md</code></td><td>استخدام PaperQA2 مع ملف الأدبيات</td></tr>
+      <tr><td><code>tests/fixtures/meta/README.md</code></td><td>القيم المرجعية للتحليل البعدي ومصادرها</td></tr>
       <tr><td><code>ATTRIBUTIONS.md</code></td><td>المشروعات المفتوحة التي أفادت منها الحزمة وتراخيصها</td></tr>
       <tr><td><code>CHANGELOG.md</code></td><td>سجل التغييرات بين الإصدارات</td></tr>
       <tr><td><code>docs/validation/</code></td><td>تقارير المراجعات المستقلة</td></tr>
@@ -845,7 +873,7 @@ python skills/phd-analysis/scripts/qual_exchange.py import-coded --in qualcoder_
     <p>حزمة الباحث تساعدك على أن تبحث بمنهجية، وتحلّل بدقة، وتكتب من مادتك، وتتحقق قبل أن تعتمد. والقرار العلمي يبقى لك ولمشرفك.</p>
     <p style="margin-top:8mm">ابدأ الآن: «ساعدني في إعداد ملف تعريف أطروحتي».</p>
   </div>
-  <div class="foot">حزمة الباحث لطلبة الدراسات العليا · الإصدار 1.6.0 · ديسمبر 2026 · ترخيص MIT<br>إعداد: بسام بن عبدالله أبو قصيدة · <span dir="ltr">https://bassamailab.xyz</span></div>
+  <div class="foot">حزمة الباحث لطلبة الدراسات العليا · الإصدار 1.7.0 · ديسمبر 2026 · ترخيص MIT<br>إعداد: بسام بن عبدالله أبو قصيدة · <span dir="ltr">https://bassamailab.xyz</span></div>
 </section>
 
 </body>
