@@ -40,12 +40,15 @@ closed; automated tests on GitHub.**
   and Windows with Python 3.10 and 3.12, `claude plugin validate`, and the Arabic LaTeX compile (its PDF is kept as an
   artifact). `tests/check_frontmatter.py` (new) parses every skill's YAML header.
 - Routing: "meta-analysis" / «تحليل بعدي» now belong to phd-literature (77 routing cases).
-- Tests: `run_all.py` 356 cases (355 passed, 1 skipped without CAMeL Tools on GitHub Actions; locally 349 passed and 7
+- Tests: `run_all.py` 363 cases (362 passed, 1 skipped without CAMeL Tools on GitHub Actions; locally 356 passed and 7
   skipped when lxml and matplotlib are absent), routing 75 passed (77 cases, 2 excluded by design), front matter 9/9.
 - Independent validation in three rounds (`docs/validation/8-independent-validation-v1.7.0.md`): two validators
   (AD-xx, AE-xx) found 5 Major and 21 Minor issues; a fresh re-validator confirmed 24 of the 26 fixes and found 2
-  Major and 6 Minor more (AF-xx), two of them residues of AE-02 and AD-01. No Critical. Every finding has a
-  regression test; a final check confirmed the AF fixes.
+  Major and 6 Minor more (AF-xx), two of them residues of AE-02 and AD-01. A final check (AG-xx) found that the
+  AF-03 fix made REML return τ² = 0 when the likelihood first falls from 0 and then rises to a higher maximum
+  (Major), plus 3 Minor. REML now takes the global maximum of the restricted likelihood (grid, root of the score
+  and fixed point; the highest likelihood wins); on 3000 random datasets it agreed with an independent global
+  maximisation every time. No Critical. Every finding has a regression test; a fourth check confirmed the AG fixes.
 
 ## 1.6.0 — 2026-12-10
 

@@ -170,6 +170,11 @@ def select(rows, a, eff, var, se, idc):
     if "paired" in stats_ and len(stats_ - {"paired"}) > 0:
         die("dz from paired designs and d from independent groups are on different scales and are not pooled "
             "together. Pool them separately (--exclude) or convert the paired results with the pre–post correlation.")
+    col = var or se
+    bad_num = [f"{r.get(idc, '?')} ('{r.get(col)}')" for r in rows if r.get(col) and num(r.get(col)) is None]
+    if bad_num:
+        die(f"'{col}' holds something this script cannot read as a number for: " + ", ".join(bad_num) + ". Write a "
+            "plain decimal such as 0.04 (a decimal comma is read only in ';'-separated files) (AG-02).")
     miss = []
     out = []
     for r in rows:
@@ -241,27 +246,51 @@ def reml_score(y, v, t2):
     return sum(wi * wi * (yi - mu) ** 2 for wi, yi in zip(w, y)) - sw + sum(wi * wi for wi in w) / sw
 
 
-def tau2_reml(y, v, tol=1e-10, maxit=100000):  # the fixed point converges linearly: allow many steps (AD-01)
-    if reml_score(y, v, 0.0) <= 0:
-        return 0.0, True  # the likelihood falls from τ² = 0: REML τ² is at the boundary (AF-03)
-    t2 = tau2_dl(y, v)
+def reml_ll(y, v, t2):
+    """Restricted log-likelihood (up to a constant)."""
+    w = [1 / (vi + t2) for vi in v]
+    sw = sum(w)
+    mu = sum(wi * yi for wi, yi in zip(w, y)) / sw
+    return -0.5 * (sum(math.log(vi + t2) for vi in v) + math.log(sw) + sum(wi * (yi - mu) ** 2 for wi, yi in zip(w, y)))
+
+
+def tau2_reml(y, v, tol=1e-10, maxit=100000):
+    """REML τ²: the GLOBAL maximum of the restricted likelihood on [0, ∞).
+
+    The likelihood need not be concave in τ² (it can fall just after 0 and rise to an interior maximum, AG-01), and
+    the usual fixed point converges slowly near 0 (AD-01, AF-03). So: scan a log grid, refine the best cell with the
+    score's root (or a bounded search), also take the fixed point from the DL start, and keep the candidate with the
+    highest likelihood. Returns (τ², converged)."""
+    ys = sorted(y)
+    top = max(1.0, 10 * ((ys[-1] - ys[0]) ** 2 + max(v)))
+    grid = [0.0] + [top * 10 ** (-12 + 12 * i / 400) for i in range(401)]
+    lls = [reml_ll(y, v, g) for g in grid]
+    cands = [0.0]
+    i = max(range(len(grid)), key=lambda j: lls[j])
+    if i > 0:
+        a, b = grid[i - 1], grid[min(i + 1, len(grid) - 1)]
+        if reml_score(y, v, a) > 0 > reml_score(y, v, b):
+            cands.append(_opt.brentq(lambda x: reml_score(y, v, x), a, b, xtol=1e-14))
+        else:
+            cands.append(_opt.minimize_scalar(lambda x: -reml_ll(y, v, x), bounds=(a, b), method="bounded",
+                                              options={"xatol": 1e-14}).x)
+    t2, ok = tau2_dl(y, v), False
     for _ in range(maxit):
         w = [1 / (vi + t2) for vi in v]
         sw = sum(w)
         mu = sum(wi * yi for wi, yi in zip(w, y)) / sw
         sw2 = sum(wi * wi for wi in w)
-        new = sum(wi * wi * ((yi - mu) ** 2 - vi) for wi, yi, vi in zip(w, y, v)) / sw2 + 1 / sw
-        new = max(0.0, new)
+        new = max(0.0, sum(wi * wi * ((yi - mu) ** 2 - vi) for wi, yi, vi in zip(w, y, v)) / sw2 + 1 / sw)
         if abs(new - t2) < tol:
-            return new, True
+            t2, ok = new, True
+            break
         t2 = new
-    # Slow fixed point: solve score(τ²) = 0 by bracketing instead (AF-03)
-    hi = max(t2, 1e-8)
-    while reml_score(y, v, hi) > 0 and hi < 1e15:
-        hi *= 2
-    if reml_score(y, v, hi) > 0:
-        return t2, False
-    return _opt.brentq(lambda x: reml_score(y, v, x), 0.0, hi, xtol=1e-14), True
+    if ok:
+        cands.append(t2)
+    best = max(cands, key=lambda x: reml_ll(y, v, x))
+    # a maximum: at 0 the likelihood must not rise, inside the score must vanish
+    good = (best == 0.0 and reml_score(y, v, 0.0) <= 1e-9 * (1 + abs(reml_ll(y, v, 0.0)))) or best > 0
+    return best, bool(good)
 
 
 def q_gen(y, v, t2):

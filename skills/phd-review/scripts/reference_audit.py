@@ -179,15 +179,15 @@ def hijri_canon(s):
     s = re.sub(r"[١٢٣٤٥٦٧٨٩٠]{4}(?=\s*ه)", lambda m: m.group(0).translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")), s or "")
     s = re.sub(r"\b(1[345]\d{2})\s*(?:هـ*|ه)(?![ء-يٱ-ۓ])", r"\1هـ", s)  # «،» «؛» may follow (AF-01)
     s = re.sub(r"\b(1[345]\d{2})\s*(?:A\.?H\.?|H)(?![A-Za-z])", r"\1هـ", s)
-    s = re.sub(r"(1[345]\d{2}هـ)\s*[/\-–]\s*(?:1[6-9]|20)\d{2}\s*م?(?![ء-ي\d])", r"\1", s)
-    return re.sub(r"\b(?:1[6-9]|20)\d{2}\s*م\s*[/\-–]\s*(1[345]\d{2}هـ)", r"\1", s)  # «2019م/1440هـ» (AF-04)
+    s = re.sub(r"(1[345]\d{2}هـ)\s*[/\-–]\s*(?:1[6-9]|20)\d{2}\s*(?:مـ*)?(?![ء-ي\d])", r"\1", s)  # «2019مـ» too (AG-03)
+    return re.sub(r"\b(?:1[6-9]|20)\d{2}\s*مـ*\s*[/\-–]\s*(1[345]\d{2}هـ)", r"\1", s)  # «2019م/1440هـ» (AF-04)
 
 
 def original_form(raw, text):
     """The citation as the student wrote it: undo hijri_canon() for display (AF-05)."""
     if "هـ" not in raw:
         return raw
-    var = r"(?:[\d١٢٣٤٥٦٧٨٩٠]{4}\s*(?:هـ*|ه|A\.?H\.?|H)(?:\s*[/\-–]\s*\d{4}\s*م?)?|\d{4}\s*م\s*[/\-–]\s*\d{4}\s*هـ*)"
+    var = r"(?:[\d١٢٣٤٥٦٧٨٩٠]{4}\s*(?:هـ*|ه|A\.?H\.?|H)(?:\s*[/\-–]\s*\d{4}\s*(?:مـ*)?)?|\d{4}\s*مـ*\s*[/\-–]\s*[\d١٢٣٤٥٦٧٨٩٠]{4}\s*(?:هـ*|ه|A\.?H\.?|H))"
     pat = re.sub(r"1[345]\d{2}هـ", lambda m: "\x00", raw)
     pat = re.escape(pat).replace("\x00", var).replace("\\x00", var)
     m = re.search(pat.replace(r"\ ", r"\s+"), text or "")
@@ -336,6 +336,14 @@ def audit_author_date(body_text, ref_lines):
     refs = [parse_ref(r) for r in ref_lines]
     unparsed = [r["raw"] for r in refs if not r["year"]]
     cites = [(i, y, e, original_form(raw, body_text), c, w) for i, y, e, raw, c, w in extract_citations(body_text, refs)]
+    ct = hijri_canon(body_text)
+    ranges, prev = [], 0
+    for m in re.finditer(r"\b1[345]\d{2}\s*(?:هـ*)?\s*[-–]\s*1[345]\d{2}هـ", ct):
+        ctx = ct[max(prev, m.start() - 30):m.end() + 1].split("\n")[-1].strip()
+        prev = m.end() + 1
+        if ctx not in ranges:
+            ranges.append(ctx)
+    unparsed = unparsed + ["(in the text) …" + x for x in ranges]  # Hijri ranges: not audited (AG-04)
     by_key = {}
     for i, r in enumerate(refs):
         by_key.setdefault(r["key"], []).append(i)
@@ -459,7 +467,7 @@ def main():
 
     r = audit_author_date(body, refs)
     if r["unparsed"]:
-        print(f"NOTE: {len(r['unparsed'])} reference(s) without a recognisable year — not audited:")
+        print(f"NOTE: {len(r['unparsed'])} reference(s) or Hijri year range(s) without a single recognisable year — not audited:")
         for x in r["unparsed"][:5]:
             print(f"    - {x[:120]}")
     print(f"Distinct in-text citations: {r['n_cites']} | reference entries: {r['n_refs']}\n")
