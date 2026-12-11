@@ -954,6 +954,13 @@ CASES = [
      ["--in", MA / "ah" / "ah_var_missing.csv", "--effect", "yi", "--var", "vi"], "fail", [r"A missing variance is never estimated"], [r"cannot read", r"AG-02"]),
     ("AH-03 refs hijri: «1438ه - 1440ه» is one range (not audited), not two mismatching citations", "refs",
      [HJ / "ah_hrange_both.txt"], 0, [r"\(in the text\) …وأكد \(البلوشي، 1438ه - 1440ه\)", r"\[2\] Year mismatch.*\(0\)"], []),
+    # ---------------- 1.7.0 fifth check (AI-xx), inputs in tests/fixtures/meta/ai/
+    ("AI-01 meta: REML refinement is scale-free (ah_hugevar ×1e-5 gives the same z and I² as scale 1)", "meta",
+     ["--in", MA / "ai" / "ai_hugevar_1e-5.csv", "--effect", "yi", "--var", "vi"], 0,
+     [r"z=14\.8106", r"I\^2   = 13\.74%"], [r"STOP"]),
+    ("AI-02 meta: the τ² interval does not crash at tiny variances (ag_reml_k4 ×1e-8)", "meta",
+     ["--in", MA / "ai" / "ai_tiny_k4_1e-8.csv", "--effect", "yi", "--var", "vi"], 0,
+     [r"z=0\.5942", r"I\^2   = 73\.57%  95% CI \[0\.00%, 98\.75%\]"], [r"Traceback", r"RuntimeError"]),
     ("AD-12 meta: the report sentence gives τ and I² with its CI", "meta",
      ["--in", MA / "bcg.csv", "--effect", "yi", "--var", "vi"], 0, [r"τ = 0\.56; I² = 92\.2%, 95% CI \[81\.9%, 97\.7%\]"], []),
 ]

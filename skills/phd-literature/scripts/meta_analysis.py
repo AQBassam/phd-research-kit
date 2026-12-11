@@ -279,10 +279,10 @@ def tau2_reml(y, v, tol=1e-10, maxit=100000):
     if i > 0:
         a, b = grid[i - 1], grid[min(i + 1, len(grid) - 1)]
         if reml_score(y, v, a) > 0 > reml_score(y, v, b):
-            cands.append(_opt.brentq(lambda x: reml_score(y, v, x), a, b, xtol=1e-14))
+            cands.append(_opt.brentq(lambda x: reml_score(y, v, x), a, b, xtol=1e-14 * min(v)))  # relative (AI-01)
         else:
             cands.append(_opt.minimize_scalar(lambda x: -reml_ll(y, v, x), bounds=(a, b), method="bounded",
-                                              options={"xatol": 1e-14}).x)
+                                              options={"xatol": 1e-14 * min(v)}).x)  # relative (AI-01)
     t2, ok = tau2_dl(y, v), False
     tol = tol * min(v)  # relative to the data's scale (AH-01)
     for _ in range(min(maxit, 20000)):
@@ -315,17 +315,18 @@ def tau2_ci(y, v):
     k = len(y)
     lo_crit, hi_crit = _st.chi2.ppf(0.975, k - 1), _st.chi2.ppf(0.025, k - 1)
     f = lambda t2, c: q_gen(y, v, t2) - c  # noqa: E731  decreasing in τ²
-    top = max(100.0, 100 * max(abs(x) for x in y) ** 2 + 100 * max(v))
+    spread = max(y) - min(y)
+    top = 100 * (spread ** 2 + max(v)) or 1.0  # scale-relative bracket (AI-02)
 
     def root(c):
         hi = top
         if f(0.0, c) <= 0:
             return 0.0
-        while f(hi, c) > 0 and hi < 1e15:  # widen until the bound is bracketed (AD-04)
+        while f(hi, c) > 0 and hi < 1e15 * top:  # widen until the bound is bracketed (AD-04)
             hi *= 10
         if f(hi, c) > 0:
             return float("inf")
-        return _opt.brentq(f, 0.0, hi, args=(c,), xtol=1e-12 * min(v))  # relative to the data's scale (AH-01)
+        return _opt.brentq(f, 0.0, hi, args=(c,), xtol=1e-12 * min(v), maxiter=1000)  # relative to the data's scale (AH-01)
     return root(lo_crit), root(hi_crit)
 
 

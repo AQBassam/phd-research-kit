@@ -40,7 +40,7 @@ closed; automated tests on GitHub.**
   and Windows with Python 3.10 and 3.12, `claude plugin validate`, and the Arabic LaTeX compile (its PDF is kept as an
   artifact). `tests/check_frontmatter.py` (new) parses every skill's YAML header.
 - Routing: "meta-analysis" / «تحليل بعدي» now belong to phd-literature (77 routing cases).
-- Tests: `run_all.py` 368 cases (367 passed, 1 skipped without CAMeL Tools on GitHub Actions; locally 361 passed and 7
+- Tests: `run_all.py` 370 cases (369 passed, 1 skipped without CAMeL Tools on GitHub Actions; locally 363 passed and 7
   skipped when lxml and matplotlib are absent), routing 75 passed (77 cases, 2 excluded by design), front matter 9/9.
 - Independent validation in three rounds (`docs/validation/8-independent-validation-v1.7.0.md`): two validators
   (AD-xx, AE-xx) found 5 Major and 21 Minor issues; a fresh re-validator confirmed 24 of the 26 fixes and found 2
@@ -51,8 +51,10 @@ closed; automated tests on GitHub.**
   maximisation every time. A fourth check (AH-xx) confirmed the AG fixes and found 4 Minor issues: the grid missed
   maxima at very small or very large scales, leave-one-out became slow for k = 500 (66–77 s), a Hijri range with
   هـ on both years was also audited as two years, and «[missing]» got the wrong message. The grid is now scale-free
-  and vectorised (k = 500 in about 9 s); a second random check (1500 datasets, scales 1e-6 to 1e3, far outliers)
-  agreed every time. No Critical. Every finding has a regression test; a fifth check reviewed the AH fixes.
+  and vectorised (k = 500 in about 9 s). A fifth check (AI-xx) confirmed these and found 2 Minor issues at
+  extreme scales only (refinement tolerances still absolute; the τ² interval crashed at variances near 1e-30); both
+  now scale with the data, and the checker's scale test (60 datasets × 7 scales from 1e-8 to 1e6) agrees every time.
+  No Critical. Every finding has a regression test; a sixth check reviewed the AI fixes.
 
 ## 1.6.0 — 2026-12-10
 
