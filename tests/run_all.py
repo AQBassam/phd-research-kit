@@ -74,7 +74,14 @@ RL = FX / "real"  # files written by the real tools (ASReview LAB 3.1, QualCoder
 RF = FX / "refi"  # official REFI-QDA Codebook.xsd (MIT) for schema validation
 HJ = FX / "hijri"  # 1.7.0 Hijri-year citations (synthetic)
 MA = FX / "meta"  # 1.7.0 meta-analysis reference data and integrity-stop fixtures
-ST = FX / "status"  # 1.8.0 «أين أنا؟» synthetic thesis folders, one per stage
+# 1.8.0 «أين أنا؟» synthetic thesis folders, one per stage. Copied to a temporary folder, because git cannot hold
+# two of them: an empty folder (no profile) and a .sav data file (.gitignore keeps *.sav out of the repo, R9).
+# AK-CI: both are created here, so the suite passes on a fresh clone as it does locally.
+ST = Path(tempfile.mkdtemp(prefix="phdkit-status-")) / "status"
+shutil.copytree(FX / "status", ST)
+(ST / "s1_noprofile").mkdir(exist_ok=True)
+(ST / "s4_notdeid" / "data").mkdir(parents=True, exist_ok=True)
+(ST / "s4_notdeid" / "data" / "responses.sav").write_text("synthetic placeholder\n", encoding="utf-8")
 AC = FX / "ac"  # inputs behind the 1.6.0 round-3 validation findings (AC-xx)
 # tests that need an optional module run only where it is importable (reported as SKIP otherwise)
 REQUIRES = {"camel: lemma matching finds inflections the suffix rules miss": "camel_tools",
@@ -1137,6 +1144,7 @@ def main():
             print(f"PASS  {name}")
     print(f"\n{passed} passed, {failed} failed" + (f", {skipped} skipped (optional module not installed)" if skipped else ""))
     shutil.rmtree(TMP, ignore_errors=True)
+    shutil.rmtree(ST.parent, ignore_errors=True)
     sys.exit(1 if failed else 0)
 
 
