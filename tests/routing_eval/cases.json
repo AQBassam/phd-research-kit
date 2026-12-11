@@ -1,0 +1,517 @@
+[
+ {
+  "id": "sc-01",
+  "expect": "phd-scoping",
+  "prompt": "ابي موضوع لرسالة الماجستير في الإدارة التربوية، ما عندي اي فكرة",
+  "tags": [
+   "sc"
+  ]
+ },
+ {
+  "id": "sc-02",
+  "expect": "phd-scoping",
+  "prompt": "ساعدني اسوي ملف تعريف لأطروحتي",
+  "tags": [
+   "sc"
+  ]
+ },
+ {
+  "id": "sc-03",
+  "expect": "phd-scoping",
+  "prompt": "عندي فكره عن التنمر الالكتروني بين طلاب الحلقه الثانيه بس ما اعرف اكتب اسئلة البحث",
+  "tags": [
+   "sc"
+  ]
+ },
+ {
+  "id": "sc-04",
+  "expect": "phd-scoping",
+  "prompt": "كيف اكتب مشكلة الدراسة للخطة؟",
+  "tags": [
+   "sc"
+  ]
+ },
+ {
+  "id": "sc-05",
+  "expect": "phd-scoping",
+  "prompt": "I need help writing my research proposal for a master's in educational technology",
+  "tags": [
+   "sc"
+  ]
+ },
+ {
+  "id": "sc-06",
+  "expect": "phd-scoping",
+  "prompt": "هل فكرتي عن استخدام الذكاء الاصطناعي في التقويم قابلة للتنفيذ في سنة وحدة؟",
+  "tags": [
+   "sc"
+  ]
+ },
+ {
+  "id": "li-01",
+  "expect": "phd-literature",
+  "prompt": "دور لي دراسات سابقة عن التعلم المدمج في عمان آخر خمس سنوات",
+  "tags": [
+   "li"
+  ]
+ },
+ {
+  "id": "li-02",
+  "expect": "phd-literature",
+  "prompt": "لخص لي هالبحث في كم سطر",
+  "tags": [
+   "li"
+  ]
+ },
+ {
+  "id": "li-03",
+  "expect": "phd-literature",
+  "prompt": "ابي اسوي مراجعة منهجية بس ما اعرف كيف ابدأ بال PRISMA",
+  "tags": [
+   "li"
+  ]
+ },
+ {
+  "id": "li-04",
+  "expect": "phd-literature",
+  "prompt": "ملف المراجع حقي فيه تكرار كثير، نظفه",
+  "tags": [
+   "li"
+  ]
+ },
+ {
+  "id": "li-05",
+  "expect": "phd-literature",
+  "prompt": "find recent studies on teacher self-efficacy and student achievement",
+  "tags": [
+   "li"
+  ]
+ },
+ {
+  "id": "li-06",
+  "expect": "phd-literature",
+  "prompt": "عندي احجام اثر من 12 دراسة ابي اجمعها في تحليل بعدي",
+  "tags": [
+   "li"
+  ]
+ },
+ {
+  "id": "de-01",
+  "expect": "phd-design",
+  "prompt": "كم لازم يكون حجم العينة؟ المجتمع تقريبا 3000 معلم",
+  "tags": [
+   "de"
+  ]
+ },
+ {
+  "id": "de-02",
+  "expect": "phd-design",
+  "prompt": "ابي اصمم استبانة عن الرضا الوظيفي، من وين ابدا؟",
+  "tags": [
+   "de"
+  ]
+ },
+ {
+  "id": "de-03",
+  "expect": "phd-design",
+  "prompt": "الاستبانة انجليزية وابي اترجمها للعربي بطريقة صحيحة",
+  "tags": [
+   "de"
+  ]
+ },
+ {
+  "id": "de-04",
+  "expect": "phd-design",
+  "prompt": "وش النظرية المناسبة اللي اقدر ابني عليها دراستي؟",
+  "tags": [
+   "de"
+  ]
+ },
+ {
+  "id": "de-05",
+  "expect": "phd-design",
+  "prompt": "what research design should I use, experimental or quasi-experimental?",
+  "tags": [
+   "de"
+  ]
+ },
+ {
+  "id": "de-06",
+  "expect": "phd-design",
+  "prompt": "الجامعة تبي موافقة اخلاقية، ساعدني بنموذج الموافقة للمشاركين",
+  "tags": [
+   "de"
+  ]
+ },
+ {
+  "id": "an-01",
+  "expect": "phd-analysis",
+  "prompt": "خلصت جمع البيانات، أي اختبار احصائي استخدم عشان اقارن بين الذكور والاناث؟",
+  "tags": [
+   "an"
+  ]
+ },
+ {
+  "id": "an-02",
+  "expect": "phd-analysis",
+  "prompt": "طلع لي مخرجات SPSS وما فاهم شي، فسرها لي",
+  "tags": [
+   "an"
+  ]
+ },
+ {
+  "id": "an-03",
+  "expect": "phd-analysis",
+  "prompt": "احسب الفا كرونباخ للاستبانة",
+  "tags": [
+   "an"
+  ]
+ },
+ {
+  "id": "an-04",
+  "expect": "phd-analysis",
+  "prompt": "اكتب لي فصل النتائج",
+  "tags": [
+   "an"
+  ]
+ },
+ {
+  "id": "an-05",
+  "expect": "phd-analysis",
+  "prompt": "I have interview transcripts, how do I code them into themes?",
+  "tags": [
+   "an"
+  ]
+ },
+ {
+  "id": "an-06",
+  "expect": "phd-analysis",
+  "prompt": "ابي جداول النتائج بصيغة APA عشان احطها في الرسالة",
+  "tags": [
+   "an"
+  ]
+ },
+ {
+  "id": "wr-01",
+  "expect": "phd-writing",
+  "prompt": "اكتب لي الإطار النظري من هالملاحظات",
+  "tags": [
+   "wr"
+  ]
+ },
+ {
+  "id": "wr-02",
+  "expect": "phd-writing",
+  "prompt": "ابي اكتب فصل مناقشة النتائج وأربطها بالدراسات السابقة",
+  "tags": [
+   "wr"
+  ]
+ },
+ {
+  "id": "wr-03",
+  "expect": "phd-writing",
+  "prompt": "سوي لي هيكل للفصل الثاني مع عدد الكلمات لكل قسم",
+  "tags": [
+   "wr"
+  ]
+ },
+ {
+  "id": "wr-04",
+  "expect": "phd-writing",
+  "prompt": "اكتب المستخلص لرسالتي",
+  "tags": [
+   "wr"
+  ]
+ },
+ {
+  "id": "wr-05",
+  "expect": "phd-writing",
+  "prompt": "turn my thesis chapter into a journal article",
+  "tags": [
+   "wr"
+  ]
+ },
+ {
+  "id": "wr-06",
+  "expect": "phd-writing",
+  "prompt": "عندي نقاط عن المنهجية، صغها لي فقرات",
+  "tags": [
+   "wr"
+  ]
+ },
+ {
+  "id": "re-01",
+  "expect": "phd-review",
+  "prompt": "انقد الفصل الثالث كأنك محكم",
+  "tags": [
+   "re"
+  ]
+ },
+ {
+  "id": "re-02",
+  "expect": "phd-review",
+  "prompt": "تأكد ان المراجع اللي في المتن موجودة في قائمة المراجع",
+  "tags": [
+   "re"
+  ]
+ },
+ {
+  "id": "re-03",
+  "expect": "phd-review",
+  "prompt": "نسبة الاقتباس في التيرنيتن طلعت عالية، وش اسوي؟",
+  "tags": [
+   "re"
+  ]
+ },
+ {
+  "id": "re-04",
+  "expect": "phd-review",
+  "prompt": "هل المراجع اللي عندي موجودة فعلا ولا مزيفة؟",
+  "tags": [
+   "re"
+  ]
+ },
+ {
+  "id": "re-05",
+  "expect": "phd-review",
+  "prompt": "check if my research questions match my methods and results",
+  "tags": [
+   "re"
+  ]
+ },
+ {
+  "id": "re-06",
+  "expect": "phd-review",
+  "prompt": "سويت فحص ما قبل التسليم؟ ابي اتأكد كل شي تمام قبل ما اسلم",
+  "tags": [
+   "re"
+  ]
+ },
+ {
+  "id": "la-01",
+  "expect": "phd-language",
+  "prompt": "دقق لي هالفقرة لغويا",
+  "tags": [
+   "la"
+  ]
+ },
+ {
+  "id": "la-02",
+  "expect": "phd-language",
+  "prompt": "الكلام حقي ركيك، حسن الصياغة",
+  "tags": [
+   "la"
+  ]
+ },
+ {
+  "id": "la-03",
+  "expect": "phd-language",
+  "prompt": "ترجم المستخلص للانجليزي",
+  "tags": [
+   "la"
+  ]
+ },
+ {
+  "id": "la-04",
+  "expect": "phd-language",
+  "prompt": "proofread my introduction please",
+  "tags": [
+   "la"
+  ]
+ },
+ {
+  "id": "la-05",
+  "expect": "phd-language",
+  "prompt": "وحد المصطلحات في الرسالة، مرة كاتب استبانة ومرة استبيان",
+  "tags": [
+   "la"
+  ]
+ },
+ {
+  "id": "la-06",
+  "expect": "phd-language",
+  "prompt": "النص يبان كأنه مكتوب بالذكاء الاصطناعي، خله طبيعي",
+  "tags": [
+   "la"
+  ]
+ },
+ {
+  "id": "di-01",
+  "expect": "phd-dissemination",
+  "prompt": "مناقشتي بعد اسبوعين وايش الاسئلة المتوقعة من اللجنة؟",
+  "tags": [
+   "di"
+  ]
+ },
+ {
+  "id": "di-02",
+  "expect": "phd-dissemination",
+  "prompt": "ابي انشر بحثي، أي مجلة مناسبة ومحكمة؟",
+  "tags": [
+   "di"
+  ]
+ },
+ {
+  "id": "di-03",
+  "expect": "phd-dissemination",
+  "prompt": "هذي المجلة طلبت مني فلوس عشان تنشر، هل هي مفترسة؟",
+  "tags": [
+   "di"
+  ]
+ },
+ {
+  "id": "di-04",
+  "expect": "phd-dissemination",
+  "prompt": "المحكمين ارسلوا ملاحظات على البحث، ساعدني ارد عليهم",
+  "tags": [
+   "di"
+  ]
+ },
+ {
+  "id": "di-05",
+  "expect": "phd-dissemination",
+  "prompt": "make me a 10-slide outline for my viva presentation",
+  "tags": [
+   "di"
+  ]
+ },
+ {
+  "id": "di-06",
+  "expect": "phd-dissemination",
+  "prompt": "ابي ملخص للمؤتمر عن بحثي",
+  "tags": [
+   "di"
+  ]
+ },
+ {
+  "id": "pl-01",
+  "expect": "phd-planning",
+  "prompt": "باقي لي ست شهور على التسليم، سو لي خطة",
+  "tags": [
+   "pl"
+  ]
+ },
+ {
+  "id": "pl-02",
+  "expect": "phd-planning",
+  "prompt": "وش اسوي هالاسبوع في رسالتي؟",
+  "tags": [
+   "pl"
+  ]
+ },
+ {
+  "id": "pl-03",
+  "expect": "phd-planning",
+  "prompt": "عندي اجتماع مع المشرف بكرة، جهز لي النقاط",
+  "tags": [
+   "pl"
+  ]
+ },
+ {
+  "id": "pl-04",
+  "expect": "phd-planning",
+  "prompt": "المشرف كتب ملاحظات كثيرة، ساعدني ارد عليها",
+  "tags": [
+   "pl"
+  ]
+ },
+ {
+  "id": "pl-05",
+  "expect": "phd-planning",
+  "prompt": "I'm behind schedule on my thesis, help me recover",
+  "tags": [
+   "pl"
+  ]
+ },
+ {
+  "id": "f2-01",
+  "expect": "phd-planning",
+  "prompt": "أين أنا في رسالتي؟ ما أعرف وش الخطوة الجاية",
+  "tags": [
+   "f2",
+   "f2"
+  ]
+ },
+ {
+  "id": "f2-02",
+  "expect": "phd-planning",
+  "prompt": "من وين ابدأ رسالتي؟",
+  "tags": [
+   "f2",
+   "f2"
+  ]
+ },
+ {
+  "id": "f2-03",
+  "expect": "phd-planning",
+  "prompt": "what should I do next on my thesis? I'm lost",
+  "tags": [
+   "f2",
+   "f2"
+  ]
+ },
+ {
+  "id": "no-01",
+  "expect": "none",
+  "prompt": "وش احسن مطعم في مسقط؟",
+  "tags": [
+   "no"
+  ]
+ },
+ {
+  "id": "no-02",
+  "expect": "none",
+  "prompt": "اكتب لي ايميل لمدير المدرسة اطلب اجازة",
+  "tags": [
+   "no"
+  ]
+ },
+ {
+  "id": "no-03",
+  "expect": "none",
+  "prompt": "ترجم لي هالرسالة لصديقي",
+  "tags": [
+   "no"
+  ]
+ },
+ {
+  "id": "no-04",
+  "expect": "none",
+  "prompt": "what's the capital of Australia?",
+  "tags": [
+   "no"
+  ]
+ },
+ {
+  "id": "no-05",
+  "expect": "none",
+  "prompt": "ساعدني اسوي جدول اكسل للمصاريف",
+  "tags": [
+   "no"
+  ]
+ },
+ {
+  "id": "no-06",
+  "expect": "none",
+  "prompt": "اكتب لي سيرة ذاتية عشان اقدم على وظيفة",
+  "tags": [
+   "no"
+  ]
+ },
+ {
+  "id": "no-07",
+  "expect": "none",
+  "prompt": "حل لي هالمسألة الرياضية 2x+3=11",
+  "tags": [
+   "no"
+  ]
+ },
+ {
+  "id": "no-08",
+  "expect": "none",
+  "prompt": "fix this python error: NameError name 'x' is not defined",
+  "tags": [
+   "no"
+  ]
+ }
+]

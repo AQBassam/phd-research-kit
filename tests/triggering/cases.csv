@@ -38,14 +38,14 @@ id,request,expected_skill,cue
 34,«الرد على ملاحظات المشرف»,phd-planning,«الرد على ملاحظات المشرف»
 35,"respond to reviewers",phd-dissemination,"""respond to reviewers"""
 36,"is this journal predatory?",phd-dissemination,"""is this journal predatory"""
-37,"write a cover letter for my scholarship",none,cover letters for jobs or scholarships
+37,"write a cover letter for my scholarship",none,خطابات التقديم للوظائف أو المنح
 38,"what are the next steps? (after a stats question)",none,
 39,«جهّزني للمناقشة»,phd-dissemination,«التحضير للمناقشة»
 39b,«فصل مناقشة النتائج»,phd-writing,«فصل مناقشة النتائج»
 40,"make charts for my results",phd-analysis,"""make charts of my results"""
 41,"run a meta-analysis",phd-literature,"""meta-analysis"""
 41b,«أريد إجراء تحليل بعدي للدراسات»,phd-literature,«تحليل بعدي»
-42,«نسّق الرسالة وفق دليل الجامعة»,none,formatting the thesis to a university template
+42,«نسّق الرسالة وفق دليل الجامعة»,none,تنسيق الرسالة وفق قالب الجامعة
 43,«اكتب الفصل الثاني» (no material),phd-writing,"""draft this section from my notes"""
 44,«مشكلة الدراسة»,phd-scoping,«مشكلة الدراسة»
 45,"code my interviews",phd-analysis,"""code my interviews"""
