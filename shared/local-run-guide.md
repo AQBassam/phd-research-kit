@@ -106,3 +106,13 @@ REFI-QDA codebook (`.qdc`) that QualCoder, NVivo, ATLAS.ti and MAXQDA can import
 
 هذه الأدوات كلها اختيارية، وتعمل على جهازك. وما يُرسل إلى خدمات خارجية (نصوص ملفات PDF في PaperQA2، ومدخلات المراجع في
 فحص الوجود) لا يتضمن بيانات مشاركين؛ ومع ذلك راجع سياسة جامعتك قبل إرسال نصوص غير منشورة إلى مزوّد نموذج لغوي.
+
+## Meta-analysis on your computer (1.7.0) — التحليل البعدي محلياً
+
+Effect sizes from published studies are not participant data, but the same commands run locally:
+```bash
+python <kit>/skills/phd-literature/scripts/effect_sizes.py batch --in extraction.csv --out effects.csv
+python <kit>/skills/phd-literature/scripts/meta_analysis.py --in effects.csv --metric g --outcome "..." --plots figs --lang ar
+```
+`--plots` needs `pip install matplotlib` (and `arabic-reshaper python-bidi` for Arabic labels). Paste the printed
+report, not the files, if you want Claude to help interpret it.

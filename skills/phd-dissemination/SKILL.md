@@ -52,7 +52,7 @@ Ten slides by default (adjust to the time: ~1 slide/minute for talks, fewer for 
 Abstract: follow the call's limit and structure (often 250–300 words: background, aim, method, results, conclusion). Poster: title as a finding, 3-column flow, one key figure, QR to full paper; A0 portrait unless the call specifies.
 
 ## latex
-For a new Arabic thesis setup, start from the template in `references/latex-arabic.md`. For errors, read the log excerpt or code. Output: **Cause** (one line) → **Fix** (minimal change) → corrected snippet. Use `references/latex-arabic.md` for Arabic/RTL documents (XeLaTeX/LuaLaTeX, polyglossia/babel, bidi, fonts). If the error cannot be determined from what was given, ask for the first error line of the .log, not the last.
+For a new Arabic thesis setup, start from the template in `references/latex-arabic.md`. For an Arabic + English bibliography, use its biblatex section and give the student `assets/arabic-kit.lbx` (Arabic strings); remind them to write Arabic author names with a Latin comma («الحارثي, سالم»). For errors, read the log excerpt or code. Output: **Cause** (one line) → **Fix** (minimal change) → corrected snippet. Use `references/latex-arabic.md` for Arabic/RTL documents (XeLaTeX/LuaLaTeX, polyglossia/babel, bidi, fonts). If the error cannot be determined from what was given, ask for the first error line of the .log, not the last.
 
 ## Quality bar
 - Every journal fact verified and dated, or marked not verified; predatory checks done.

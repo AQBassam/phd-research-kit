@@ -43,7 +43,8 @@ id,request,expected_skill,cue
 39,«جهّزني للمناقشة»,phd-dissemination,«التحضير للمناقشة»
 39b,«فصل مناقشة النتائج»,phd-writing,«فصل مناقشة النتائج»
 40,"make charts for my results",phd-analysis,"""make charts of my results"""
-41,"run a meta-analysis",none,meta-analysis
+41,"run a meta-analysis",phd-literature,"""meta-analysis"""
+41b,«أريد إجراء تحليل بعدي للدراسات»,phd-literature,«تحليل بعدي»
 42,«نسّق الرسالة وفق دليل الجامعة»,none,formatting the thesis to a university template
 43,«اكتب الفصل الثاني» (no material),phd-writing,"""draft this section from my notes"""
 44,«مشكلة الدراسة»,phd-scoping,«مشكلة الدراسة»

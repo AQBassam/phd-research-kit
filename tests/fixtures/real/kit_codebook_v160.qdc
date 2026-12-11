@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CodeBook xmlns="urn:QDA-XML:codebook:1.0" origin="phd-research-kit 1.6.0"><Codes><Code guid="675dc4d6-3eae-5c1c-b981-d49bf1303694" name="الإصلاح المفروض" isCodable="false"><Code guid="2d37a2ec-0ac4-5062-93a0-c5cd93bdd263" name="عبء التصحيح" isCodable="true" color="#E57373"><Description>شكوى المعلم من الوقت الذي يستغرقه تصحيح المهام
+Include when: ذكر الوقت أو الجهد
+Exclude when: شكوى عامة من العمل
+Example: «أقضي الليل في التصحيح» (م2)</Description></Code><Code guid="d7a056bf-3914-5c25-ae13-b08a5c94a067" name="غياب التدريب" isCodable="true"><Description>عدم تلقي تدريب على أدوات التقويم الجديدة
+Include when: ذكر التدريب صراحة
+Example: «لم يدربنا أحد» (م1)</Description></Code></Code><Code guid="bc7364a4-2e3d-5472-a091-4e77584efc25" name="Shared practice" isCodable="false"><Code guid="6f5b90bf-3ea9-5e3f-9726-0cb40f13fe11" name="Peer moderation" isCodable="true" color="#64B5F6"><Description>Teachers comparing marks with colleagues
+Include when: Explicit comparison of grades
+Example: "We sit together and compare" (P3)</Description></Code></Code><Code guid="889a00f6-e326-5632-a3fa-6afd05dcf8b6" name="Student voice" isCodable="true"><Description>Students' views shaping assessment</Description></Code></Codes></CodeBook>

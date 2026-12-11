@@ -37,6 +37,10 @@ All files in `tests/fixtures/` are **synthetic**, generated for testing. They co
 | r = .50, n = 100 → d; r CI | 1.155; [0.337, 0.634] | `pingouin.convert_effsize`; `pingouin.compute_esci` |
 | OR = 2 → d | 0.382 | `pingouin.convert_effsize` (odds ratio) |
 | Literature dossier (synthetic) | READY 13/13; PRISMA identified 59 (hits reported: 6 + 41 + 12), not exported 50, duplicates 1, screened 8, included 4 | counted by hand from `tests/fixtures/dossier_ready/*.csv` |
+| Meta-analysis, BCG (13 trials, log RR), REML | −0.7145 [−1.0669, −0.3622], τ² = 0.3132 [0.1197, 1.1115], I² = 92.22%, Q(12) = 152.23 | R metafor 5.3-6 documentation (`rma`, `confint`); all sources in `tests/fixtures/meta/README.md` |
+| Egger test, dat.egger2001 | t(13) = −3.1783, p = .0073 | metafor `regtest` documentation |
+| DL τ², HKSJ SE, BCG | 0.308760; 0.180697 | `statsmodels.stats.meta_analysis.combine_effects` 0.15.0 |
+| Hijri ↔ Gregorian years | 1440 AH ≈ 2018–2019; 1445 AH ≈ 2023–2024 | Umm al-Qura table (hijridate 2.6.0 data), cross-checked with ICU `islamic-umalqura` |
 
 Versions used to compute them: Python 3.13, scipy 1.18.1, pandas 3.0.5, statsmodels 0.14, pingouin 0.5.
 

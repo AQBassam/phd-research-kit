@@ -44,6 +44,26 @@ from scipy import stats
 
 LANG = "en"
 ALLOW_COERCE = False
+EN_COLUMNS = False  # --en-columns keeps English table headers under --lang ar (theses submitted in English)
+# Arabic table headers for --lang ar (1.7.0). Statistical symbols stay as in APA (M, SD, t, p …) after the Arabic name.
+COLS_AR = {
+    "column": "العمود", "type": "النوع", "missing": "القيم المفقودة", "non-numeric": "قيم غير رقمية",
+    "eastern digits": "أرقام مشرقية", "unique": "قيم مختلفة", "min": "أدنى قيمة", "max": "أعلى قيمة", "flags": "تنبيهات",
+    "variable": "المتغير", "rank": "الرتبة", "N": "العدد (N)", "M": "المتوسط الحسابي (M)", "SD": "الانحراف المعياري (SD)",
+    "skew": "الالتواء", "kurtosis": "التفلطح", "level": "المستوى",
+    "item": "الفقرة", "corrected item-total r": "ارتباط الفقرة بالدرجة الكلية المصحَّح (r)", "α if deleted": "α عند حذف الفقرة",
+    "predictor": "المتغير المستقل", "B": "المعامل غير المعياري (B)", "SE": "الخطأ المعياري (SE)",
+    "β": "المعامل المعياري (β)", "t": "قيمة (t)", "p": "الدلالة (p)", "VIF": "معامل تضخم التباين (VIF)",
+}
+
+
+def show(frame):
+    """Print a results table; Arabic headers under --lang ar unless --en-columns."""
+    if LANG == "ar" and not EN_COLUMNS:
+        frame = frame.rename(columns={c: COLS_AR.get(c, c) for c in frame.columns})
+    print(frame.to_string(index=False))
+
+
 SHOW_VALUES = False  # privacy: offending cell values are hidden unless --show-values
 EASTERN = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫", "01234567890123456789.")
 ID_PATTERNS = re.compile(r"(name|phone|mobile|email|e-mail|civil|national.?id|passport|address|student.?id|"
@@ -266,7 +286,7 @@ def inspect(df, a):
                      "min": x.min() if kind != "text" else "", "max": x.max() if kind != "text" else "",
                      "flags": ("IDENTIFIER?" if ID_PATTERNS.search(str(c)) else "")
                      + (" CONSTANT" if df[c].nunique(dropna=True) == 1 else "")})
-    print(pd.DataFrame(rows).to_string(index=False))
+    show(pd.DataFrame(rows))
     if any("IDENTIFIER" in r["flags"] for r in rows):
         note("Possible identifying columns found: remove or pseudonymise them before analysis (ethics).",
              "أعمدة قد تكشف هوية المشاركين: احذفها أو استبدلها برموز قبل التحليل (أخلاقيات البحث).")
@@ -324,7 +344,7 @@ def describe(df, a):
     if bands:
         out = out.sort_values("M", ascending=False)
         out.insert(1, "rank", range(1, len(out) + 1))
-    print(out.round(2).to_string(index=False))
+    show(out.round(2))
     if flagged:
         note("Non-normality flag (Kim, 2013, n-dependent rule): " + "; ".join(flagged),
              "تنبيه عدم اعتدالية (قاعدة Kim, 2013 حسب حجم العينة): " + "؛ ".join(flagged))
@@ -369,7 +389,7 @@ def reliability(df, a):
         r = stats.pearsonr(m[c], rest.sum(axis=1))[0] if rest.sum(axis=1).std() > 0 else float("nan")
         rows.append({"item": c, "M": m[c].mean(), "SD": m[c].std(ddof=1), "corrected item-total r": r,
                      "α if deleted": cronbach(rest) if rest.shape[1] > 1 else float("nan")})
-    print(pd.DataFrame(rows).round(3).to_string(index=False))
+    show(pd.DataFrame(rows).round(3))
     neg = [r["item"] for r in rows if np.isfinite(r["corrected item-total r"]) and r["corrected item-total r"] < 0]
     weak = [r["item"] for r in rows if np.isfinite(r["corrected item-total r"]) and 0 <= r["corrected item-total r"] < 0.30]
     if neg:
@@ -709,7 +729,7 @@ def regression(df, a):
         rows.append({"predictor": c, "B": f2(beta[i], 3), "SE": f2(se[i], 3),
                      "β": f2(beta[i] * d[c].std(ddof=1) / sd_y, 2, False), "t": f2(tvals[i]),
                      "p": fp(pvals[i]).replace("p ", ""), "VIF": f2(vif)})
-    print(pd.DataFrame(rows).to_string(index=False))
+    show(pd.DataFrame(rows))
     if any(v > 5 for v in vifs):
         note("VIF > 5: multicollinearity concern.", "VIF > 5: مؤشر على ازدواج خطي.")
     resid = y - np.column_stack([np.ones(n), X]) @ beta
@@ -792,10 +812,11 @@ def main():
     ap.add_argument("--allow-coerce", action="store_true", help="treat non-numeric cells as missing (must be reported)")
     ap.add_argument("--show-values", action="store_true", help="print offending cell values (may expose personal text; off by default)")
     ap.add_argument("--lang", choices=["en", "ar"], default="en")
+    ap.add_argument("--en-columns", action="store_true", help="with --lang ar: keep English table headers")
     ap.add_argument("--sheet")
     a = ap.parse_args()
-    global SHOW_VALUES
-    LANG, ALLOW_COERCE, SHOW_VALUES = a.lang, a.allow_coerce, a.show_values
+    global SHOW_VALUES, EN_COLUMNS
+    LANG, ALLOW_COERCE, SHOW_VALUES, EN_COLUMNS = a.lang, a.allow_coerce, a.show_values, a.en_columns
     missing = [f"--{r}" for r in REQUIRED[a.command] if not getattr(a, r)]
     if missing:
         die(f"'{a.command}' needs {' '.join(missing)}")

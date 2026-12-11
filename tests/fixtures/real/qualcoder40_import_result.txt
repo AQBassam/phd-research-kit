@@ -1,0 +1,9 @@
+QualCoder message: 6 categories and codes imported from tests/fixtures/real/kit_codebook_v160.qdc
+== code_cat (QualCoder categories)
+(1, 'الإصلاح المفروض', '')
+(2, 'Shared practice', '')
+== code_name (QualCoder codes) with their category
+('عبء التصحيح', 'الإصلاح المفروض', '#D37676', 'شكوى المعلم من الوقت الذي يستغرقه تصحيح المهام\nInclude when: ذكر الوقت أو الجهد\nExclude when: شكوى عامة من العمل\nExample: «أقضي الليل في التصحيح» (م2)')
+('غياب التدريب', 'الإصلاح المفروض', '#F0D1D1', 'عدم تلقي تدريب على أدوات التقويم الجديدة\nInclude when: ذكر التدريب صراحة\nExample: «لم يدربنا أحد» (م1)')
+('Peer moderation', 'Shared practice', '#81BEF7', 'Teachers comparing marks with colleagues\nInclude when: Explicit comparison of grades\nExample: "We sit together and compare" (P3)')
+('Student voice', None, '#81BEF7', "Students' views shaping assessment")

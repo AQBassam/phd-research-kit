@@ -1,5 +1,63 @@
 # Changelog
 
+## 1.7.0 — 2026-12-11
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+**Meta-analysis, checked against R metafor; the 1.6.0 bridges tried with the real tools; three declared limits
+closed; automated tests on GitHub.**
+
+- **`meta_analysis.py`** (new, phd-literature): pools one outcome from the included studies. Fixed effect (inverse
+  variance) and random effects (REML by default, or DerSimonian–Laird), with an optional Hartung–Knapp–Sidik–Jonkman
+  correction (with q* = max(1, q), so it never narrows the interval: Röver, Knapp & Friede 2015). It reports Q, I², H² and τ² with Q-profile confidence intervals, a prediction interval (t with k−2 df,
+  or `--pi z` as metafor), study weights, leave-one-out, Egger's regression test when k ≥ 10, an APA sentence in
+  English or Arabic, and a reminder of PRISMA 2020 items 13 and 20. `--plots` draws forest and funnel plots (PNG and
+  SVG). It STOPs, and never guesses, on missing variances, dependent effects (repeated record ids), mixed outcomes,
+  f-based effects of unknown sign, paired and independent d together, and error rows. `--dossier` checks every
+  record against the studies included in the literature dossier and STOPs on one that is not included.
+  Expected values are copied from the metafor 5.3-6 documentation for dat.bcg (13 trials) and dat.egger2001: estimates,
+  CIs, τ², I², the 13 leave-one-out rows, the prediction interval and the Egger test all match; DL and HKSJ match
+  statsmodels 0.15. Sources in `tests/fixtures/meta/README.md`.
+- **`effect_sizes.py batch`** now writes `var_d` and `var_g`, the sampling variances that meta-analysis needs.
+  Files written by earlier versions lack them; `meta_analysis.py` says so and asks for a re-run.
+- **Real tools for the 1.6.0 bridges** (`tests/fixtures/real/README.md`): ASReview LAB 3.1 was run and its own CSV
+  export read back (it has an unnamed first column, which the kit handles). The kit's Arabic codebook `.qdc` was
+  imported into QualCoder 4.0 by QualCoder's own, unmodified REFI-QDA importer: 2 categories and 4 codes, Arabic
+  intact, memos kept. Every `.qdc` in the tests is now validated against the official REFI-QDA `Codebook.xsd` (MIT).
+  Not done: a "Report codes" export from QualCoder's GUI, PaperQA2 (it needs an LLM key), NVivo/ATLAS.ti/MAXQDA.
+- **Hijri years** (`reference_audit.py`): a Hijri year in the text or the list («1440هـ») is matched with the
+  Gregorian years it overlaps (Umm al-Qura, 1343–1500 AH, 2-day margin), and listed in a new section [6]. Years
+  outside the table are named, not converted. It reads «1440ه», «1440 هـ», «١٤٤٠هـ», «1440 AH», «1440H» and dual dates («1440هـ/2019م», «2019م/1440هـ»); a Gregorian citation that fits two Hijri editions is reported as ambiguous. The table was checked against ICU's `islamic-umalqura` calendar;
+  hijridate (MIT) is credited for the data.
+- **Arabic table headers** (`apa_stats.py --lang ar`): column headers are now Arabic with the statistical symbol kept,
+  e.g. «المتوسط الحسابي (M)». `--en-columns` keeps English headers.
+- **Arabic biblatex, compiled** (`phd-dissemination`): a bilingual biblatex setup is now compiled in CI with XeLaTeX and
+  biber (TeX Live 2025). The compile found four real problems, now fixed and documented in
+  `references/latex-arabic.md`: biblatex must load after polyglossia; Arabic author names need a Latin comma; biblatex
+  has no Arabic strings, so `assets/arabic-kit.lbx` supplies و، في، ص.; and csquotes gives «» quotes.
+  Tested with `style=authoryear` only.
+- **GitHub Actions** (`.github/workflows/tests.yml`, in the GitHub repository; the .plugin file does not include it): every pull request and every push to main runs the four test suites on Ubuntu
+  and Windows with Python 3.10 and 3.12, `claude plugin validate`, and the Arabic LaTeX compile (its PDF is kept as an
+  artifact). `tests/check_frontmatter.py` (new) parses every skill's YAML header.
+- Routing: "meta-analysis" / «تحليل بعدي» now belong to phd-literature (77 routing cases).
+- Tests: `run_all.py` 370 cases (369 passed, 1 skipped without CAMeL Tools on GitHub Actions; locally 363 passed and 7
+  skipped when lxml and matplotlib are absent), routing 75 passed (77 cases, 2 excluded by design), front matter 9/9.
+- Independent validation in six rounds (`docs/validation/8-independent-validation-v1.7.0.md`): two validators
+  (AD-xx, AE-xx) found 5 Major and 21 Minor issues; a fresh re-validator confirmed 24 of the 26 fixes and found 2
+  Major and 6 Minor more (AF-xx), two of them residues of AE-02 and AD-01. A final check (AG-xx) found that the
+  AF-03 fix made REML return τ² = 0 when the likelihood first falls from 0 and then rises to a higher maximum
+  (Major), plus 3 Minor. REML now takes the global maximum of the restricted likelihood (grid, root of the score
+  and fixed point; the highest likelihood wins); on 3000 random datasets it agreed with an independent global
+  maximisation every time. A fourth check (AH-xx) confirmed the AG fixes and found 4 Minor issues: the grid missed
+  maxima at very small or very large scales, leave-one-out became slow for k = 500 (66–77 s), a Hijri range with
+  هـ on both years was also audited as two years, and «[missing]» got the wrong message. The grid is now scale-free
+  and vectorised (k = 500 in about 9 s). A fifth check (AI-xx) confirmed these and found 2 Minor issues at
+  extreme scales only (refinement tolerances still absolute; the τ² interval crashed at variances near 1e-30); both
+  now scale with the data, and the checker's scale test (60 datasets × 7 scales from 1e-8 to 1e6) agrees every time.
+  A sixth check (AJ-xx) confirmed both fixes (scale test on 3 × 420 cases and an independent
+  Q-profile on 2400 cases agree) and found only that this record was not yet written. No Critical. Every finding has
+  a regression test.
+
 ## 1.6.0 — 2026-12-10
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz

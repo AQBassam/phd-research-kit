@@ -38,7 +38,7 @@ for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and
     except (AttributeError, ValueError):
         pass
 
-VERSION = "1.6.0"
+VERSION = "1.7.0"
 NS = "urn:QDA-XML:codebook:1.0"
 GUID_RX = re.compile(r"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$|"
                      r"^(\{[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\})$")
@@ -81,7 +81,7 @@ def read_csv_rows(path):
     # Word's manual line break (\x0b), form feed and NEL become line breaks; other control characters are not
     # allowed in XML and are dropped (AB-08)
     text = re.sub(r"[\x0b\x0c\x85]", "\n", text)
-    text = re.sub(r"[\x00-\x08\x0e-\x1f\x7f]", "", text)
+    text = re.sub(r"[\x00-\x08\x0e-\x1f\x7f\ufffe\uffff\ud800-\udfff]", "", text)  # U+FFFE/U+FFFF: not XML (AE-07)
     head = text.split("\n", 1)[0]  # the header line decides the delimiter, not separators inside cells (AB-10)
     delim = ";" if head.count(";") > head.count(",") else ","
     # csv keeps line breaks inside quoted cells; str.splitlines() would also split on , , U+2028 (AA-13)
@@ -236,7 +236,9 @@ def cmd_export(a):
         print("  Note: " + n)
     probs = structure_check(a.out)
     print("  Structure check (Codebook.xsd rules): " + ("OK" if not probs else "FAILED — " + "; ".join(probs[:8])))
-    if a.xsd:
+    if a.xsd and probs:
+        print("  XSD validation: not run, because the structure check failed (AE-07).")
+    elif a.xsd:
         try:
             from lxml import etree
         except ImportError:

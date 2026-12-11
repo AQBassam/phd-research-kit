@@ -61,7 +61,7 @@ import reference_audit as ra  # noqa: E402  (reference-list parsing)
 import lit_search as ls  # noqa: E402  (HTTP client, polite pool, fixtures, retraction rule)
 import bib_tools as bt  # noqa: E402  (.bib/.ris parsing and normalisation)
 
-VERSION = "1.6.0"
+VERSION = "1.7.0"
 TITLE_MIN = 0.90          # title similarity needed to call a candidate the same work
 TITLE_NEAR = 0.75         # a near title with agreeing author and year -> METADATA_MISMATCH (title)
 AUTHOR_OVERLAP_MIN = 0.60  # RefChecker: < 60% of cited authors found = suspicious (3+ cited authors)
