@@ -52,16 +52,85 @@ COLS_AR = {
     "variable": "المتغير", "rank": "الرتبة", "N": "العدد (N)", "M": "المتوسط الحسابي (M)", "SD": "الانحراف المعياري (SD)",
     "skew": "الالتواء", "kurtosis": "التفلطح", "level": "المستوى",
     "item": "الفقرة", "corrected item-total r": "ارتباط الفقرة بالدرجة الكلية المصحَّح (r)", "α if deleted": "α عند حذف الفقرة",
+    "Group": "المجموعة", "n": "العدد (n)", "Mdn": "الوسيط (Mdn)", "Mean rank": "متوسط الرتب", "Measure": "القياس",
+    "Adjusted M": "المتوسط المعدّل",
     "predictor": "المتغير المستقل", "B": "المعامل غير المعياري (B)", "SE": "الخطأ المعياري (SE)",
     "β": "المعامل المعياري (β)", "t": "قيمة (t)", "p": "الدلالة (p)", "VIF": "معامل تضخم التباين (VIF)",
 }
+
+
+# ---------------------------------------------------------------- Word output (--docx, 1.8.0)
+DOC = None  # list of blocks for apa_docx.write when --docx is given
+_QUIET = [0]
+
+
+class _Tee:
+    """Copies what an analysis prints into DOC as paragraphs (tables, titles and notes are added explicitly)."""
+
+    def __init__(self, real):
+        self.real, self.buf = real, ""
+
+    def write(self, s):
+        self.real.write(s)
+        if DOC is not None and not _QUIET[0]:
+            self.buf += s
+            while "\n" in self.buf:
+                line, self.buf = self.buf.split("\n", 1)
+                line = line.strip()
+                if line:
+                    DOC.append(("text", line[5:] if line.startswith("APA: ") else line))
+        return len(s)
+
+    def flush(self):
+        self.real.flush()
+
+    def __getattr__(self, k):
+        return getattr(self.real, k)
+
+
+class quiet:
+    """Printed text inside this block is not copied to the Word file (it is added there in another form)."""
+
+    def __enter__(self):
+        _QUIET[0] += 1
+
+    def __exit__(self, *exc):
+        _QUIET[0] -= 1
+
+
+def _cells(frame):
+    """Every cell exactly as the printed table shows it."""
+    cols = [str(c) for c in frame.columns]
+    if not len(frame):
+        return cols, []
+    shown = {}
+    for i, c in enumerate(frame.columns):
+        shown[i] = [ln.strip() for ln in frame.iloc[:, [i]].to_string(index=False).splitlines()[1:]]
+    return cols, [[shown[i][r] for i in range(len(cols))] for r in range(len(frame))]
+
+
+def doc_table(frame):
+    """A table that goes to the Word file only (the text output shows the same numbers as lines)."""
+    if DOC is not None:
+        if LANG == "ar" and not EN_COLUMNS:
+            frame = frame.rename(columns={c: COLS_AR.get(c, c) for c in frame.columns})
+        DOC.append(("table", _cells(frame)))
 
 
 def show(frame):
     """Print a results table; Arabic headers under --lang ar unless --en-columns."""
     if LANG == "ar" and not EN_COLUMNS:
         frame = frame.rename(columns={c: COLS_AR.get(c, c) for c in frame.columns})
-    print(frame.to_string(index=False))
+    with quiet():
+        print(frame.to_string(index=False))
+    if DOC is not None:
+        DOC.append(("table", _cells(frame)))
+
+
+def doc_groups(gs):
+    """APA group-statistics table (n, M, SD) for the Word file."""
+    doc_table(pd.DataFrame([{"Group": k, "n": len(v), "M": f2(np.mean(v)), "SD": f2(np.std(v, ddof=1))}
+                            for k, v in gs.items()]))
 
 
 SHOW_VALUES = False  # privacy: offending cell values are hidden unless --show-values
@@ -99,11 +168,19 @@ def join(parts):
 
 
 def head(title_en, title_ar):
-    print("\n== " + (title_ar if LANG == "ar" else title_en) + " ==")
+    title = title_ar if LANG == "ar" else title_en
+    with quiet():
+        print("\n== " + title + " ==")
+    if DOC is not None:
+        DOC.append(("head", title))
 
 
 def note(en, ar):
-    print("  " + (ar if LANG == "ar" else en))
+    text = ar if LANG == "ar" else en
+    with quiet():
+        print("  " + text)
+    if DOC is not None:
+        DOC.append(("note", text))
 
 
 def die(en, ar=None):
@@ -446,8 +523,10 @@ def ttest(df, a):
     dlo, dhi = d_ci(d, nx, ny) if np.isfinite(d) else (float("nan"), float("nan"))
     head("Independent-samples t test" + (" (Welch)" if welch else " (Student)"),
          "اختبار (ت) لعينتين مستقلتين" + (" (Welch)" if welch else " (Student)"))
-    for k, v in gs.items():
-        print(f"  {k}: n = {len(v)}, M = {f2(np.mean(v))}, SD = {f2(np.std(v, ddof=1))}")
+    doc_groups(gs)
+    with quiet():
+        for k, v in gs.items():
+            print(f"  {k}: n = {len(v)}, M = {f2(np.mean(v))}, SD = {f2(np.std(v, ddof=1))}")
     print(f"  Levene (median, descriptive): F = {f2(lev.statistic)}, {fp(lev.pvalue)}")
     dfs = f2(t.df) if welch else str(int(round(t.df)))
     md = np.mean(x) - np.mean(y)
@@ -476,8 +555,11 @@ def paired(df, a):
     dz = diff.mean() / diff.std(ddof=1)
     se = math.sqrt(1 / n + dz * dz / (2 * n))
     head("Paired-samples t test", "اختبار (ت) لعينتين مترابطتين")
-    print(f"  {a.pre}: M = {f2(d['pre'].mean())}, SD = {f2(d['pre'].std(ddof=1))}; "
-          f"{a.post}: M = {f2(d['post'].mean())}, SD = {f2(d['post'].std(ddof=1))}; N = {n}")
+    doc_table(pd.DataFrame([{"Measure": m_, "N": n, "M": f2(d[k_].mean()), "SD": f2(d[k_].std(ddof=1))}
+                            for m_, k_ in ((a.pre, "pre"), (a.post, "post"))]))
+    with quiet():
+        print(f"  {a.pre}: M = {f2(d['pre'].mean())}, SD = {f2(d['pre'].std(ddof=1))}; "
+              f"{a.post}: M = {f2(d['post'].mean())}, SD = {f2(d['post'].std(ddof=1))}; N = {n}")
     sw = stats.shapiro(diff)
     print(f"  Normality of differences: W = {f2(sw.statistic, 3, False)}, {fp(sw.pvalue)}"
           + ("  → consider Wilcoxon" if sw.pvalue < .05 and n < 50 else ""))
@@ -539,8 +621,10 @@ def anova(df, a):
     unequal = lev.pvalue < .05
     Fw, d1, d2, pw = welch_anova(vals)
     head("One-way ANOVA", "تحليل التباين الأحادي")
-    for g_, v in gs.items():
-        print(f"  {g_}: n = {len(v)}, M = {f2(np.mean(v))}, SD = {f2(np.std(v, ddof=1))}")
+    doc_groups(gs)
+    with quiet():
+        for g_, v in gs.items():
+            print(f"  {g_}: n = {len(v)}, M = {f2(np.mean(v))}, SD = {f2(np.std(v, ddof=1))}")
     print(f"  Levene (median): F({dfb}, {dfw}) = {f2(lev.statistic)}, {fp(lev.pvalue)}"
           + ("  → variances unequal: Welch is the primary test" if unequal else ""))
     classic = join([f"F({dfb}, {dfw}) = {f2(F)}", fp(p), f"η² = {f2(eta, 2, False)}", f"ω² = {f2(max(omega, 0), 2, False)}"])
@@ -583,8 +667,11 @@ def mannwhitney(df, a):
     z = (diff - 0.5 * np.sign(diff)) / sd if sd > 0 else float("nan")  # continuity-corrected, as scipy's p
     r = abs(z) / math.sqrt(N)
     head("Mann–Whitney U", "اختبار مان–ويتني")
-    print(f"  {n1}: n = {nx}, Mdn = {f2(np.median(x))}, mean rank = {f2(ranks[:nx].mean())}")
-    print(f"  {n2}: n = {ny}, Mdn = {f2(np.median(y))}, mean rank = {f2(ranks[nx:].mean())}")
+    doc_table(pd.DataFrame([{"Group": n1, "n": nx, "Mdn": f2(np.median(x)), "Mean rank": f2(ranks[:nx].mean())},
+                            {"Group": n2, "n": ny, "Mdn": f2(np.median(y)), "Mean rank": f2(ranks[nx:].mean())}]))
+    with quiet():
+        print(f"  {n1}: n = {nx}, Mdn = {f2(np.median(x))}, mean rank = {f2(ranks[:nx].mean())}")
+        print(f"  {n2}: n = {ny}, Mdn = {f2(np.median(y))}, mean rank = {f2(ranks[nx:].mean())}")
     print("  APA: " + join([f"U = {f2(u.statistic, 1)}", f"z = {f2(z)}", fp(u.pvalue), f"r = {f2(r, 2, False)}"]))
     note(f"z is tie- and continuity-corrected (matches p); r = |z|/√N. Effect: {r_label(r)}.",
          f"z مصحح للرتب المتساوية وللاستمرارية (يطابق p)؛ r = |z|/√N. حجم الأثر: {r_label(r)}.")
@@ -603,6 +690,8 @@ def wilcoxon(df, a):
     z = abs(w.zstatistic) if hasattr(w, "zstatistic") else stats.norm.isf(w.pvalue / 2)
     r = z / math.sqrt(nz)
     head("Wilcoxon signed-rank", "اختبار ويلكوكسون")
+    doc_table(pd.DataFrame([{"Measure": a.pre, "N": len(d), "Mdn": f2(d["pre"].median())},
+                            {"Measure": a.post, "N": len(d), "Mdn": f2(d["post"].median())}]))
     print(f"  N pairs = {len(d)} (non-zero differences = {nz}), Mdn pre = {f2(d['pre'].median())}, Mdn post = {f2(d['post'].median())}")
     print("  APA: " + join([f"W = {f2(w.statistic, 1)}", f"z = {f2(z)}", fp(w.pvalue), f"r = {f2(r, 2, False)}"]))
     note(f"r = z/√(non-zero pairs). Effect: {r_label(r)}.", f"r = z/√(الأزواج غير الصفرية). حجم الأثر: {r_label(r)}.")
@@ -614,8 +703,10 @@ def kruskal(df, a):
     N = sum(len(v) for v in gs.values())
     eps = h.statistic / ((N ** 2 - 1) / (N + 1))
     head("Kruskal–Wallis H", "اختبار كروسكال–والس")
-    for k_, v in gs.items():
-        print(f"  {k_}: n = {len(v)}, Mdn = {f2(np.median(v))}")
+    doc_table(pd.DataFrame([{"Group": k_, "n": len(v), "Mdn": f2(np.median(v))} for k_, v in gs.items()]))
+    with quiet():
+        for k_, v in gs.items():
+            print(f"  {k_}: n = {len(v)}, Mdn = {f2(np.median(v))}")
     print("  APA: " + join([f"H({len(gs) - 1}) = {f2(h.statistic)}", fp(h.pvalue), f"ε² = {f2(eps, 2, False)}"]))
     note("Follow significant results with Dunn's test (Holm).", "تُتبع النتيجة الدالة باختبار Dunn مع تصحيح Holm.")
 
@@ -626,14 +717,24 @@ def corr(df, a):
     f = stats.pearsonr if a.method == "pearson" else stats.spearmanr
     sym = "r" if a.method == "pearson" else "rs"
     pairs = list(itertools.combinations(a.cols, 2))
+    mat = {}
     for x, y in pairs:
         d = m[[x, y]].dropna()
         if len(d) < 3 or d[x].std() == 0 or d[y].std() == 0:
             print(f"  {x} – {y}: undefined (N = {len(d)}, or a constant variable)")
             continue
         res = f(d[x], d[y])
+        mat[(x, y)] = f2(res.statistic, 2, False) + ("**" if res.pvalue < .01 else "*" if res.pvalue < .05 else "")
         print(f"  {x} – {y}: " + join([f"{sym}({len(d) - 2}) = {f2(res.statistic, 2, False)}", fp(res.pvalue), f"N = {len(d)}"])
               + f"  [{r_label(res.statistic)}]")
+    if DOC is not None:  # APA correlation matrix, lower triangle (Word file only)
+        cols = a.cols
+        rows = [{("variable" if LANG == "en" or EN_COLUMNS else "المتغير"): f"{i + 1}. {c}",
+                 **{str(j + 1): ("—" if i == j else mat.get((cols[j], c), "") if j < i else "")
+                    for j in range(len(cols))}} for i, c in enumerate(cols)]
+        DOC.append(("table", _cells(pd.DataFrame(rows))))
+        DOC.append(("tnote", ("* p < .05. ** p < .01. " if LANG == "en" else "* p < .05، ** p < .01. ") +
+                    (f"{sym} = Spearman's rank correlation." if sym == "rs" else "")))
     if len(pairs) > 3:
         note(f"{len(pairs)} correlations tested: adjust p for multiplicity (Holm) if they form one hypothesis family.",
              f"اختُبر {len(pairs)} معاملاً: صحّح الدلالة للمقارنات المتعددة (Holm) إن كانت عائلة فرضيات واحدة.")
@@ -651,7 +752,9 @@ def chisq(df, a):
     v = math.sqrt(chi2 / (n * (min(tab.shape) - 1)))
     low = (exp < 5).mean()
     head("Chi-square test of independence", "اختبار مربع كاي للاستقلال")
-    print(tab.to_string())
+    with quiet():
+        print(tab.to_string())
+    doc_table(tab.reset_index().rename(columns={a.row: f"{a.row} \\ {a.col}"}))
     print("  APA: " + join([f"χ²({dof}, N = {n}) = {f2(chi2)}", fp(p), f"V = {f2(v, 2, False)}"]))
     if low > 0.2 or (exp < 1).any():
         extra = f"; Fisher's exact {fp(stats.fisher_exact(tab.values).pvalue)}" if tab.shape == (2, 2) else "; merge categories"
@@ -776,10 +879,14 @@ def ancova(df, a):
           + ("  → VIOLATED: report moderation (Johnson–Neyman) instead of a single adjusted effect" if pi < .05 else "  → assumption met"))
     print("  APA: " + join([f"F({df1}, {df2}) = {f2(F)}", fp(pv), f"partial η² = {f2(peta, 2, False)}"]))
     print(f"  Adjusted means (at covariate mean = {f2(cm)}):")
+    adj_rows = []
     for i, l in enumerate(levels):
         adj = beta[0] + beta[1] * cm + (beta[1 + i] if i > 0 else 0)
         raw = d.loc[d["g"] == l, "y"]
-        print(f"    {l}: n = {len(raw)}, observed M = {f2(raw.mean())}, adjusted M = {f2(adj)}")
+        adj_rows.append({"Group": l, "n": len(raw), "M": f2(raw.mean()), "Adjusted M": f2(adj)})
+        with quiet():
+            print(f"    {l}: n = {len(raw)}, observed M = {f2(raw.mean())}, adjusted M = {f2(adj)}")
+    doc_table(pd.DataFrame(adj_rows))
     note("Partial η² is not comparable to Cohen's η² benchmarks; interpret it in context. With intact (non-randomised) "
          "groups ANCOVA reduces but does not remove selection bias — report pretest equivalence and state this limitation.",
          "مربع إيتا الجزئي لا يُقارن بمعايير Cohen مباشرة. ومع المجموعات غير العشوائية يقلّل تحليل التباين المصاحب "
@@ -814,6 +921,9 @@ def main():
     ap.add_argument("--lang", choices=["en", "ar"], default="en")
     ap.add_argument("--en-columns", action="store_true", help="with --lang ar: keep English table headers")
     ap.add_argument("--sheet")
+    ap.add_argument("--docx", metavar="FILE", help="also write the tables and results to a Word file in APA 7 style "
+                    "(right to left with --lang ar); needs python-docx")
+    ap.add_argument("--docx-font", default="Times New Roman", help="font for the Word file (default Times New Roman)")
     a = ap.parse_args()
     global SHOW_VALUES, EN_COLUMNS
     LANG, ALLOW_COERCE, SHOW_VALUES, EN_COLUMNS = a.lang, a.allow_coerce, a.show_values, a.en_columns
@@ -826,7 +936,30 @@ def main():
     import platform
     print(f"File: {a.file} — {len(df)} rows, {df.shape[1]} columns")
     print(f"Environment: Python {platform.python_version()} · numpy {np.__version__} · scipy {__import__('scipy').__version__} · pandas {pd.__version__}")
+    global DOC
+    if a.docx:
+        if not str(a.docx).lower().endswith(".docx"):
+            die("--docx needs a file name ending in .docx", "--docx يحتاج اسم ملف ينتهي بـ .docx")
+        docx_mod = _load_docx()
+        DOC = []
+        sys.stdout = _Tee(sys.stdout)
     globals()[a.command](df, a)
+    if a.docx:
+        sys.stdout = sys.stdout.real
+        n = docx_mod.write(a.docx, DOC, lang=LANG, font=a.docx_font)
+        print("\n" + (f"Word: {Path(a.docx).resolve()} ({n} table(s))" if LANG == "en" else
+                      f"ملف Word: {Path(a.docx).resolve()} (عدد الجداول: {n})"))
+
+
+def _load_docx():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("apa_docx", Path(__file__).resolve().parent / "apa_docx.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if not mod.available():
+        die("--docx needs python-docx: pip install python-docx (or: pip install -r requirements.txt)",
+            "--docx يحتاج مكتبة python-docx: pip install python-docx (أو: pip install -r requirements.txt)")
+    return mod
 
 
 if __name__ == "__main__":

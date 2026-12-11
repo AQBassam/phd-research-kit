@@ -49,6 +49,8 @@ S = {
     "qual": ROOT / "skills/phd-analysis/scripts/qual_exchange.py",
     "meta": ROOT / "skills/phd-literature/scripts/meta_analysis.py",
     "status": ROOT / "skills/phd-planning/scripts/thesis_status.py",
+    "docx": ROOT / "tests/check_docx.py",  # runs apa_stats.py --docx and checks the Word file (1.8.0, F1)
+    "stats-nodocx": ROOT / "skills/phd-analysis/scripts/apa_stats.py",  # run with PHDKIT_DISABLE_DOCX=1
     "lint-nocamel": ROOT / "skills/phd-language/scripts/text_lint.py",  # run with PHDKIT_DISABLE_CAMEL=1
 }
 TMP = Path(tempfile.mkdtemp(prefix="phdkit_tests_"))
@@ -77,6 +79,23 @@ AC = FX / "ac"  # inputs behind the 1.6.0 round-3 validation findings (AC-xx)
 # tests that need an optional module run only where it is importable (reported as SKIP otherwise)
 REQUIRES = {"camel: lemma matching finds inflections the suffix rules miss": "camel_tools",
             "meta: --plots writes forest and funnel plots (PNG and SVG)": "matplotlib",
+            **{n: "docx" for n in [
+                "docx: t test, Arabic → APA table right to left, every number as printed",
+                "docx: t test, English → APA table left to right",
+                "docx: Likert bands, Arabic → the bands become the table note «ملاحظة.»",
+                "docx: correlations → APA lower-triangle matrix with significance stars",
+                "docx: chi-square → the contingency table",
+                "docx: regression → the coefficients table",
+                "docx: reliability, Arabic → the item table",
+                "docx: paired t test, Arabic → pre and post means",
+                "docx: Wilcoxon → pre and post medians",
+                "docx: Mann–Whitney, Arabic → medians and mean ranks",
+                "docx: Kruskal–Wallis → medians by group",
+                "docx: ANCOVA, Arabic → observed and adjusted means",
+                "docx: ANOVA with Games–Howell post hoc → group table",
+                "docx: --en-columns keeps the Arabic document right to left",
+                "docx: inspect → the variables table",
+                "stats: --docx reports the Word file and the number of tables"]},
             **{n: "lxml" for n in ['refi: the .qdc from the Arabic codebook (v160) validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the codebook with flagged identifiers validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the two themes validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the AB-08 codebook validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the semicolon CSV validates against the official REFI-QDA Codebook.xsd']}}
 
 # (name, script, args, expected exit: 0 | "fail", [regexes that must appear], [regexes that must NOT appear])
@@ -957,6 +976,62 @@ CASES = [
     ("AH-03 refs hijri: «1438ه - 1440ه» is one range (not audited), not two mismatching citations", "refs",
      [HJ / "ah_hrange_both.txt"], 0, [r"\(in the text\) …وأكد \(البلوشي، 1438ه - 1440ه\)", r"\[2\] Year mismatch.*\(0\)"], []),
     # ---------------- 1.8.0 thesis_status.py («أين أنا؟»), synthetic thesis folders in tests/fixtures/status/
+    # ---------------- 1.8.0 F1: apa_stats.py --docx (APA 7 tables in Word; check_docx.py reads the file back)
+    ("docx: t test, Arabic → APA table right to left, every number as printed", "docx",
+     [TMP / "f1_t_ar.docx", D / "main.csv", "ttest", "--dv", "بعدي", "--group", "الجنس", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left", r"عدد الجداول: 1"], [r"DOCX FAIL"]),
+    ("docx: t test, English → APA table left to right", "docx",
+     [TMP / "f1_t_en.docx", D / "main.csv", "ttest", "--dv", "بعدي", "--group", "الجنس"], 0, [r"DOCX OK: 1 table\(s\), left to right"], [r"DOCX FAIL"]),
+    ("docx: Likert bands, Arabic → the bands become the table note «ملاحظة.»", "docx",
+     [TMP / "f1_bands.docx", D / "main.csv", "describe", "--cols", "q1", "q2", "q3", "--bands", "5", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: correlations → APA lower-triangle matrix with significance stars", "docx",
+     [TMP / "f1_r.docx", D / "main.csv", "corr", "--cols", "قبلي", "بعدي", "x1", "x2", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: chi-square → the contingency table", "docx",
+     [TMP / "f1_chi.docx", D / "main.csv", "chisq", "--row", "الجنس", "--col", "الخبرة", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: regression → the coefficients table", "docx",
+     [TMP / "f1_reg.docx", D / "main.csv", "regression", "--dv", "بعدي", "--ivs", "قبلي", "x1"], 0, [r"DOCX OK: 1 table\(s\), left to right"], [r"DOCX FAIL"]),
+    ("docx: reliability, Arabic → the item table", "docx",
+     [TMP / "f1_rel.docx", D / "main.csv", "reliability", "--cols", "q1", "q2", "q3", "q4", "q5", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: paired t test, Arabic → pre and post means", "docx",
+     [TMP / "f1_pair.docx", D / "main.csv", "paired", "--pre", "قبلي", "--post", "بعدي", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: Wilcoxon → pre and post medians", "docx",
+     [TMP / "f1_wil.docx", D / "main.csv", "wilcoxon", "--pre", "قبلي", "--post", "بعدي"], 0, [r"DOCX OK: 1 table\(s\), left to right"], [r"DOCX FAIL"]),
+    ("docx: Mann–Whitney, Arabic → medians and mean ranks", "docx",
+     [TMP / "f1_mw.docx", D / "main.csv", "mannwhitney", "--dv", "بعدي", "--group", "الجنس", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: Kruskal–Wallis → medians by group", "docx",
+     [TMP / "f1_kw.docx", D / "main.csv", "kruskal", "--dv", "بعدي", "--group", "الخبرة"], 0, [r"DOCX OK: 1 table\(s\), left to right"], [r"DOCX FAIL"]),
+    ("docx: ANCOVA, Arabic → observed and adjusted means", "docx",
+     [TMP / "f1_anc.docx", D / "main.csv", "ancova", "--dv", "بعدي", "--group", "الخبرة", "--covariate", "قبلي",
+      "--lang", "ar"], 0, [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: ANOVA with Games–Howell post hoc → group table", "docx",
+     [TMP / "f1_gh.docx", D / "gameshowell.csv", "anova", "--dv", "y", "--group", "g"], 0,
+     [r"DOCX OK: 1 table\(s\), left to right", r"Games–Howell"], [r"DOCX FAIL"]),
+    ("docx: --en-columns keeps the Arabic document right to left", "docx",
+     [TMP / "f1_enc.docx", D / "main.csv", "describe", "--cols", "قبلي", "--lang", "ar", "--en-columns"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: inspect → the variables table", "docx", [TMP / "f1_ins.docx", D / "main.csv", "inspect"], 0,
+     [r"DOCX OK: 1 table\(s\), left to right"], [r"DOCX FAIL"]),
+    ("stats: --docx reports the Word file and the number of tables", "stats",
+     [D / "main.csv", "normality", "--dv", "بعدي", "--group", "الجنس", "--docx", TMP / "f1_norm.docx"], 0,
+     [r"Word: .*f1_norm\.docx \(0 table\(s\)\)"], []),
+    ("stats: --docx without python-docx stops with the install command", "stats-nodocx",
+     [D / "main.csv", "describe", "--cols", "قبلي", "--docx", TMP / "f1_none.docx"], "fail",
+     [r"STOP: --docx needs python-docx: pip install python-docx"], [r"Traceback"]),
+    ("stats: --docx without python-docx, Arabic message", "stats-nodocx",
+     [D / "main.csv", "describe", "--cols", "قبلي", "--lang", "ar", "--docx", TMP / "f1_none_ar.docx"], "fail",
+     [r"يحتاج مكتبة python-docx"], []),
+    ("stats: --docx needs a name ending in .docx (checked before anything is computed)", "stats",
+     [D / "main.csv", "describe", "--cols", "قبلي", "--docx", TMP / "f1.txt"], "fail",
+     [r"STOP: --docx needs a file name ending in \.docx"], [r"== Descriptive"]),
+    ("stats: without --docx the text output is unchanged (no Word line)", "stats",
+     [D / "main.csv", "ttest", "--dv", "بعدي", "--group", "الجنس"], 0,
+     [r"t\(57\.91\) = -3\.19", r"أنثى: n = 27, M = 52\.59, SD = 6\.91"], [r"Word:", r"\.docx"]),
     ("status: no profile → stage 1, set up the profile (phd-scoping)", "status", [ST / "s1_noprofile"], 0,
      [r"المرحلة 1 من 8: ملف التعريف والموضوع", r"thesis-profile\.md غير موجود", r"phd-scoping", r"«ساعدني في إعداد ملف تعريف أطروحتي»"], []),
     ("status: the empty template → stage 1, title and questions missing", "status", [ST / "s1_template"], 0,
@@ -1038,6 +1113,8 @@ def main():
         env = dict(os.environ)
         if script.endswith("-nocamel"):
             env["PHDKIT_DISABLE_CAMEL"] = "1"
+        if script.endswith("-nodocx"):
+            env["PHDKIT_DISABLE_DOCX"] = "1"
         cmd = [sys.executable, "-I", str(S[script])] + [str(x) for x in args]
         p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=TMP, env=env)
         out = p.stdout + p.stderr
