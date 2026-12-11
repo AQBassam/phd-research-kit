@@ -47,6 +47,7 @@ S = {
     "fetcher": ROOT / "tests/unit_fetcher.py",
     "show": ROOT / "tests/show_file.py",
     "qual": ROOT / "skills/phd-analysis/scripts/qual_exchange.py",
+    "meta": ROOT / "skills/phd-literature/scripts/meta_analysis.py",
     "lint-nocamel": ROOT / "skills/phd-language/scripts/text_lint.py",  # run with PHDKIT_DISABLE_CAMEL=1
 }
 TMP = Path(tempfile.mkdtemp(prefix="phdkit_tests_"))
@@ -66,9 +67,14 @@ for _src, _dst in ((V6 / "asr_base", "asr1"), (V6 / "asr_rule", "asr2"), (V6 / "
 A1, A2, A3, PQ = TMP / "asr1", TMP / "asr2", TMP / "asr3", TMP / "pqa"
 AA = FX / "aa"  # inputs behind the 1.6.0 round-1 validation findings (AA-xx)
 AB = FX / "ab"  # inputs behind the 1.6.0 round-2 validation findings (AB-xx)
+RF = FX / "refi"  # official REFI-QDA Codebook.xsd (MIT) for schema validation
+HJ = FX / "hijri"  # 1.7.0 Hijri-year citations (synthetic)
+MA = FX / "meta"  # 1.7.0 meta-analysis reference data and integrity-stop fixtures
 AC = FX / "ac"  # inputs behind the 1.6.0 round-3 validation findings (AC-xx)
 # tests that need an optional module run only where it is importable (reported as SKIP otherwise)
-REQUIRES = {"camel: lemma matching finds inflections the suffix rules miss": "camel_tools"}
+REQUIRES = {"camel: lemma matching finds inflections the suffix rules miss": "camel_tools",
+            "meta: --plots writes forest and funnel plots (PNG and SVG)": "matplotlib",
+            **{n: "lxml" for n in ['refi: the .qdc from the Arabic codebook (v160) validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the codebook with flagged identifiers validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the two themes validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the AB-08 codebook validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the semicolon CSV validates against the official REFI-QDA Codebook.xsd']}}
 
 # (name, script, args, expected exit: 0 | "fail", [regexes that must appear], [regexes that must NOT appear])
 CASES = [
@@ -132,6 +138,18 @@ CASES = [
      [D / "ties.csv", "mannwhitney", "--dv", "y", "--group", "g"], 0, [r"U = 282\.0, z = 2\.26, p = \.024"], []),
     ("stats: constant variable → undefined, never 'large'", "stats",
      [D / "const.csv", "corr", "--cols", "q1", "const"], 0, [r"undefined"], [r"\[large\]"]),
+    ("stats --lang ar: describe table headers are Arabic (1.7.0)", "stats",
+     [D / "main.csv", "describe", "--cols", "قبلي", "--lang", "ar"], 0,
+     [r"المتغير\s+العدد \(N\)\s+المتوسط الحسابي \(M\)\s+الانحراف المعياري \(SD\)", r"الالتواء", r"التفلطح"],
+     [r"\bvariable\b", r"\bkurtosis\b"]),
+    ("stats --lang ar: regression coefficient table headers are Arabic", "stats",
+     [D / "main.csv", "regression", "--dv", "بعدي", "--ivs", "قبلي", "x1", "--lang", "ar"], 0,
+     [r"المتغير المستقل", r"المعامل غير المعياري \(B\)", r"معامل تضخم التباين \(VIF\)", r"F\(2, 57\) = 25\.21"], [r"\bpredictor\b"]),
+    ("stats --lang ar: reliability item table headers are Arabic", "stats",
+     [D / "main.csv", "reliability", "--cols", "q1", "q2", "q3", "q4", "q5", "--lang", "ar"], 0,
+     [r"الفقرة", r"α عند حذف الفقرة"], [r"corrected item-total r"]),
+    ("stats --lang ar --en-columns: English headers kept for theses in English", "stats",
+     [D / "main.csv", "describe", "--cols", "قبلي", "--lang", "ar", "--en-columns"], 0, [r"variable\s+N\s+M\s+SD"], [r"المتوسط الحسابي"]),
     ("stats: Likert bands refuse values outside 1–5", "stats",
      [D / "main.csv", "describe", "--cols", "بعدي", "--bands", "5"], "fail", [r"outside 1–5"], []),
     ("stats: environment versions printed for reproducibility", "stats",
@@ -713,6 +731,108 @@ CASES = [
     # ---------------- P-01 Windows: scripts print Arabic through a pipe without -X utf8
     ("P-01 output: Arabic and ≥ printed through a pipe on any console encoding", "rex",
      ["--fixtures", RX / "live", RX / "refs_mixed.txt", "--out", TMP / "rxw.csv"], 0, [r"≥ 0\.90", r"دار المنظومة"], [r"UnicodeEncodeError"]),
+    # ---------------- 1.7.0 bridges: official REFI-QDA schema (MIT, REFI 2019; tests/fixtures/refi/README.md)
+    ("refi: the .qdc from the Arabic codebook (v160) validates against the official REFI-QDA Codebook.xsd", "qual",
+     ["export-codebook", "--in", V6 / "codebook.csv", "--out", TMP / "xsd_1.qdc", "--xsd", RF / "Codebook.xsd"], 0,
+     [r"XSD validation against Codebook\.xsd: VALID"], [r"INVALID"]),
+    ("refi: the .qdc from the codebook with flagged identifiers validates against the official REFI-QDA Codebook.xsd", "qual",
+     ["export-codebook", "--in", V6 / "codebook_pii.csv", "--out", TMP / "xsd_2.qdc", "--xsd", RF / "Codebook.xsd"], 0,
+     [r"XSD validation against Codebook\.xsd: VALID"], [r"INVALID"]),
+    ("refi: the .qdc from the two themes validates against the official REFI-QDA Codebook.xsd", "qual",
+     ["export-codebook", "--in", AA / "cb_twothemes.csv", "--out", TMP / "xsd_3.qdc", "--xsd", RF / "Codebook.xsd"], 0,
+     [r"XSD validation against Codebook\.xsd: VALID"], [r"INVALID"]),
+    ("refi: the .qdc from the AB-08 codebook validates against the official REFI-QDA Codebook.xsd", "qual",
+     ["export-codebook", "--in", AB / "cb2.csv", "--out", TMP / "xsd_4.qdc", "--xsd", RF / "Codebook.xsd"], 0,
+     [r"XSD validation against Codebook\.xsd: VALID"], [r"INVALID"]),
+    ("refi: the .qdc from the semicolon CSV validates against the official REFI-QDA Codebook.xsd", "qual",
+     ["export-codebook", "--in", AB / "cb_s.csv", "--out", TMP / "xsd_5.qdc", "--xsd", RF / "Codebook.xsd"], 0,
+     [r"XSD validation against Codebook\.xsd: VALID"], [r"INVALID"]),
+    # ---------------- 1.7.0 Hijri ↔ Gregorian years in the reference audit (Umm al-Qura, 1343–1500 AH)
+    ("refs hijri: 2019 in the text matches 1440هـ in the list (1440 AH ≈ 2018–2019)", "refs", [HJ / "ch_hijri.txt"], 0,
+     [r"\[6\] Matched across calendars.*\(2\)", r"text: العمري, 2019 \| list has: 1440هـ \(1440 AH overlaps 2018–2019\)"], []),
+    ("refs hijri: «1445 هـ» with a space matches 2024 (1445 AH ≈ 2023–2024)", "refs", [HJ / "ch_hijri.txt"], 0,
+     [r"text: الحربي, 1445هـ \| list has: 2024 \(1445 AH overlaps 2023–2024\)"], []),
+    ("refs hijri: a Gregorian year outside the Hijri year's span is still a mismatch, with the span shown", "refs",
+     [HJ / "ch_hijri.txt"], 0, [r"text: السالم, 2020 \| list has: 1440هـ  \(1440 AH ≈ 2018–2019\)"], []),
+    ("refs hijri: years outside the Umm al-Qura table are not converted, and the output says so", "refs",
+     [HJ / "ch_hijri.txt"], 0, [r"text: الراشد, 1300هـ \| list has: 1883  \(1300 AH is outside the Umm al-Qura table"], []),
+    ("refs hijri: the original 1440هـ ↔ 1440هـ case still matches directly", "refs", [R / "ch2.txt"], 0, [],
+     [r"العمري, 1440", r"\[6\]"]),
+    # ---------------- 1.7.0 meta_analysis.py — expected values copied from metafor 5.3-6 pages (tests/fixtures/meta/README.md)
+    ("meta: BCG REML matches metafor rma() (estimate, se, z, CI, τ², I², Q)", "meta",
+     ["--in", MA / "bcg.csv", "--effect", "yi", "--var", "vi", "--id", "study"], 0,
+     [r"Random effects \(REML\)\s+-0\.7145\s+0\.1798\s+z=-3\.974", r"\[-1\.0669, -0\.362[12]\]", r"tau\^2 = 0\.3132",
+      r"tau   = 0\.5597", r"I\^2   = 92\.22%", r"Q\(12\) = 152\.2330"], []),
+    ("meta: BCG fixed effect matches metafor method='FE'", "meta",
+     ["--in", MA / "bcg.csv", "--effect", "yi", "--var", "vi", "--method", "fe"], 0,
+     [r"Fixed effect \(IV\)\s+-0\.4303\s+0\.0405\s+z=-10\.624[67]", r"\[-0\.5097, -0\.3509\]", r"I\^2 = 92\.12%"], [r"Random effects"]),
+    ("meta: BCG Q-profile CIs for τ², τ, I², H² match metafor confint()", "meta",
+     ["--in", MA / "bcg.csv", "--effect", "yi", "--var", "vi"], 0,
+     [r"tau\^2 = 0\.3132  95% CI \[0\.119[67], 1\.111[45]\]", r"tau   = 0\.5597  95% CI \[0\.346[01], 1\.054[23]\]",
+      r"I\^2   = 92\.22%  95% CI \[81\.9[12]%, 97\.68%\]", r"H\^2   = 12\.855\d  95% CI \[5\.53\d\d, 43\.06\d\d\]"], []),
+    ("meta: BCG prediction interval (z) and exp back-transform match metafor predict()", "meta",
+     ["--in", MA / "bcg.csv", "--effect", "yi", "--var", "vi", "--pi", "z", "--transform", "exp"], 0,
+     [r"prediction interval \(z\): \[-1\.86\d\d, 0\.43\d\d\]", r"back-transformed \(exp\): 0\.489\d \[0\.344\d, 0\.696\d\]",
+      r"ratio = 0\.49, 95% CI \[0\.34, 0\.70\].*95% PI \[0\.15, 1\.55\]"], []),
+    ("meta: BCG prediction interval defaults to t with k−2 df", "meta",
+     ["--in", MA / "bcg.csv", "--effect", "yi", "--var", "vi"], 0, [r"prediction interval \(t, df = 11\)"], [r"interval \(z\)"]),
+    ("meta: BCG leave-one-out matches metafor leave1out() (rows 1, 4, 8, 13)", "meta",
+     ["--in", MA / "bcg.csv", "--effect", "yi", "--var", "vi", "--id", "study"], 0,
+     [r"-T01\s+-0\.7071\s+0\.1900\s+\[-1\.0794, -0\.3348\]\s+0\.3362\s+93\.23%",
+      r"-T04\s+-0\.6284\s+0\.1766\s+\[-0\.9746, -0\.2822\]\s+0\.2628\s+90\.41%",
+      r"-T08\s+-0\.7948\s+0\.1799\s+\[-1\.1473, -0\.4422\]\s+0\.2732\s+87\.03%",
+      r"-T13\s+-0\.7775\s+0\.1855\s+\[-1\.1412, -0\.4139\]\s+0\.3037\s+92\.34%"], []),
+    ("meta: Egger (k = 15) matches metafor regtest(model='lm') on dat.egger2001", "meta",
+     ["--in", MA / "egger2001.csv", "--effect", "yi", "--var", "vi"], 0,
+     [r"t\(13\) = -3\.1783, p = 0\.0073", r"b = -0\.1512 \[-0\.5130, 0\.2106\]",
+      r"Random effects \(REML\)\s+-0\.8745\s+0\.2080", r"\[-1\.2822, -0\.4669\]", r"tau\^2 = 0\.1911", r"I\^2   = 38\.19%",
+      r"Q\(14\) = 20\.9184, p = 0\.1037"], []),
+    ("meta: DerSimonian–Laird matches statsmodels combine_effects", "meta",
+     ["--in", MA / "bcg.csv", "--effect", "yi", "--var", "vi", "--method", "dl"], 0,
+     [r"Random effects \(DL\)\s+-0\.7141\s+0\.1787", r"\[-1\.0644, -0\.3638\]", r"tau\^2 = 0\.3088"], []),
+    ("meta: HKSJ se matches statsmodels 'random effect wls'; CI uses t with k−1 df", "meta",
+     ["--in", MA / "egger2001.csv", "--effect", "yi", "--var", "vi", "--method", "dl", "--hksj"], 0,
+     [r"Random effects \(DL, HKSJ\)\s+-0\.8523\s+0\.1809\s+t=-4\.711\d \(df=14\)", r"\[-1\.240\d, -0\.464\d\]"], []),
+    ("meta: Egger is not run when k < 10, and the report says why", "meta",
+     ["--in", MA / "eta.csv"], 0, [r"Egger's test: not run, because k = 3 < 10"], [r"Egger's regression test \(classic"]),
+    ("meta: k < 5 warns about imprecise τ²", "meta", ["--in", MA / "eta.csv"], 0, [r"WARNING: k = 3"], []),
+    ("meta: η² rows are noted, not pooled; r conversions are disclosed", "meta", ["--in", MA / "eta.csv"], 0,
+     [r"η² rows are for ANOVA power only\): R2", r"converted to d from r"], []),
+    ("meta: --metric g stops on rows that have only d (r, OR conversions) and says so", "meta",
+     ["--in", MA / "eta.csv", "--metric", "g"], "fail", [r"no value in 'g' for: R4", r"--metric d"], []),
+    ("meta: one study stops (k < 2)", "meta", ["--in", MA / "one.csv"], "fail", [r"STOP: k = 1"], []),
+    ("meta: a missing variance stops and names the record — never estimated", "meta", ["--in", MA / "novar.csv"], "fail",
+     [r"no usable sampling variance for: R2", r"never estimated"], [r"Random effects"]),
+    ("meta: mixed outcomes stop until --outcome is chosen", "meta", ["--in", MA / "mixed.csv"], "fail",
+     [r"mixes outcomes \(reading, writing\)", r"--outcome"], []),
+    ("meta: --outcome pools only that outcome", "meta", ["--in", MA / "mixed.csv", "--outcome", "reading"], 0,
+     [r"2 studies, effect 'd', outcome 'reading'"], []),
+    ("meta: a conversion-error row stops; --exclude leaves it out and is reported", "meta", ["--in", MA / "err.csv"], "fail",
+     [r"conversion error.*R2"], []),
+    ("meta: --exclude is reported in the output", "meta", ["--in", MA / "err.csv", "--exclude", "R2"], 0,
+     [r"excluded by the student \(--exclude\): R2", r"2 studies"], []),
+    ("meta: two effects from one record stop (dependent effects)", "meta", ["--in", MA / "dup.csv"], "fail",
+     [r"more than one effect from the same record: R1"], []),
+    ("meta: F(1, df) effects with unknown sign stop", "meta", ["--in", MA / "f2.csv"], "fail", [r"unknown sign: R2"], []),
+    ("meta: paired dz is not pooled with independent-groups d", "meta", ["--in", MA / "paired.csv", "--metric", "d"], "fail",
+     [r"dz from paired designs"], []),
+    ("meta: an effects.csv from before 1.7.0 (no var_d) stops and says to re-run batch", "meta",
+     ["--in", OK / "effects.csv"], "fail", [r"no 'var_d' column", r"effect_sizes\.py batch"], []),
+    ("meta: --hksj with --method fe stops", "meta", ["--in", MA / "bcg.csv", "--effect", "yi", "--var", "vi", "--method", "fe",
+     "--hksj"], "fail", [r"--hksj applies to random-effects"], []),
+    ("es batch: writes var_d and var_g for the meta-analysis (1.7.0)", "es",
+     ["batch", "--in", OK / "effects_input.csv", "--out", TMP / "eff17.csv"], 0, [], []),
+    ("es batch: the var_d / var_g columns are present", "show", [TMP / "eff17.csv"], 0,
+     [r"record_id,outcome,stat,d,d_lo,d_hi,var_d,g,var_g", r"R0001,literacy,t,0\.7333"], []),
+    ("meta: dossier workflow — included studies only, Arabic report", "meta",
+     ["--in", TMP / "eff17.csv", "--dossier", OK, "--lang", "ar"], 0,
+     [r"2 studies, effect 'd'", r"أُجري تحليل بعدي بنموذج الآثار العشوائية", r"PRISMA 2020"], []),
+    ("meta: --dossier stops on a record that is not an included study", "meta",
+     ["--in", MA / "eta.csv", "--dossier", OK], "fail", [r"not included studies in the dossier"], []),
+    ("meta: --plots writes forest and funnel plots (PNG and SVG)", "meta",
+     ["--in", MA / "bcg.csv", "--effect", "yi", "--var", "vi", "--transform", "exp", "--plots", TMP / "maplots",
+      "--out", TMP / "ma_w.csv"], 0, [r"Wrote forest\.png/\.svg and funnel\.png/\.svg", r"Wrote .*ma_w\.csv"], []),
+    ("meta: a file that is not UTF-8 stops before computing", "meta", ["--in", AC / "ft_bad.csv"], "fail", [r"STOP"], []),
 ]
 
 
@@ -726,6 +846,16 @@ def env_line():
     return f"Python {platform.python_version()} · " + " · ".join(vers)
 
 
+_IMPORTABLE = {}
+
+
+def importable(mod):
+    """Is the module importable by the scripts, which run with -I (no user site-packages)?"""
+    if mod not in _IMPORTABLE:
+        _IMPORTABLE[mod] = subprocess.run([sys.executable, "-I", "-c", f"import {mod}"], capture_output=True).returncode == 0
+    return _IMPORTABLE[mod]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-k", default="")
@@ -736,7 +866,7 @@ def main():
     for name, script, args, exp_exit, must, must_not in CASES:
         if a.k and a.k not in name:
             continue
-        if name in REQUIRES and importlib.util.find_spec(REQUIRES[name]) is None:
+        if name in REQUIRES and not importable(REQUIRES[name]):
             skipped += 1
             print(f"SKIP  {name} ({REQUIRES[name]} not installed)")
             continue

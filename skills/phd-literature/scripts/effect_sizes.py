@@ -20,7 +20,8 @@ Batch and summary (for the literature dossier):
             stat ∈ means | t | paired | f2groups | r | or | or2x2 | eta2
   summary   --in effects.csv [--metric d|r] [--outcome NAME]      k, median, IQR, range + a planning value
 
-The summary is a descriptive guide for power planning, not a meta-analysis.
+The summary is a descriptive guide for power planning, not a meta-analysis. To pool the effects, run
+meta_analysis.py on effects.csv (it uses the var_d / var_g columns that batch writes since 1.7.0).
 """
 import argparse
 import csv
@@ -186,7 +187,7 @@ def convert_row(row):
 
 def cmd_batch(a):
     rows = list(csv.DictReader(open(a.inp, encoding="utf-8-sig")))
-    out_cols = ["record_id", "outcome", "stat", "d", "d_lo", "d_hi", "g", "r", "f", "n", "note", "error"]
+    out_cols = ["record_id", "outcome", "stat", "d", "d_lo", "d_hi", "var_d", "g", "var_g", "r", "f", "n", "note", "error"]
     ok = bad = 0
     with open(a.out, "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.DictWriter(fh, fieldnames=out_cols)
@@ -197,11 +198,12 @@ def cmd_batch(a):
                 res = convert_row(row)
                 if "d" in res:
                     lo, hi = ci(res["d"], res["var_d"])
-                    rec.update(d=f"{res['d']:.4f}", d_lo=f"{lo:.4f}", d_hi=f"{hi:.4f}")
+                    rec.update(d=f"{res['d']:.4f}", d_lo=f"{lo:.4f}", d_hi=f"{hi:.4f}", var_d=f"{res['var_d']:.8g}")
                     n = res.get("n")
                     rec["r"] = f"{res['r']:.4f}" if "r" in res else (f"{d_to_r(res['d']):.4f}" if res['d'] is not None else "")
                 if "g" in res:
                     rec["g"] = f"{res['g']:.4f}"
+                    rec["var_g"] = f"{res['var_g']:.8g}"
                 if "f" in res:
                     rec["f"] = f"{res['f']:.4f}"
                 rec["n"] = "" if res.get("n") is None else f"{res['n']:g}"

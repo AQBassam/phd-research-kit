@@ -120,12 +120,88 @@ def clean_refs(paras):
 
 # ---------------------------------------------------------------- normalise
 
+def norm_year(y):
+    """'1440 هـ' and '1440هـ' are the same year."""
+    return re.sub(r"(\d)\s+ه", r"\1ه", norm(y))  # norm() drops the tatweel: 1440هـ → 1440ه
+
+
 def norm(s):
     s = re.sub(r"[ً-ٰٟـ]", "", s or "")
     s = re.sub("[إأآٱ]", "ا", s).replace("ى", "ي").replace("ة", "ه")
     s = s.replace("’", "'").lower()
     s = re.sub(r"[\"“”«»]", "", s)
     return re.sub(r"\s+", " ", s).strip(" ,،.;؛")
+
+
+# ---------------------------------------------------------------- Hijri ↔ Gregorian (Umm al-Qura)
+# Gregorian date of 1 Muharram for 1343–1500 AH (Umm al-Qura), generated with hijridate 2.6.0 (MIT,
+# see ATTRIBUTIONS.md) and cross-checked with ICU 78 (islamic-umalqura): identical for 1420–1451 AH; before
+# 1420 AH the sources differ by up to 2 days, so the year span below allows a 2-day margin. A Hijri year
+# spans two Gregorian years in most cases (1440 AH ≈ 2018–2019); a citation with either year is accepted.
+HIJRI_FIRST, HIJRI_LAST_END = 1343, "20771116"
+HIJRI_STARTS = ("19240801 19250723 19260711 19270701 19280619 19290608 19300528 19310519 19320507 19330426 19340415 "
+    "19350405 19360324 19370314 19380302 19390220 19400209 19410128 19420118 19430107 19431227 19441216 "
+    "19451205 19461125 19471114 19481102 19491023 19501013 19511002 19520921 19530910 19540830 19550820 "
+    "19560808 19570728 19580718 19590707 19600625 19610614 19620603 19630524 19640512 19650501 19660421 "
+    "19670411 19680330 19690319 19700309 19710226 19720216 19730204 19740124 19750113 19760102 19761222 "
+    "19771211 19781201 19791120 19801109 19811028 19821018 19831007 19840926 19850915 19860905 19870825 "
+    "19880813 19890802 19900723 19910712 19920701 19930621 19940610 19950530 19960518 19970507 19980427 "
+    "19990417 20000406 20010326 20020315 20030304 20040221 20050210 20060131 20070120 20080110 20081229 "
+    "20091218 20101207 20111126 20121115 20131104 20141025 20151014 20161002 20170921 20180911 20190831 "
+    "20200820 20210809 20220730 20230719 20240707 20250626 20260616 20270606 20280525 20290514 20300503 "
+    "20310423 20320411 20330401 20340321 20350311 20360228 20370216 20380205 20390126 20400115 20410104 "
+    "20411224 20421214 20431203 20441121 20451110 20461031 20471020 20481009 20490928 20500917 20510906 "
+    "20520826 20530815 20540805 20550725 20560714 20570703 20580622 20590611 20600531 20610520 20620510 "
+    "20630430 20640418 20650407 20660327 20670316 20680305 20690223 20700212 20710201 20720121 20730109 "
+    "20731230 20741219 20751209 20761127").split()
+
+
+def _ymd(s):
+    import datetime
+    return datetime.date(int(s[:4]), int(s[4:6]), int(s[6:]))
+
+
+def hijri_span(h):
+    """Gregorian years that Hijri year h overlaps (with a 2-day margin), or None outside 1343–1500 AH."""
+    import datetime
+    i = h - HIJRI_FIRST
+    if not 0 <= i < len(HIJRI_STARTS):
+        return None
+    start = _ymd(HIJRI_STARTS[i])
+    end = (_ymd(HIJRI_STARTS[i + 1]) if i + 1 < len(HIJRI_STARTS) else _ymd(HIJRI_LAST_END) + datetime.timedelta(days=1))
+    m = datetime.timedelta(days=2)
+    return set(range((start - m).year, (end - datetime.timedelta(days=1) + m).year + 1))
+
+
+def hijri_year(y):
+    m = re.fullmatch(r"(1[34]\d{2})\s?هـ?", y or "")
+    return int(m.group(1)) if m else None
+
+
+def show_year(y):
+    return re.sub(r"(\d)ه$", r"\1هـ", y or "")
+
+
+def hijri_note(years):
+    """'(1440 AH ≈ 2018–2019)' notes for the Hijri years in the list, or the out-of-table warning."""
+    out = []
+    for x in years:
+        h = hijri_year(x)
+        if h:
+            sp = hijri_span(h)
+            out.append(f"{h} AH ≈ {min(sp)}–{max(sp)}" if sp else
+                       f"{h} AH is outside the Umm al-Qura table 1343–1500 AH: not converted")
+    return f"  ({'; '.join(out)})" if out else ""
+
+
+def calendar_match(a, b):
+    """True when one year is Hijri and the other is a Gregorian year that the Hijri year overlaps."""
+    for h, g in ((a, b), (b, a)):
+        hy, gm = hijri_year(h), re.fullmatch(r"(1[6-9]\d{2}|20\d{2})", g or "")
+        if hy and gm:
+            span = hijri_span(hy)
+            return bool(span and int(gm.group(1)) in span)
+    return False
 
 
 # ---------------------------------------------------------------- author-date
@@ -147,7 +223,7 @@ def parse_ref(ref):
         n_auth = max(initials, len(re.findall(r"&|\band\b", head)) + 1)
     if re.search(r"et al|وآخرون", head):
         n_auth = 3
-    return {"key": norm(first), "author": first, "year": norm(year), "n_auth": n_auth, "raw": ref}
+    return {"key": norm(first), "author": first, "year": norm_year(year), "n_auth": n_auth, "raw": ref}
 
 
 def is_ar(s):
@@ -240,7 +316,7 @@ def audit_author_date(body_text, ref_lines):
     by_key = {}
     for i, r in enumerate(refs):
         by_key.setdefault(r["key"], []).append(i)
-    cited, missing, possible, mismatch, etal_issue, seen = set(), [], [], [], [], set()
+    cited, missing, possible, mismatch, etal_issue, seen, calendar = set(), [], [], [], [], set(), []
     for idx, y, etal, raw, conf, who in cites:
         sig = (idx if idx is not None else norm(who), y)
         if sig in seen:
@@ -249,7 +325,12 @@ def audit_author_date(body_text, ref_lines):
         if idx is None:
             (missing if conf == "high" else possible).append((who, y, raw))
             continue
+        y = norm_year(y)
         same = [i for i in by_key[refs[idx]["key"]] if refs[i]["year"] == y]
+        if not same:
+            same = [i for i in by_key[refs[idx]["key"]] if calendar_match(refs[i]["year"], y)]
+            if same:
+                calendar.append((refs[idx]["author"], y, refs[same[0]]["year"]))
         if same:
             cited.update(same)
             if etal and refs[same[0]]["n_auth"] <= 2:
@@ -258,7 +339,7 @@ def audit_author_date(body_text, ref_lines):
             mismatch.append((refs[idx]["author"], y, [refs[i]["year"] for i in by_key[refs[idx]["key"]]]))
     uncited = [r["raw"] for i, r in enumerate(refs) if i not in cited and r["year"]]
     return {"n_cites": len(seen), "n_refs": len(refs), "missing": missing, "possible": possible,
-            "mismatch": mismatch, "uncited": uncited, "etal": etal_issue, "unparsed": unparsed}
+            "mismatch": mismatch, "uncited": uncited, "etal": etal_issue, "unparsed": unparsed, "calendar": calendar}
 
 
 # ---------------------------------------------------------------- numeric
@@ -364,7 +445,7 @@ def main():
         print(f"    - {who}, {y}   ← \"{raw[:80]}\"")
     print(f"\n[2] Year mismatch (author found, year differs) ({len(r['mismatch'])}):")
     for who, y, ys in r["mismatch"]:
-        print(f"    - text: {who}, {y} | list has: {', '.join(ys)}")
+        print(f"    - text: {who}, {show_year(y)} | list has: {', '.join(show_year(x) for x in ys)}" + hijri_note([y] + list(ys)))
     print(f"\n[3] In reference list but NEVER cited ({len(r['uncited'])}):")
     for x in r["uncited"]:
         print(f"    - {x[:140]}")
@@ -376,6 +457,13 @@ def main():
         print(f"\n[5] Possible narrative citations not matched to any reference — check manually ({len(r['possible'])}):")
         for who, y, raw in r["possible"]:
             print(f"    - {raw[:80]}")
+    if r.get("calendar"):
+        print(f"\n[6] Matched across calendars (Hijri ↔ Gregorian, Umm al-Qura) — confirm it is the same edition "
+              f"and use one calendar consistently ({len(r['calendar'])}):")
+        for who, y, ry in r["calendar"]:
+            hy = hijri_year(ry) or hijri_year(y)
+            span = sorted(hijri_span(hy) or [])
+            print(f"    - text: {who}, {show_year(y)} | list has: {show_year(ry)} ({hy} AH overlaps {span[0]}–{span[-1]})")
     print("\nMatching is by first-author name + year against the reference list. Review flagged items manually.")
 
 
