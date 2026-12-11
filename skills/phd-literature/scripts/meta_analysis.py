@@ -51,6 +51,7 @@ def die(msg):
 
 
 LINE = {}
+MISSING = re.compile(r"\[?missing\]?|na|n/a|nan|-|—|غير متوفر|\[غير متوفر\]", re.I)  # unknown values (AH-04)
 DECIMAL_COMMA = False  # set by read_rows for ';'-separated files, where «0,5» is a decimal comma (AD-09)
 
 
@@ -153,7 +154,8 @@ def select(rows, a, eff, var, se, idc):
     eta = [r for r in no_eff if (r.get("stat") or "").lower() == "eta2"]
     if eta:
         notes.append("not poolable as " + eff + " (η² rows are for ANOVA power only): " + ", ".join(r.get(idc, "?") for r in eta))
-    unread = [f"{r.get(idc, '?')} ('{r.get(eff)}')" for r in no_eff if r not in eta and r.get(eff)]
+    unread = [f"{r.get(idc, '?')} ('{r.get(eff)}')" for r in no_eff if r not in eta and r.get(eff)
+              and not MISSING.fullmatch(r.get(eff))]
     if unread:
         die(f"'{eff}' holds something this script cannot read as a number for: " + ", ".join(unread) + ". Write a plain "
             "decimal such as 0.5 or -0.25 (a decimal comma is read only in ';'-separated files; no thousands separators).")
@@ -171,10 +173,12 @@ def select(rows, a, eff, var, se, idc):
         die("dz from paired designs and d from independent groups are on different scales and are not pooled "
             "together. Pool them separately (--exclude) or convert the paired results with the pre–post correlation.")
     col = var or se
-    bad_num = [f"{r.get(idc, '?')} ('{r.get(col)}')" for r in rows if r.get(col) and num(r.get(col)) is None]
+    bad_num = [f"{r.get(idc, '?')} ('{r.get(col)}')" for r in rows
+               if r.get(col) and num(r.get(col)) is None and not MISSING.fullmatch(r.get(col))]
     if bad_num:
         die(f"'{col}' holds something this script cannot read as a number for: " + ", ".join(bad_num) + ". Write a "
-            "plain decimal such as 0.04 (a decimal comma is read only in ';'-separated files) (AG-02).")
+            "plain decimal such as 0.04 (a decimal comma is read only in ';'-separated files). If the value is unknown, "
+            "write [missing]: a missing variance is never estimated.")
     miss = []
     out = []
     for r in rows:
@@ -261,10 +265,15 @@ def tau2_reml(y, v, tol=1e-10, maxit=100000):
     the usual fixed point converges slowly near 0 (AD-01, AF-03). So: scan a log grid, refine the best cell with the
     score's root (or a bounded search), also take the fixed point from the DL start, and keep the candidate with the
     highest likelihood. Returns (τ², converged)."""
+    import numpy as np
     ys = sorted(y)
-    top = max(1.0, 10 * ((ys[-1] - ys[0]) ** 2 + max(v)))
-    grid = [0.0] + [top * 10 ** (-12 + 12 * i / 400) for i in range(401)]
-    lls = [reml_ll(y, v, g) for g in grid]
+    top = 10 * ((ys[-1] - ys[0]) ** 2 + max(v)) or 1.0  # the score is negative beyond this; no floor (AH-01)
+    low = min(min(v), top) * 1e-8                       # scale-free lower end, so tiny or huge data work (AH-01)
+    grid = [0.0] + list(np.geomspace(low, top, 600))
+    Y, V, G = np.array(y), np.array(v), np.array(grid)[:, None]
+    W = 1 / (V + G)                                     # vectorised over the grid (AH-02)
+    MU = (W * Y).sum(1) / W.sum(1)
+    lls = list(-0.5 * (np.log(V + G).sum(1) + np.log(W.sum(1)) + (W * (Y - MU[:, None]) ** 2).sum(1)))
     cands = [0.0]
     i = max(range(len(grid)), key=lambda j: lls[j])
     if i > 0:
@@ -275,7 +284,8 @@ def tau2_reml(y, v, tol=1e-10, maxit=100000):
             cands.append(_opt.minimize_scalar(lambda x: -reml_ll(y, v, x), bounds=(a, b), method="bounded",
                                               options={"xatol": 1e-14}).x)
     t2, ok = tau2_dl(y, v), False
-    for _ in range(maxit):
+    tol = tol * min(v)  # relative to the data's scale (AH-01)
+    for _ in range(min(maxit, 20000)):
         w = [1 / (vi + t2) for vi in v]
         sw = sum(w)
         mu = sum(wi * yi for wi, yi in zip(w, y)) / sw
@@ -315,7 +325,7 @@ def tau2_ci(y, v):
             hi *= 10
         if f(hi, c) > 0:
             return float("inf")
-        return _opt.brentq(f, 0.0, hi, args=(c,), xtol=1e-12)
+        return _opt.brentq(f, 0.0, hi, args=(c,), xtol=1e-12 * min(v))  # relative to the data's scale (AH-01)
     return root(lo_crit), root(hi_crit)
 
 

@@ -177,6 +177,8 @@ def hijri_canon(s):
     """One written form for a Hijri year: «١٤٤٠ هـ», «1440ه», «1440هـــ», «1440 AH», «1440H» → «1440هـ»;
     a dual date «1440هـ/2019م» keeps the Hijri year. Arabic-Indic digits in a Hijri year become 0–9."""
     s = re.sub(r"[١٢٣٤٥٦٧٨٩٠]{4}(?=\s*ه)", lambda m: m.group(0).translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")), s or "")
+    # a range with ه on both years («1438ه - 1440ه») is one range, not two citations (AH-03)
+    s = re.sub(r"\b(1[345]\d{2})\s*هـ*\s*[-–]\s*(1[345]\d{2})\s*هـ*(?![ء-يٱ-ۓ])", r"\1-\2هـ", s)
     s = re.sub(r"\b(1[345]\d{2})\s*(?:هـ*|ه)(?![ء-يٱ-ۓ])", r"\1هـ", s)  # «،» «؛» may follow (AF-01)
     s = re.sub(r"\b(1[345]\d{2})\s*(?:A\.?H\.?|H)(?![A-Za-z])", r"\1هـ", s)
     s = re.sub(r"(1[345]\d{2}هـ)\s*[/\-–]\s*(?:1[6-9]|20)\d{2}\s*(?:مـ*)?(?![ء-ي\d])", r"\1", s)  # «2019مـ» too (AG-03)
@@ -336,9 +338,12 @@ def audit_author_date(body_text, ref_lines):
     refs = [parse_ref(r) for r in ref_lines]
     unparsed = [r["raw"] for r in refs if not r["year"]]
     cites = [(i, y, e, original_form(raw, body_text), c, w) for i, y, e, raw, c, w in extract_citations(body_text, refs)]
-    ct = hijri_canon(body_text)
+    ct = body_text  # quoted as written, so the student can search for it (AH-03)
     ranges, prev = [], 0
-    for m in re.finditer(r"\b1[345]\d{2}\s*(?:هـ*)?\s*[-–]\s*1[345]\d{2}هـ", ct):
+    d4 = "[0-9١٢٣٤٥٦٧٨٩٠]{4}"
+    for m in re.finditer(d4 + r"\s*(?:هـ*)?\s*[-–]\s*" + d4 + r"\s*هـ*(?![ء-يٱ-ۓ])", ct):
+        if hijri_year(re.split(r"\s*[-–]\s*", hijri_canon(m.group(0)))[-1]) is None:
+            continue
         ctx = ct[max(prev, m.start() - 30):m.end() + 1].split("\n")[-1].strip()
         prev = m.end() + 1
         if ctx not in ranges:
