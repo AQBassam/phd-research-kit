@@ -42,7 +42,7 @@ closed; automated tests on GitHub.**
 - Routing: "meta-analysis" / «تحليل بعدي» now belong to phd-literature (77 routing cases).
 - Tests: `run_all.py` 370 cases (369 passed, 1 skipped without CAMeL Tools on GitHub Actions; locally 363 passed and 7
   skipped when lxml and matplotlib are absent), routing 75 passed (77 cases, 2 excluded by design), front matter 9/9.
-- Independent validation in three rounds (`docs/validation/8-independent-validation-v1.7.0.md`): two validators
+- Independent validation in six rounds (`docs/validation/8-independent-validation-v1.7.0.md`): two validators
   (AD-xx, AE-xx) found 5 Major and 21 Minor issues; a fresh re-validator confirmed 24 of the 26 fixes and found 2
   Major and 6 Minor more (AF-xx), two of them residues of AE-02 and AD-01. A final check (AG-xx) found that the
   AF-03 fix made REML return τ² = 0 when the likelihood first falls from 0 and then rises to a higher maximum
@@ -54,7 +54,9 @@ closed; automated tests on GitHub.**
   and vectorised (k = 500 in about 9 s). A fifth check (AI-xx) confirmed these and found 2 Minor issues at
   extreme scales only (refinement tolerances still absolute; the τ² interval crashed at variances near 1e-30); both
   now scale with the data, and the checker's scale test (60 datasets × 7 scales from 1e-8 to 1e6) agrees every time.
-  No Critical. Every finding has a regression test; a sixth check reviewed the AI fixes.
+  A sixth check (AJ-xx) confirmed both fixes (scale test on 3 × 420 cases and an independent
+  Q-profile on 2400 cases agree) and found only that this record was not yet written. No Critical. Every finding has
+  a regression test.
 
 ## 1.6.0 — 2026-12-10
 
