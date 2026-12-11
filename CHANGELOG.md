@@ -37,6 +37,9 @@ reached only through their file formats; CAMeL Tools (MIT) is an optional import
   - **F-01:** `lit_search.py --save-fixtures` numbered files by the size of its index, so saving a second run into the
     same folder could overwrite an earlier response. Fixed, and a failed request is now saved as UNREACHABLE so the
     replay shows the same failure.
+  - **F-02:** every skill description contained «Not for: …» unquoted, which is not valid YAML. The current
+    `claude plugin validate` rejects it ("loads with empty metadata"); 1.5.0 has the same fault. Each description is
+    now a double-quoted string (same text), and `check_routing.py` stops on an unquoted ': ' or ' #'.
   - **P-01:** on Windows, scripts printing Arabic through a pipe failed with UnicodeEncodeError (cp1252). Every
     script now writes UTF-8.
 - **Tests:** 271 script cases (was 177), one of them skipped unless CAMeL Tools is installed; 74
