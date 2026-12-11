@@ -23,8 +23,9 @@ for tool in ("xelatex", "biber", "pdftotext"):
         sys.exit(f"check_latex.py: {tool} not found (install TeX Live with XeLaTeX, biber and poppler-utils)")
 work = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp(prefix="phdkit_latex_"))
 work.mkdir(parents=True, exist_ok=True)
-for f in (DOC + ".tex", "arabic.bib", "arabic-kit.lbx"):
+for f in (DOC + ".tex", "arabic.bib"):
     shutil.copy(HERE / f, work / f)
+shutil.copy(HERE.parent.parent / "skills/phd-dissemination/assets/arabic-kit.lbx", work / "arabic-kit.lbx")  # the file students use
 
 
 def run(cmd):

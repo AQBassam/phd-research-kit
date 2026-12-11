@@ -1,0 +1,9 @@
+QualCoder message: 6 categories and codes imported from kit_codebook_v160.qdc
+== code_cat (QualCoder categories)
+(1, 'الإصلاح المفروض', '')
+(2, 'Shared practice', '')
+== code_name (QualCoder codes) with their category
+('عبء التصحيح', 'الإصلاح المفروض', '#D37676', 'شكوى المعلم من الوقت الذي يستغرقه تصحيح المهام\nInclude when:')
+('غياب التدريب', 'الإصلاح المفروض', '#B71C1C', 'عدم تلقي تدريب على أدوات التقويم الجديدة\nInclude when: ذكر ا')
+('Peer moderation', 'Shared practice', '#81BEF7', 'Teachers comparing marks with colleagues\nInclude when: Expli')
+('Student voice', None, '#F6E3CE', "Students' views shaping assessment")
