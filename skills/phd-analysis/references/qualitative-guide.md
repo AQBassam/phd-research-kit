@@ -26,6 +26,8 @@ Use when the design fixes categories in advance (applied/policy questions, deduc
 |---|---|---|---|---|
 
 Framework analysis: index → chart a matrix (case × theme) → map and interpret. Content analysis may report frequencies.
+
+**Exchange with QDA software.** Keep the codebook as a CSV with the columns above (code, definition, theme, include_when, exclude_when, example). `scripts/qual_exchange.py export-codebook` writes it as a REFI-QDA codebook (.qdc) that QualCoder, NVivo, ATLAS.ti and MAXQDA import; `import-coded` turns QualCoder's coded-text export into the case × theme matrix and an evidence file with pseudonyms only.
 **Inter-coder agreement** (codebook/content analysis only): two coders independently code 10–20% of the data; compute Cohen's κ per code in code (`sklearn.metrics.cohen_kappa_score`); report the benchmark scheme you cite — Landis & Koch (1977) label .61–.80 "substantial", .81–1.00 "almost perfect"; McHugh (2012) is stricter (verify both); resolve disagreements and update the codebook.
 
 ## 3. Other approaches (name the variant)

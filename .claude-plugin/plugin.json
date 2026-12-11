@@ -1,6 +1,6 @@
 {
   "name": "phd-research-kit",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Bilingual (Arabic/English) research toolkit for PhD and graduate students: 9 skills covering scoping, literature, design, analysis, writing, language, review, planning and dissemination, with a shared research-integrity core. حزمة ثنائية اللغة لطلبة الدراسات العليا تغطي دورة البحث العلمي كاملة.",
   "author": {
     "name": "بسام بن عبدالله أبو قصيدة",
@@ -21,6 +21,9 @@
     "viva",
     "thesis-planning",
     "natural-style",
-    "academic-integrity"
+    "academic-integrity",
+    "reference-verification",
+    "asreview",
+    "refi-qda"
   ]
 }

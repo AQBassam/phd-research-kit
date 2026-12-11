@@ -1,0 +1,7 @@
+{
+ "https://api.crossref.org/works/10.9999/hw.1": "a.json",
+ "https://api.crossref.org/works/10.9999/dl.1": "b.json",
+ "https://api.crossref.org/works?query.bibliographic=The+effect+of+homework+on+achievement&rows=5&select=DOI,title,author,issued,published-print,published-online,container-title,type,updated-by,update-to": "cr_empty.json",
+ "https://api.openalex.org/works?filter=title.search:The+effect+of+homework+on+achievement&per-page=5&select=id,doi,display_name,publication_year,authorships,primary_location,is_retracted": "oa_empty.json",
+ "https://api.semanticscholar.org/graph/v1/paper/search/match?fields=title,year,authors,venue,externalIds&query=The+effect+of+homework+on+achievement": "s2_empty.json"
+}

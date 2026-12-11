@@ -1,0 +1,7 @@
+﻿area,decision_candidate,evidence_records,gap_ids,alternatives_considered,status
+theory_framework,assessment literacy as situated practice,R0001; R0009,G1,,proposed
+design,explanatory sequential mixed methods,R0001; R0006,G1,survey only,proposed
+population_sampling,"Cycle-2 teachers, stratified by school",R0006,G1,,proposed
+instruments,TALQ Arabic version,R0001; R0006,,build new,proposed
+sample_size,d ≈ 0.6 from effects.csv → sample_size.py,R0001; R0006,,,proposed
+analysis,Welch t + thematic analysis,R0001,,,proposed

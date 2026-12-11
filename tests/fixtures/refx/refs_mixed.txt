@@ -1,0 +1,10 @@
+References
+Cohen, J. (1960). A coefficient of agreement for nominal scales. Educational and Psychological Measurement, 20(1), 37–46. https://doi.org/10.1177/001316446002000104
+Braun, V., & Clarke, V. (2006). Using thematic analysis in psychology. Qualitative Research in Psychology, 3(2), 77–101.
+Fleiss, J. L. (1968). A coefficient of agreement for nominal scales. Educational and Psychological Measurement, 20(1), 37–46. https://doi.org/10.1177/001316446002000104
+Page, M. J., Smith, A. B., Jones, C. D., & Brown, E. F. (2021). The PRISMA 2020 statement: An updated guideline for reporting systematic reviews. BMJ, 372, n71. https://doi.org/10.1136/bmj.n71
+Braun, V., & Clarke, V. (2006). Using thematic analysis in psychology. Qualitative Research in Psychology, 3(2), 77–101. https://doi.org/10.1191/1478088706qp063ob
+Al-Harthy, S., & Whitfield, K. (2021). Neural assessment-literacy scaffolds for Omani secondary teachers: A longitudinal meta-synthesis of classroom feedback loops. Journal of Imaginary Educational Studies, 14(3), 201–219.
+العبري، سالم، والهنائي، محمد. (2019). الثقافة التقييمية لدى معلمي العلوم بالحلقة الثانية في محافظة شمال الباطنة. مجلة الدراسات التربوية والنفسية، 13(2)، 45–67.
+Wakefield, A. J., Murch, S. H., Anthony, A., Linnell, J., Casson, D. M., Malik, M., et al. (1998). Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children. The Lancet, 351(9103), 637–641. https://doi.org/10.1016/S0140-6736(97)11096-0
+Faul, F., Erdfelder, E., Lang, A.-G., & Buchner, A. (2007). G*Power 3: A flexible statistical power analysis program for the social, behavioral, and biomedical sciences. Behavior Research Methods, 39(2), 175–191.

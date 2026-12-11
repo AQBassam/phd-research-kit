@@ -39,6 +39,11 @@ import os
 import platform
 import re
 import sys
+for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and pipes (P-01)
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 import time
 import urllib.error
 import urllib.parse
@@ -49,7 +54,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bib_tools as bt  # noqa: E402  (same folder; shared parsing and normalisation)
 
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 OPENALEX = "https://api.openalex.org"
 CROSSREF = "https://api.crossref.org"
 RECORD_COLS = ["record_id", "openalex_id", "doi", "title", "authors", "year", "venue", "type",
@@ -67,13 +72,20 @@ def die(msg, code=2):
     print("STOP: " + msg, file=sys.stderr)
     sys.exit(code)
 
+
+class Unreachable(Exception):
+    """A network failure in soft mode: the caller reports it; it is never a verdict on a reference."""
+
 # ---------------------------------------------------------------- HTTP (live or replayed)
 
 
 class Fetcher:
-    def __init__(self, mailto=None, api_key=None, fixtures=None, save=None):
+    """soft=True: a failed request raises Unreachable instead of stopping the script (used by ref_exists.py).
+    In a fixture index, the value "UNREACHABLE" replays a network failure."""
+
+    def __init__(self, mailto=None, api_key=None, fixtures=None, save=None, soft=False):
         self.mailto, self.api_key = mailto, api_key or os.environ.get("OPENALEX_API_KEY")
-        self.fixtures, self.save = fixtures, save
+        self.fixtures, self.save, self.soft = fixtures, save, soft
         self.index = {}
         if fixtures:
             p = Path(fixtures) / "index.json"
@@ -91,22 +103,35 @@ class Fetcher:
         keep = sorted((k, str(v)) for k, v in params.items() if k not in ("mailto", "api_key") and v is not None)
         return base + ("?" + urllib.parse.urlencode(keep, safe=":,|*\"") if keep else "")
 
-    def get(self, base, params=None):
+    def fail(self, msg):
+        if self.save and not self.fixtures and getattr(self, "_key", None):
+            self.saved[self._key] = "UNREACHABLE"  # replayed as the same failure
+            (Path(self.save) / "index.json").write_text(json.dumps(self.saved, ensure_ascii=False, indent=1), encoding="utf-8")
+        if self.soft:
+            raise Unreachable(msg)
+        die(msg)
+
+    def get(self, base, params=None, headers=None):
         """Return parsed JSON, or None for HTTP 404."""
         params = dict(params or {})
         key = self.canonical(base, params)
+        self._key = key
         self.calls += 1
         if self.fixtures:
             if key not in self.index:
                 die(f"offline replay has no response for:\n  {key}")
             name = self.index[key]
+            if name == "UNREACHABLE":
+                self.fail(f"cannot reach {base} (replayed network failure)")
             return None if name is None else json.loads((Path(self.fixtures) / name).read_text(encoding="utf-8"))
         if self.mailto:
             params["mailto"] = self.mailto
         if self.api_key and base.startswith(OPENALEX):
             params["api_key"] = self.api_key
         url = base + "?" + urllib.parse.urlencode(params, safe=":,|*\"")
-        req = urllib.request.Request(url, headers={"User-Agent": f"phd-research-kit/{VERSION} (mailto:{self.mailto or 'unset'})"})
+        hdr = {"User-Agent": f"phd-research-kit/{VERSION} (mailto:{self.mailto or 'unset'})"}
+        hdr.update(headers or {})
+        req = urllib.request.Request(url, headers=hdr)
         data, wait = None, 2
         for attempt in range(4):
             try:
@@ -121,23 +146,28 @@ class Fetcher:
                     time.sleep(wait)
                     wait *= 2
                     continue
-                die(f"{base} answered HTTP {e.code}. If this is 403 inside a sandbox or a company network, "
+                self.fail(f"{base} answered HTTP {e.code}. If this is 403 inside a sandbox or a company network, "
                     "the site is blocked there: run the script on your own computer (shared/local-run-guide.md).")
-            except (urllib.error.URLError, TimeoutError) as e:
+            except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError) as e:
                 if attempt < 3:
                     time.sleep(wait)
                     wait *= 2
                     continue
-                die(f"cannot reach {base} ({e}). Check your internet connection, or run on your own computer.")
+                self.fail(f"cannot reach {base} ({e}). Check your internet connection, or run on your own computer.")
         if self.save:
-            name = f"r{len(self.saved) + 1:04d}.json"
+            old = self.saved.get(key)
+            if old and old != "UNREACHABLE":
+                name = old  # the same request again: replace its own file, never another one (F-01)
+            else:
+                used = [int(m.group(1)) for v in self.saved.values() if v and (m := re.match(r"r(\d+)\.json$", v))]
+                name = f"r{max(used, default=0) + 1:04d}.json"
             if data is None:
                 self.saved[key] = None
             else:
                 (Path(self.save) / name).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
                 self.saved[key] = name
             (Path(self.save) / "index.json").write_text(json.dumps(self.saved, ensure_ascii=False, indent=1), encoding="utf-8")
-        time.sleep(0.12)  # stay well under the polite-pool rate limit
+        time.sleep(1.05 if "semanticscholar" in base else 0.12)  # polite-pool limits (Semantic Scholar: 1 request/s)
         return data
 
 # ---------------------------------------------------------------- record helpers
@@ -556,6 +586,16 @@ def crossref_year(m):
     return ""
 
 
+def retraction_flags(msg):
+    """Crossref message -> (retracted, is_notice). Shared by `verify` and ref_exists.py:
+    'updated-by' a retraction/withdrawal, or a title starting 'Retracted', marks the work retracted;
+    'update-to' a retraction means this DOI is the NOTICE, not the study."""
+    t_db = (msg.get("title") or [""])[0]
+    upd = [u for u in (msg.get("updated-by") or []) if re.search(r"retract|withdraw", u.get("type", ""), re.I)]
+    notice = [u for u in (msg.get("update-to") or []) if re.search(r"retract|withdraw", u.get("type", ""), re.I)]
+    return bool(upd or re.match(r"\s*(retracted|withdrawn)\b", t_db, re.I)), bool(notice)
+
+
 def cmd_verify(a, fx):
     store = Store(a.records)
     rows = store.rows
@@ -585,9 +625,8 @@ def cmd_verify(a, fx):
                 y_db = crossref_year(msg)
                 au = (msg.get("author") or [{}])[0]
                 fa_db = au.get("family") or au.get("name") or ""
-                upd = [u for u in (msg.get("updated-by") or []) if re.search(r"retract|withdraw", u.get("type", ""), re.I)]
-                notice = [u for u in (msg.get("update-to") or []) if re.search(r"retract|withdraw", u.get("type", ""), re.I)]
-                if upd or re.match(r"\s*(retracted|withdrawn)\b", t_db, re.I):
+                retr, notice = retraction_flags(msg)
+                if retr:
                     retracted = True
                 problems = []
                 if sim < 0.85:

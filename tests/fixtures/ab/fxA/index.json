@@ -1,0 +1,11 @@
+{
+ "https://api.crossref.org/works/10.9999/q.1": "f0.json",
+ "https://api.crossref.org/works?query.bibliographic=Does+feedback+work%3F&rows=5&select=DOI,title,author,issued,published-print,published-online,container-title,type,updated-by,update-to": "f1.json",
+ "https://api.openalex.org/works?filter=title.search:Does+feedback+work&per-page=5&select=id,doi,display_name,publication_year,authorships,primary_location,is_retracted": "f2.json",
+ "https://api.semanticscholar.org/graph/v1/paper/search/match?fields=title,year,authors,venue,externalIds&query=Does+feedback+work%3F": null,
+ "https://api.crossref.org/works/10.9999/ar.1": "f4.json",
+ "https://api.crossref.org/works?query.bibliographic=%D8%A3%D8%AB%D8%B1+%D8%A7%D9%84%D8%AA%D8%BA%D8%B0%D9%8A%D8%A9+%D8%A7%D9%84%D8%B1%D8%A7%D8%AC%D8%B9%D8%A9+%D9%81%D9%8A+%D8%AA%D8%AD%D8%B5%D9%8A%D9%84+%D8%B7%D9%84%D8%A8%D8%A9+%D8%A7%D9%84%D8%B5%D9%81+%D8%A7%D9%84%D8%B9%D8%A7%D8%B4%D8%B1&rows=5&select=DOI,title,author,issued,published-print,published-online,container-title,type,updated-by,update-to": "f5.json",
+ "https://api.openalex.org/works?filter=title.search:%D8%A3%D8%AB%D8%B1+%D8%A7%D9%84%D8%AA%D8%BA%D8%B0%D9%8A%D8%A9+%D8%A7%D9%84%D8%B1%D8%A7%D8%AC%D8%B9%D8%A9+%D9%81%D9%8A+%D8%AA%D8%AD%D8%B5%D9%8A%D9%84+%D8%B7%D9%84%D8%A8%D8%A9+%D8%A7%D9%84%D8%B5%D9%81+%D8%A7%D9%84%D8%B9%D8%A7%D8%B4%D8%B1&per-page=5&select=id,doi,display_name,publication_year,authorships,primary_location,is_retracted": "f6.json",
+ "https://api.semanticscholar.org/graph/v1/paper/search/match?fields=title,year,authors,venue,externalIds&query=%D8%A3%D8%AB%D8%B1+%D8%A7%D9%84%D8%AA%D8%BA%D8%B0%D9%8A%D8%A9+%D8%A7%D9%84%D8%B1%D8%A7%D8%AC%D8%B9%D8%A9+%D9%81%D9%8A+%D8%AA%D8%AD%D8%B5%D9%8A%D9%84+%D8%B7%D9%84%D8%A8%D8%A9+%D8%A7%D9%84%D8%B5%D9%81+%D8%A7%D9%84%D8%B9%D8%A7%D8%B4%D8%B1": null,
+ "https://api.crossref.org/works/10.9999/syn.1": "f8.json"
+}

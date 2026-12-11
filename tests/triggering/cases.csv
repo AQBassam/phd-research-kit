@@ -69,3 +69,9 @@ id,request,expected_skill,cue
 68,«جهّز النسخة المعمّاة للمجلة»,phd-dissemination,«النسخة المعمّاة»
 69,"check claim-strength in my discussion",phd-language,claim-strength
 70,«راجع ترقيم الجداول والأشكال»,phd-language,ترقيم الجداول والأشكال
+71,"check my references exist before I submit",phd-review,"""check my references exist"""
+72,«تحقق من وجود المراجع في قائمتي»,phd-review,«تحقق من وجود المراجع»
+73,"screen my records with ASReview",phd-literature,ASReview
+74,"ask PaperQA about my included PDFs",phd-literature,PaperQA
+75,"export my codebook to QualCoder",phd-analysis,"""export my codebook"""
+76,"import my QualCoder coding",phd-analysis,QualCoder

@@ -22,7 +22,7 @@
   size: A4;
   margin: 22mm 18mm 20mm 18mm;
   @top-right { content: string(chapter); font: 500 8.5pt "Tajawal"; color: var(--muted); }
-  @top-left { content: "دليل تشغيل حزمة الباحث · 1.5.0"; font: 400 8.5pt "Tajawal"; color: var(--muted); }
+  @top-left { content: "دليل تشغيل حزمة الباحث · 1.6.0"; font: 400 8.5pt "Tajawal"; color: var(--muted); }
   @bottom-center { content: counter(page); font: 700 9pt "Tajawal"; color: var(--teal-dark); }
 }
 @page cover { margin: 0; @top-right { content: none; } @top-left { content: none; } @bottom-center { content: none; } }

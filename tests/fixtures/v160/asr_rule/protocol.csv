@@ -1,0 +1,14 @@
+﻿item,value
+review_question,What is known about teachers' assessment literacy and its measurement?
+framework,PICo
+inclusion_criteria,empirical; in-service teachers; K-12
+exclusion_criteria,pre-service only; opinion pieces
+years,2015-2025
+languages,ar; en
+publication_types,articles; theses
+databases_planned,OpenAlex; Dar Almandumah; ERIC
+arabic_sources_exception,
+effect_fallback,
+prioritisation_tool,ASReview LAB
+stopping_rule,stop after 50 consecutive irrelevant records AND all known studies found; then screen a random 10% of the rest
+date_protocol_fixed,2026-01-15

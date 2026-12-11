@@ -13,8 +13,14 @@ behavioural check, give each request in cases.csv to Claude with the plugin inst
 and record which skill loads (see README in this folder).
 """
 import csv
+import json
 import re
 import sys
+for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and pipes (P-01)
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -25,6 +31,11 @@ for f in sorted((ROOT / "skills").glob("*/SKILL.md")):
     if not m:
         sys.exit(f"bad frontmatter: {f}")
     desc = m.group(2)
+    if not desc.startswith('"') and (": " in desc or " #" in desc):
+        sys.exit(f"F-02 {f.parent.name}: the description has ': ' or ' #' outside quotes, so its YAML front matter "
+                 "does not parse and the skill would load with no description; write it as a double-quoted string")
+    if desc.startswith('"'):  # double-quoted YAML scalar, so that ': ' inside the text parses (1.6.0)
+        desc = json.loads(desc)
     claim, _, notfor = desc.partition("Not for:")
     skills[m.group(1)] = {"desc": desc, "claim": claim, "notfor": notfor}
 

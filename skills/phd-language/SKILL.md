@@ -1,6 +1,6 @@
 ---
 name: phd-language
-description: Language editing of a PhD/graduate student's own academic text in Arabic or English — proofreading, tightening, improving flow, natural-style editing that removes filler, calques and mechanical patterns while keeping every citation and number, paraphrasing with citations kept, raising academic register, academic translation Arabic↔English, and terminology, style, claim-strength and table/figure numbering checks. Use for "proofread", "edit this", "improve flow", "make my chapter read naturally", "make my chapter sound less like AI", "humanize my own thesis text", "paraphrase", "make it more academic", "translate my abstract", "check term consistency", or «دقّق لغوياً»، «حسّن الصياغة»، «اجعل النص طبيعياً»، «أقل آلية»، «أعد الصياغة»، «ارفع المستوى الأكاديمي»، «ترجم المستخلص»، «توحيد المصطلحات»، «ترقيم الجداول والأشكال». Not for: Turnitin or AI-detector score reports (phd-review), content critique (phd-review), translating a questionnaire (phd-design), writing new content (phd-writing).
+description: "Language editing of a PhD/graduate student's own academic text in Arabic or English — proofreading, tightening, improving flow, natural-style editing that removes filler, calques and mechanical patterns while keeping every citation and number, paraphrasing with citations kept, raising academic register, academic translation Arabic↔English, and terminology, style, claim-strength and table/figure numbering checks. Use for \"proofread\", \"edit this\", \"improve flow\", \"make my chapter read naturally\", \"make my chapter sound less like AI\", \"humanize my own thesis text\", \"paraphrase\", \"make it more academic\", \"translate my abstract\", \"check term consistency\", or «دقّق لغوياً»، «حسّن الصياغة»، «اجعل النص طبيعياً»، «أقل آلية»، «أعد الصياغة»، «ارفع المستوى الأكاديمي»، «ترجم المستخلص»، «توحيد المصطلحات»، «ترقيم الجداول والأشكال». Not for: Turnitin or AI-detector score reports (phd-review), content critique (phd-review), translating a questionnaire (phd-design), writing new content (phd-writing)."
 ---
 
 # PhD Language — التحرير اللغوي والترجمة
@@ -68,6 +68,13 @@ python3 "<skill base>/scripts/text_lint.py" xref "/path/chapter.docx"
 python3 "<skill base>/scripts/text_lint.py" compare "/path/original.docx" "/path/edited.docx" --glossary "/path/thesis-profile.md"
 ```
 Inputs: .docx, .txt, .md. Treat `style` output as a checklist; fix in **natural** or **edit** mode if the student wants.
+
+**Optional Arabic morphology (`terms --morph camel`).** When the student has installed CAMeL Tools (MIT, NYU Abu Dhabi)
+and its data (`pip install camel-tools`, then `camel_data -i light`; Python 3.11+ and about 540 MB of data, see
+`../../shared/local-run-guide.md`), `terms --morph camel` also finds inflected forms by lemma («الاستبانات»،
+«باستبانتين») and lists them on a separate line, «+ forms found by lemma (CAMeL)». Without the module or its data the
+script prints one line saying so and uses the built-in rules; it never fails for that reason. The built-in rules
+stay the default.
 
 ## Quality bar
 - Meaning, data, citations and claim strength unchanged (unless flagged).

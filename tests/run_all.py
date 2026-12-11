@@ -13,11 +13,18 @@ sample-size values are G*Power 3.1 reference results.
 Exit code 0 = all passed.
 """
 import argparse
+import importlib.util
+import os
 import platform
 import re
 import shutil
 import subprocess
 import sys
+for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and pipes (P-01)
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 import tempfile
 from pathlib import Path
 
@@ -36,6 +43,11 @@ S = {
     "dos": ROOT / "skills/phd-literature/scripts/lit_dossier.py",
     "cat": ROOT / "tests/check_catalog.py",
     "blind": ROOT / "skills/phd-dissemination/scripts/blind_check.py",
+    "rex": ROOT / "skills/phd-review/scripts/ref_exists.py",
+    "fetcher": ROOT / "tests/unit_fetcher.py",
+    "show": ROOT / "tests/show_file.py",
+    "qual": ROOT / "skills/phd-analysis/scripts/qual_exchange.py",
+    "lint-nocamel": ROOT / "skills/phd-language/scripts/text_lint.py",  # run with PHDKIT_DISABLE_CAMEL=1
 }
 TMP = Path(tempfile.mkdtemp(prefix="phdkit_tests_"))
 D, B, R, L = FX / "data", FX / "bib", FX / "refs", FX / "lint"
@@ -43,6 +55,20 @@ LF, OK, NO, GC = FX / "lit", FX / "dossier_ready", FX / "dossier_notready", FX /
 NS = FX / "natural"
 OFF = ["--fixtures", LF]  # offline replay of synthetic OpenAlex/Crossref responses
 LR, LL = TMP / "lit_records.csv", TMP / "lit_log.csv"
+V6, RX = FX / "v160", FX / "refx"
+# stateful dossier fixtures (asreview-import / paperqa-import write into the folder): work on copies
+for _src, _dst in ((V6 / "asr_base", "asr1"), (V6 / "asr_rule", "asr2"), (V6 / "asr_base", "asr3"),
+                   (FX / "dossier_ready", "pqa"), (V6 / "asr_base", "aa_dup"), (V6 / "asr_base", "aa_ft"),
+                   (V6 / "asr_base", "aa_semi"), (V6 / "pdfs", "aa_pdfs"), (FX / "dossier_ready", "aa_pq"),
+                   (FX / "dossier_ready", "ab_pq"), (V6 / "asr_rule", "ab_cp"),
+                   (V6 / "asr_rule", "ac_cp")):
+    shutil.copytree(_src, TMP / _dst)
+A1, A2, A3, PQ = TMP / "asr1", TMP / "asr2", TMP / "asr3", TMP / "pqa"
+AA = FX / "aa"  # inputs behind the 1.6.0 round-1 validation findings (AA-xx)
+AB = FX / "ab"  # inputs behind the 1.6.0 round-2 validation findings (AB-xx)
+AC = FX / "ac"  # inputs behind the 1.6.0 round-3 validation findings (AC-xx)
+# tests that need an optional module run only where it is importable (reported as SKIP otherwise)
+REQUIRES = {"camel: lemma matching finds inflections the suffix rules miss": "camel_tools"}
 
 # (name, script, args, expected exit: 0 | "fail", [regexes that must appear], [regexes that must NOT appear])
 CASES = [
@@ -418,6 +444,275 @@ CASES = [
      [r"\[FAIL\] C11 .*R9999"], []),
     ("dossier: Arabic RTL workbook with readiness first", "dos", ["build", "--dir", OK, "--out", TMP / "d.xlsx", "--lang", "ar"], 0,
      [r"15 sheets; readiness: READY"], []),
+    # ================= 1.6.0 =================
+    # ---------------- ref_exists.py: offline replay of real Crossref/OpenAlex/Semantic Scholar responses
+    ("refs exist: DOI match → VERIFIED with the source named", "rex",
+     ["--fixtures", RX / "live", RX / "refs_mixed.txt", "--out", TMP / "rx.csv"], 0,
+     [r"\[1\] VERIFIED — Crossref \(DOI\)", r"title similarity ≥ 0\.90", r"≥ 60% author overlap"], [r"(?<!never ')fabricat", r"suspicious"]),
+    ("refs exist: no DOI → found by title search", "rex",
+     ["--fixtures", RX / "live", RX / "refs_mixed.txt", "--out", TMP / "rx.csv"], 0,
+     [r"\[2\] VERIFIED — Crossref \(title search\)", r"\[9\] VERIFIED — Crossref \(title search\)"], []),
+    ("refs exist: wrong year and author → METADATA_MISMATCH with fields and labelled fix", "rex",
+     ["--fixtures", RX / "live", RX / "refs_mixed.txt", "--out", TMP / "rx.csv"], 0,
+     [r"\[3\] METADATA_MISMATCH", r"cited 1968, index 1960", r"first author cited «Fleiss», index «Cohen»",
+      r"Suggested: from Crossref \(check against the source"], []),
+    ("refs exist: < 60% author overlap with 3+ authors flagged (RefChecker rule)", "rex",
+     ["--fixtures", RX / "live", RX / "refs_mixed.txt", "--out", TMP / "rx.csv"], 0,
+     [r"\[4\] METADATA_MISMATCH", r"only 25% of the 4 cited authors"], []),
+    ("refs exist: unresolvable DOI → title match, DOI listed once", "rex",
+     ["--fixtures", RX / "live", RX / "refs_mixed.txt", "--out", TMP / "rx.csv"], 0,
+     [r"\[5\] METADATA_MISMATCH", r"cited DOI 10\.1191/1478088706qp063ob does not resolve; index DOI of the cited work 10.1191/1478088706qp063oa"],
+     [r"cited 10\.1191/1478088706qp063ob, index"]),
+    ("refs exist: invented work → NOT_FOUND with sources and queries, never 'fabricated'", "rex",
+     ["--fixtures", RX / "live", RX / "refs_mixed.txt", "--out", TMP / "rx.csv"], 0,
+     [r"\[6\] NOT_FOUND", r"not found in Crossref, OpenAlex, Semantic Scholar", r"Searched: Crossref: query\.bibliographic=Neural",
+      r"never 'fabricated'"], [r"\[6\] .*(fake|suspicious)"]),
+    ("refs exist: Arabic entry not found → Arabic databases named, not suspicious", "rex",
+     ["--fixtures", RX / "live", RX / "refs_mixed.txt", "--out", TMP / "rx.csv"], 0,
+     [r"\[7\] NOT_FOUND", r"not found in international indexes; check دار المنظومة / المنهل / معرفة / the journal site"], [r"suspicious"]),
+    ("refs exist: retracted work flagged (same rule as lit_search verify)", "rex",
+     ["--fixtures", RX / "live", RX / "refs_mixed.txt", "--out", TMP / "rx.csv"], 0,
+     [r"\[8\] VERIFIED", r"RETRACTED or withdrawn", r"RETRACTED: reference\(s\) 8"], []),
+    ("refs exist: network failure is UNREACHABLE, never a verdict", "rex",
+     ["--fixtures", RX / "down", RX / "refs_down.txt", "--out", TMP / "rxd.csv"], 0,
+     [r"\[1\] UNREACHABLE", r"this says nothing about the reference", r"\[2\] NOT_FOUND .*", r"not checked in Semantic Scholar: UNREACHABLE"],
+     [r"\[1\] NOT_FOUND"]),
+    ("refs exist: .bib library read; venue mismatch with HTML entities decoded", "rex",
+     ["--fixtures", RX / "live", RX / "refs.bib", "--out", TMP / "rxb.csv"], 0,
+     [r"\[1\] VERIFIED", r"\[2\] METADATA_MISMATCH", r"index «Assessment in Education: Principles, Policy & Practice»"], [r"&amp;"]),
+    ("refs exist: --out equal to the input is refused (the list is never edited)", "rex",
+     ["--fixtures", RX / "live", RX / "refs_mixed.txt", "--out", RX / "refs_mixed.txt"], "fail",
+     [r"never edits it"], []),
+    ("refs exist: unsupported file type stops cleanly", "rex",
+     ["--fixtures", RX / "live", V6 / "answers.jsonl"], "fail", [r"unsupported file type"], []),
+    # ---------------- ASReview LAB bridge
+    ("asreview: C6 fails before screening the new records", "dos", ["readiness", "--dir", A1], "fail",
+     [r"\[FAIL\] C6 .*4 record\(s\) never screened"], []),
+    ("asreview: export writes unscreened records with the id column", "dos",
+     ["asreview-export", "--dir", A1, "--out", TMP / "asr_in.csv"], 0,
+     [r"Exported 4 unscreened record\(s\)", r"kit_record_id, title, abstract, authors, doi, year", r"1 record\(s\) have no abstract",
+      r"only ORDERS the records"], []),
+    ("asreview: unknown ids stop the import, nothing written", "dos",
+     ["asreview-import", "--dir", A1, "--file", V6 / "asreview_unknown_id.csv", "--reviewer", "A"], "fail",
+     [r"not in this dossier's records\.csv: R0999.*Nothing was written"], []),
+    ("asreview: label values other than 1/0/blank stop", "dos",
+     ["asreview-import", "--dir", A1, "--file", V6 / "asreview_badlabel.csv", "--reviewer", "A"], "fail",
+     [r"label values other than 1/0/blank.*R0012: 'maybe'"], []),
+    ("asreview: --stop-rule-met without a pre-registered rule stops", "dos",
+     ["asreview-import", "--dir", A1, "--file", V6 / "asreview_export.csv", "--reviewer", "A", "--stop-rule-met"], "fail",
+     [r"needs the pre-registered rule.*Nothing was written"], []),
+    ("asreview: labelled records imported, unlabelled stay unscreened, personal columns dropped", "dos",
+     ["asreview-import", "--dir", A1, "--file", V6 / "asreview_export.csv", "--reviewer", "A"], 0,
+     [r"label column 'asreview_label'\): 2 labelled", r"2 new row\(s\)", r"2 unlabelled record\(s\) stay unscreened",
+      r"Not copied: asreview_user_email, asreview_user_name", r"WARNING: no stopping rule"], [r"reviewer\.a@example\.org"]),
+    ("asreview: re-import adds nothing", "dos",
+     ["asreview-import", "--dir", A1, "--file", V6 / "asreview_export.csv", "--reviewer", "A"], 0, [r"0 new row\(s\)"], []),
+    ("asreview: a decision contradicting the same reviewer's stops", "dos",
+     ["asreview-import", "--dir", A1, "--file", V6 / "asreview_conflict.csv", "--reviewer", "A"], "fail",
+     [r"R0012 \(screening\.csv has exclude, ASReview has include\)"], []),
+    ("asreview: unlabelled records still fail C6 without a stopping rule", "dos", ["readiness", "--dir", A1], "fail",
+     [r"\[FAIL\] C6 .*2 record\(s\) never screened"], []),
+    ("asreview: stopping rule met → recorded as prioritisation stop", "dos",
+     ["asreview-import", "--dir", A2, "--file", V6 / "asreview_export.csv", "--reviewer", "A", "--stop-rule-met"], 0,
+     [r"Stopping rule met: 2 record\(s\) recorded in prioritisation_stop\.csv"], []),
+    ("asreview: PRISMA has its own 'prioritisation stop' box", "dos", ["prisma", "--dir", A2], 0,
+     [r"Records not screened — prioritisation stop \(pre-registered stopping rule\): n = 2"], [r"not yet screened"]),
+    ("asreview: C6 passes with the stop under a logged rule", "dos", ["readiness", "--dir", A2], 0,
+     [r"\[PASS\] C6 .*2 not screened under the stopping rule", r"VERDICT: READY"], []),
+    ("asreview: C6 WARNS when ASReview was used and no stopping rule is logged", "dos",
+     ["asreview-import", "--dir", A3, "--file", V6 / "asreview_all_labelled.csv", "--reviewer", "A"], 0, [r"4 labelled"], []),
+    ("asreview: ... and readiness shows the warning", "dos", ["readiness", "--dir", A3], 0,
+     [r"\[WARN\] C6 .*ASReview LAB was used but no stopping rule"], []),
+    # ---------------- PaperQA2 bridge
+    ("paperqa: manifest lists included studies with PDFs; warns about other PDFs", "dos",
+     ["paperqa-manifest", "--dir", PQ, "--pdfs", V6 / "pdfs", "--out", TMP / "manifest.csv"], 0,
+     [r"3 of 4 included studies have a PDF", r"No PDF found for: R0008", r"1 PDF\(s\) .* are not included studies"], []),
+    ("paperqa: --copy-to makes a folder of included PDFs only", "dos",
+     ["paperqa-manifest", "--dir", PQ, "--pdfs", V6 / "pdfs", "--out", TMP / "manifest2.csv", "--copy-to", TMP / "pqa_pdfs"], 0,
+     [r"3 of 4 included"], [r"are not included studies"]),
+    ("paperqa: import tags every row [غير متحقق] and flags non-included and unmatched sources", "dos",
+     ["paperqa-import", "--dir", PQ, "--answers", V6 / "answers.jsonl"], 0,
+     [r"4 new evidence row\(s\)", r"tagged \[غير متحقق\]", r"1 context\(s\) could not be matched", r"not included studies: R0002",
+      r"Nothing here enters the matrix"], []),
+    ("paperqa: re-import adds no duplicates", "dos", ["paperqa-import", "--dir", PQ, "--answers", V6 / "answers.jsonl"], 0,
+     [r"0 new evidence row"], []),
+    ("paperqa: invalid JSONL stops with the line number", "dos",
+     ["paperqa-import", "--dir", PQ, "--answers", V6 / "answers_bad.jsonl"], "fail", [r"line 2 of answers_bad\.jsonl is not valid JSON"], []),
+    ("paperqa: evidence file does not change the readiness verdict", "dos", ["readiness", "--dir", PQ], 0, [r"VERDICT: READY"], []),
+    # ---------------- qual_exchange.py (QualCoder via REFI-QDA files)
+    ("qual: codebook → REFI-QDA .qdc, themes as categories, structure OK", "qual",
+     ["export-codebook", "--in", V6 / "codebook.csv", "--out", TMP / "cb.qdc"], 0,
+     [r"2 theme\(s\) as non-codable parent codes, 4 code\(s\)", r"Structure check \(Codebook\.xsd rules\): OK"], []),
+    ("qual: identifiers in a codebook example are flagged (R9)", "qual",
+     ["export-codebook", "--in", V6 / "codebook_pii.csv", "--out", TMP / "cb2.qdc"], 0,
+     [r"looks like an e-mail address", r"looks like a phone or ID number"], []),
+    ("qual: a codebook without a code column stops", "qual",
+     ["export-codebook", "--in", V6 / "codebook_nocode.csv", "--out", TMP / "cb3.qdc"], "fail", [r"needs a 'code' column"], []),
+    ("qual: QualCoder export by case → matrix, pseudonyms only, R9 warnings", "qual",
+     ["import-coded", "--in", V6 / "qualcoder_by_case.csv", "--out-dir", TMP / "qo"], 0,
+     [r"7 segment\(s\), 4 participant\(s\) \(cases\), 4 code\(s\), 3 theme\(s\)",
+      r"Not copied \(R9\): Filename, Coder, Coded_Memo, CaseVar_school, Links",
+      r"1 participant label\(s\) are names, not codes", r"1 quotation\(s\) contain what looks like"], [r"المدرسة أ"]),
+    ("qual: nested categories use the root as the theme", "qual",
+     ["import-coded", "--in", V6 / "qualcoder_by_case.csv", "--out-dir", TMP / "qo1"], 0,
+     [r"الإصلاح المفروض\s+1\s+·\s+2\s+1"], [r"Sub-theme"]),
+    ("qual: reflexive approach shows presence, not counts", "qual",
+     ["import-coded", "--in", V6 / "qualcoder_by_file.csv", "--out-dir", TMP / "qo2", "--approach", "reflexive"], 0,
+     [r"Theme × participant \(presence\)", r"Reform\s+✓\s+✓", r"counts are not evidence"], []),
+    ("qual: a CSV that is not a QualCoder export stops", "qual",
+     ["import-coded", "--in", V6 / "not_qualcoder.csv"], "fail", [r"not a QualCoder 'Report codes' CSV export"], []),
+    # ---------------- CAMeL Tools (optional)
+    ("camel: without the module, one line says the built-in rules were used", "lint-nocamel",
+     ["terms", V6 / "morph.txt", "--morph", "camel"], 0,
+     [r"Morphology: CAMeL Tools not used — .*The built-in suffix rules were used\.", r"الاستبانة: 2 ×"], [r"Traceback"]),
+    ("camel: lemma matching finds inflections the suffix rules miss", "lint",
+     ["terms", V6 / "morph.txt", "--morph", "camel"], 0,
+     [r"CAMeL Tools lemma matching is on", r"forms found by lemma \(CAMeL\)"], []),
+    # ---------------- 1.6.0 independent validation, round 1 (AA-xx) — one regression case per finding
+    ("AA-01 refs exist: a DOI of another work is never 'fixed' towards that work; the cited title is found", "rex",
+     ["--fixtures", AA / "live", AA / "live1.txt", "--out", TMP / "aa1.csv"], 0,
+     [r"\[1\] METADATA_MISMATCH — Crossref \(title search\)", r"belongs to a different work: «A power primer\.»",
+      r"index DOI of the cited work 10\.1191/1478088706qp063oa"], [r"Suggested:.*authors Cohen", r"year 1992"]),
+    ("AA-02 refs exist: a year with a letter (2011a) is still compared", "rex",
+     ["--fixtures", AA / "syn", AA / "short2.txt", "--out", TMP / "aa2.csv"], 0,
+     [r"\[2\] METADATA_MISMATCH[^\n]*\n\s+cited 2011, index 2020"], [r"\[2\] VERIFIED"]),
+    ("AA-03 refs exist: Crossref unreachable → UNREACHABLE (incomplete), never NOT_FOUND", "rex",
+     ["--fixtures", AA / "syn", AA / "partial.txt", "--out", TMP / "aa3.csv"], 0,
+     [r"\[1\] UNREACHABLE", r"incomplete check: Crossref could not be reached"],
+     [r"\[1\] NOT_FOUND", r"does not resolve in Crossref, OpenAlex or Semantic Scholar"]),
+    ("AA-04 refs exist: DOIs in brackets, before «،», URL-encoded, and SICI DOIs are read whole", "rex",
+     ["--fixtures", AA / "live", AA / "live2.txt", "--out", TMP / "aa4.csv"], 0,
+     [r"\[1\] VERIFIED", r"\[2\] VERIFIED", r"VERIFIED 2"], [r"does not resolve"]),
+    ("AA-04 refs exist: SICI and %2F DOIs resolve", "rex",
+     ["--fixtures", AA / "live", AA / "live1.txt", "--out", TMP / "aa4b.csv"], 0,
+     [r"\[2\] VERIFIED — Crossref \(DOI\)", r"\[4\] VERIFIED — Crossref \(DOI\)"], []),
+    ("AA-05 refs exist: a short surname (Li) does not match a longer one (Williams)", "rex",
+     ["--fixtures", AA / "syn", AA / "short2.txt", "--out", TMP / "aa5.csv"], 0,
+     [r"\[1\] METADATA_MISMATCH", r"first author cited «Li», index «Williams»"], [r"\[1\] VERIFIED"]),
+    ("AA-06 refs exist: LaTeX accents in .bib are decoded (Müller)", "rex",
+     ["--fixtures", AA / "syn", AA / "acc.bib", "--out", TMP / "aa6.csv"], 0,
+     [r"\[1\] VERIFIED", r"Über Lernen"], [r"\\\"", r"MISMATCH"]),
+    ("AA-07 asreview: the same id labelled include and exclude stops before writing", "dos",
+     ["asreview-import", "--dir", TMP / "aa_dup", "--file", AA / "asr_dup.csv", "--reviewer", "A"], "fail",
+     [r"labelled both include and exclude.*R0012", r"Nothing was written"], []),
+    ("AA-07 asreview: after the refused import, screening.csv is unchanged", "show",
+     [TMP / "aa_dup" / "screening.csv"], 0, [r"record_id"], [r"ASReview"]),
+    ("AA-08 asreview: full-text exclusions take the ASReview note as reason, never the tool name", "dos",
+     ["asreview-import", "--dir", TMP / "aa_ft", "--file", AA / "asr_ft.csv", "--reviewer", "A", "--stage", "full_text"], 0,
+     [r"1 full-text exclusion\(s\) have no reason[^\n]*R0013"], []),
+    ("AA-08 asreview: the written reasons", "show", [TMP / "aa_ft" / "screening.csv"], 0,
+     [r"R0014,full_text,exclude,wrong population", r"R0013,full_text,exclude,,A"],
+     [r"R001[34],full_text,exclude,screened in ASReview"]),
+    ("AA-08 readiness: a full-text exclusion without a reason fails C6", "dos",
+     ["readiness", "--dir", TMP / "aa_ft"], "fail", [r"full-text exclusion\(s\) without a reason: R0013"], []),
+    ("AA-09 asreview-export refuses to write over records.csv", "dos",
+     ["asreview-export", "--dir", TMP / "aa_semi", "--out", TMP / "aa_semi" / "records.csv"], "fail",
+     [r"one of the dossier's own files \(records\.csv\)"], []),
+    ("AA-09 paperqa-import refuses to write over screening.csv", "dos",
+     ["paperqa-import", "--dir", TMP / "aa_pq", "--answers", V6 / "answers.jsonl", "--out", TMP / "aa_pq" / "screening.csv"], "fail",
+     [r"one of the dossier's own files \(screening\.csv\)"], []),
+    ("AA-09 paperqa-manifest refuses to write over records.csv", "dos",
+     ["paperqa-manifest", "--dir", TMP / "aa_pq", "--pdfs", V6 / "pdfs", "--out", TMP / "aa_pq" / "records.csv"], "fail",
+     [r"one of the dossier's own files"], []),
+    ("AA-10 paperqa-manifest: the PDF of DOI test.10 goes to R0009 (test.10), not R0001 (test.1)", "dos",
+     ["paperqa-manifest", "--dir", TMP / "aa_pq", "--pdfs", AA / "pdfs_doi", "--out", TMP / "aa10.csv"], 0,
+     [r"1 of 4 included studies have a PDF", r"No PDF found for: R0001 R0006 R0008"], []),
+    ("AA-11 paperqa-manifest: --copy-to the PDF folder itself works, and stale PDFs are named", "dos",
+     ["paperqa-manifest", "--dir", TMP / "aa_pq", "--pdfs", TMP / "aa_pdfs", "--out", TMP / "aa11.csv", "--copy-to", TMP / "aa_pdfs"], 0,
+     [r"3 of 4 included studies", r"WARNING: \d+ other PDF\(s\) are already in"], [r"PermissionError", r"SameFileError"]),
+    ("AA-12 qual import: an e-mail as participant label stops before writing (R9)", "qual",
+     ["import-coded", "--in", AA / "qc_email.csv", "--out-dir", TMP / "aa12"], "fail",
+     [r"participant label\(s\) contain an e-mail address", r"Nothing was written"], [r"Written to"]),
+    ("AA-12 qual import: a first name as label is flagged", "qual",
+     ["import-coded", "--in", AA / "qc_names.csv", "--out-dir", TMP / "aa12b"], 0,
+     [r"1 participant label\(s\) are names, not codes: Ahmed"], []),
+    ("AA-13 qual import: a quotation with a line break is kept verbatim", "qual",
+     ["import-coded", "--in", AA / "qc_multiline.csv", "--out-dir", TMP / "aa13"], 0, [r"3 segment\(s\)"], []),
+    ("AA-13 qual import: quotes.csv keeps the line break", "show", [TMP / "aa13" / "quotes.csv"], 0,
+     [r"I consulted\.\nThen I wrote it down\."], [r"consulted\.Then"]),
+    ("AA-14 paperqa-import: U+2028 inside a summary does not break the JSONL", "dos",
+     ["paperqa-import", "--dir", TMP / "aa_pq", "--answers", AA / "answers_ls.jsonl", "--out", TMP / "aa14.csv"], 0,
+     [r"1 new evidence row\(s\)"], [r"not valid JSON"]),
+    ("AA-15 qual export: the same code twice under one theme stops; no .qdc is left", "qual",
+     ["export-codebook", "--in", AA / "cb_dup.csv", "--out", TMP / "aa15.qdc"], "fail",
+     [r"the same code appears twice under one theme: «time» under «Barriers» \(rows 2, 3\)"], [r"REFI-QDA codebook:"]),
+    ("AA-15 qual export: one code name under two themes gives two codes with distinct GUIDs", "qual",
+     ["export-codebook", "--in", AA / "cb_twothemes.csv", "--out", TMP / "aa15b.qdc"], 0,
+     [r"Structure check \(Codebook\.xsd rules\): OK", r"under more than one theme"], [r"duplicate guid"]),
+    ("AA-16 qual import: one code name under two themes stays two rows", "show", [TMP / "aa13" / "code_frequencies.csv"], 0,
+     [r"routine,Barriers,1,1", r"routine,Practice,1,1"], []),
+    ("AA-17 terms: a term followed by «، ؛ ؟» is counted", "lint-nocamel", ["terms", AA / "punct.txt"], 0,
+     [r"الاستبانة: 4 ×"], [r"الاستبانة: 1 ×"]),
+    ("AA-18 PRISMA: no prioritisation-stop box once the stopping rule is removed", "dos",
+     ["prisma", "--dir", AA / "asr_norule"], 0, [r"not yet screened: 2"], [r"prioritisation stop"]),
+    ("AA-19 asreview-import: semicolon CSV with mixed-case headers is read", "dos",
+     ["asreview-import", "--dir", TMP / "aa_semi", "--file", AA / "asr_semi.csv", "--reviewer", "A"], 0,
+     [r"label column 'asreview_label'\): 2 labelled"], [r"no kit_record_id column"]),
+    # ---------------- 1.6.0 independent validation, round 2 (AB-xx)
+    ("AB-01 refs exist: a correct DOI with a title read only up to '?' is not 'a different work'", "rex",
+     ["--fixtures", AB / "fxA", AB / "t1.txt", "--out", TMP / "ab1.csv"], 0,
+     [r"\[1\] VERIFIED — Crossref \(DOI\)"], [r"belongs to a different work", r"\[1\] METADATA_MISMATCH"]),
+    ("AB-01/AC-01 refs exist: an Arabic entry whose DOI record is in English is UNCONFIRMED, never VERIFIED", "rex",
+     ["--fixtures", AB / "fxA", AB / "t1.txt", "--out", TMP / "ab1.csv"], 0,
+     [r"\[2\] UNCONFIRMED", r"cannot be compared automatically; the years agree"], [r"\[2\] VERIFIED", r"\[2\] METADATA_MISMATCH"]),
+    ("AB-02 refs exist: Crossref title search unreachable → UNREACHABLE, and the outage is shown", "rex",
+     ["--fixtures", AB / "fxB", AB / "t2.txt", "--out", TMP / "ab2.csv"], 0,
+     [r"\[2\] UNREACHABLE", r"\(Crossref, Semantic Scholar: UNREACHABLE, so this search is incomplete\)"],
+     [r"\[2\] NOT_FOUND", r"not found in Crossref, OpenAlex, Semantic Scholar"]),
+    ("AB-02 refs exist: sources_searched and queries keep the UNREACHABLE marks", "show", [TMP / "ab2.csv"], 0,
+     [r"Crossref: UNREACHABLE for 1 of 2 queries|Crossref: UNREACHABLE", r"— UNREACHABLE"], []),
+    ("AB-03 paperqa-manifest refuses to write over the student's evidence sheet", "dos",
+     ["paperqa-manifest", "--dir", TMP / "ab_pq", "--pdfs", V6 / "pdfs", "--out", TMP / "ab_pq" / "evidence_paperqa.csv"], "fail",
+     [r"one of the dossier's own files \(evidence_paperqa\.csv\)"], []),
+    ("AB-03 asreview-export may write a new file in the dossier folder", "dos",
+     ["asreview-export", "--dir", TMP / "ab_cp", "--out", TMP / "ab_cp" / "notes.csv"], 0, [r"Exported"], []),
+    ("AB-03 asreview-export refuses to write over effects.csv", "dos",
+     ["asreview-export", "--dir", TMP / "ab_cp", "--out", TMP / "ab_cp" / "effects.csv"], "fail",
+     [r"one of the dossier's own files \(effects\.csv\)"], []),
+    ("AB-04 paperqa-manifest: a PDF named with a longer DOI (test.1_3) is not R0001 (test.1)", "dos",
+     ["paperqa-manifest", "--dir", TMP / "ab_pq", "--pdfs", AB / "p5", "--out", TMP / "ab4.csv"], 0,
+     [r"0 of 4 included studies have a PDF", r'paper_directory ".*p5"'], []),
+    ("AB-05 refs exist: Zotero accent forms (v r, c c in braces) are decoded: Dvořák, François", "rex",
+     ["--fixtures", AB / "fxC", AB / "zb.bib", "--out", TMP / "ab5.csv"], 0, [r"\[1\] VERIFIED"], [r"\v", r"MISMATCH"]),
+    ("AB-06 refs exist: Goldsmith is not Smith", "rex",
+     ["--fixtures", AB / "fxA", AB / "t1.txt", "--out", TMP / "ab6.csv"], 0,
+     [r"\[3\] METADATA_MISMATCH", r"first author cited «Goldsmith», index «Smith»"], [r"\[3\] VERIFIED"]),
+    ("AB-07 asreview-import reads a Windows-1256 CSV (Arabic reasons intact)", "dos",
+     ["asreview-import", "--dir", TMP / "ab_cp", "--file", AB / "ft_cp.csv", "--reviewer", "B", "--stage", "full_text"], 0,
+     [r"ASReview import"], []),
+    ("AB-07 the Arabic reason is written as text, not replacement characters", "show", [TMP / "ab_cp" / "screening.csv"], 0,
+     [r"R0012,full_text,exclude,عينة غير مناسبة"], ["\ufffd"]),
+    ("AB-08 qual export: a manual line break (\x0b) in a definition becomes a line break; the file is valid", "qual",
+     ["export-codebook", "--in", AB / "cb2.csv", "--out", TMP / "ab8.qdc"], 0, [r"Structure check \(Codebook\.xsd rules\): OK"], [r"not well-formed"]),
+    ("AB-09 qual import: dates in file names are not taken for phone numbers", "qual",
+     ["import-coded", "--in", AB / "qd.csv", "--out-dir", TMP / "ab9"], 0, [r"2 participant\(s\)"], [r"STOP"]),
+    ("AB-10 qual export: semicolons inside quoted definitions do not change the delimiter", "qual",
+     ["export-codebook", "--in", AB / "cb_s.csv", "--out", TMP / "ab10.qdc"], 0, [r"2 code\(s\)"], [r"needs a 'code' column"]),
+    ("AB-11 style: Arabic-Indic numbers count as words, like Western ones", "lint", ["style", AB / "num.txt"], 0,
+     [r"words: 9"], []),
+    # ---------------- 1.6.0 independent validation, round 3 (AC-xx)
+    ("AC-01 refs exist: an Arabic entry whose DOI is an unrelated English paper is UNCONFIRMED, with no suggestion", "rex",
+     ["--fixtures", AC / "fx3", AC / "r3.txt", "--out", TMP / "ac1.csv"], 0,
+     [r"\[1\] UNCONFIRMED", r"\[2\] UNCONFIRMED", r"the years differ \(cited 2022, record 2015\)",
+      r"Suggested: none: do not copy anything"], [r"VERIFIED", r"Suggested: from", r"year 2015\b(?!\))"]),
+    ("AC-01 refs exist: a shared opening phrase with another author and year is 'a different work'", "rex",
+     ["--fixtures", AC / "fx1", AC / "r1.txt", "--out", TMP / "ac1b.csv"], 0,
+     [r"\[1\] METADATA_MISMATCH", r"belongs to a different work: «The effect of homework on achievement in Korean"],
+     [r"authors Park", r"year 2015"]),
+    ("AC-02 refs exist: Al-Balushi matches Albalushi", "rex",
+     ["--fixtures", AC / "fx1", AC / "r1.txt", "--out", TMP / "ac2.csv"], 0, [r"\[2\] VERIFIED"], [r"\[2\] METADATA_MISMATCH"]),
+    ("AC-03 asreview-import: a UTF-8 file with a damaged byte stops instead of writing garbled Arabic", "dos",
+     ["asreview-import", "--dir", TMP / "ac_cp", "--file", AC / "ft_bad.csv", "--reviewer", "B", "--stage", "full_text"], "fail",
+     [r"looks like a UTF-8 file with a damaged byte", r"Nothing was written"], []),
+    ("AC-04 style: 3.5 and ٣٫٥ count the same (Arabic-Indic digits)", "lint", ["style", AC / "dec_ar.txt"], 0, [r"words: 6"], []),
+    ("AC-04 style: 3.5 and ٣٫٥ count the same (Western digits)", "lint", ["style", AC / "dec_en.txt"], 0, [r"words: 6"], []),
+    ("AC-05 qual import: a date of birth inside a quotation is still flagged (dates are exempt in labels only)", "qual",
+     ["import-coded", "--in", AC / "qc_dob.csv", "--out-dir", TMP / "ac5"], 0, [r"1 quotation\(s\) contain what looks like"], []),
+    ("F-01 lit_search: saving twice into one folder keeps every earlier response replayable", "fetcher",
+     [], 0, [r"F-01 OK", r"replay: the saved outage is replayed as UNREACHABLE"], [r"FAIL"]),
+    # ---------------- P-01 Windows: scripts print Arabic through a pipe without -X utf8
+    ("P-01 output: Arabic and ≥ printed through a pipe on any console encoding", "rex",
+     ["--fixtures", RX / "live", RX / "refs_mixed.txt", "--out", TMP / "rxw.csv"], 0, [r"≥ 0\.90", r"دار المنظومة"], [r"UnicodeEncodeError"]),
 ]
 
 
@@ -437,12 +732,19 @@ def main():
     ap.add_argument("-v", action="store_true")
     a = ap.parse_args()
     print(f"PhD Research Kit test suite — {env_line()}\n")
-    passed = failed = 0
+    passed = failed = skipped = 0
     for name, script, args, exp_exit, must, must_not in CASES:
         if a.k and a.k not in name:
             continue
+        if name in REQUIRES and importlib.util.find_spec(REQUIRES[name]) is None:
+            skipped += 1
+            print(f"SKIP  {name} ({REQUIRES[name]} not installed)")
+            continue
+        env = dict(os.environ)
+        if script.endswith("-nocamel"):
+            env["PHDKIT_DISABLE_CAMEL"] = "1"
         cmd = [sys.executable, "-I", str(S[script])] + [str(x) for x in args]
-        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=TMP)
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=TMP, env=env)
         out = p.stdout + p.stderr
         problems = []
         if exp_exit == 0 and p.returncode != 0:
@@ -461,7 +763,7 @@ def main():
         else:
             passed += 1
             print(f"PASS  {name}")
-    print(f"\n{passed} passed, {failed} failed")
+    print(f"\n{passed} passed, {failed} failed" + (f", {skipped} skipped (optional module not installed)" if skipped else ""))
     shutil.rmtree(TMP, ignore_errors=True)
     sys.exit(1 if failed else 0)
 

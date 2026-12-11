@@ -1,0 +1,12 @@
+{
+ "https://api.crossref.org/works/10.9999/wrong.1": "f0.json",
+ "https://api.crossref.org/works?query.bibliographic=Using+thematic+analysis+in+psychology&rows=5&select=DOI,title,author,issued,published-print,published-online,container-title,type,updated-by,update-to": "UNREACHABLE",
+ "https://api.openalex.org/works?filter=title.search:Using+thematic+analysis+in+psychology&per-page=5&select=id,doi,display_name,publication_year,authorships,primary_location,is_retracted": "f2.json",
+ "https://api.semanticscholar.org/graph/v1/paper/search/match?fields=title,year,authors,venue,externalIds&query=Using+thematic+analysis+in+psychology": "UNREACHABLE",
+ "https://api.crossref.org/works/10.9999/nores.1": null,
+ "https://api.openalex.org/works/doi:10.9999/nores.1?select=id,doi,display_name,publication_year,authorships,primary_location,is_retracted": null,
+ "https://api.semanticscholar.org/graph/v1/paper/DOI:10.9999/nores.1?fields=title,year,authors,venue,externalIds": null,
+ "https://api.crossref.org/works?query.bibliographic=Teacher+feedback+literacy+in+secondary+schools&rows=5&select=DOI,title,author,issued,published-print,published-online,container-title,type,updated-by,update-to": "UNREACHABLE",
+ "https://api.openalex.org/works?filter=title.search:Teacher+feedback+literacy+in+secondary+schools&per-page=5&select=id,doi,display_name,publication_year,authorships,primary_location,is_retracted": "f8.json",
+ "https://api.semanticscholar.org/graph/v1/paper/search/match?fields=title,year,authors,venue,externalIds&query=Teacher+feedback+literacy+in+secondary+schools": "UNREACHABLE"
+}

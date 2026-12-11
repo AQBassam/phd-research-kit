@@ -1,0 +1,10 @@
+{
+ "https://api.crossref.org/works/10.9999/syn.1": "c1.json",
+ "https://api.crossref.org/works/10.9999/syn.2": "UNREACHABLE",
+ "https://api.openalex.org/works/doi:10.9999/syn.2?select=id,doi,display_name,publication_year,authorships,primary_location,is_retracted": null,
+ "https://api.semanticscholar.org/graph/v1/paper/DOI:10.9999/syn.2?fields=title,year,authors,venue,externalIds": "UNREACHABLE",
+ "https://api.crossref.org/works?query.bibliographic=Teacher+feedback+literacy+in+secondary+schools&rows=5&select=DOI,title,author,issued,published-print,published-online,container-title,type,updated-by,update-to": "UNREACHABLE",
+ "https://api.openalex.org/works?filter=title.search:Teacher+feedback+literacy+in+secondary+schools&per-page=5&select=id,doi,display_name,publication_year,authorships,primary_location,is_retracted": "empty.json",
+ "https://api.semanticscholar.org/graph/v1/paper/search/match?fields=title,year,authors,venue,externalIds&query=Teacher+feedback+literacy+in+secondary+schools": "UNREACHABLE",
+ "https://api.crossref.org/works/10.9999/syn.5": "c.json"
+}

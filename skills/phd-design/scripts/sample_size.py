@@ -22,6 +22,11 @@ Cohen's conventions (use only when no prior evidence exists, and say so):
 import argparse
 import math
 import sys
+for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and pipes (P-01)
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 
 from scipy import integrate, special, stats
 

@@ -12,3 +12,11 @@ scikit-learn>=1.3        # not tested with this kit — Cohen's kappa, imputatio
 matplotlib>=3.7          # not tested with this kit — results figures
 arabic-reshaper>=3.0     # not tested with this kit — Arabic labels in figures
 python-bidi>=0.4         # not tested with this kit — Arabic labels in figures
+
+# Optional for 1.6.0 (none is needed by the tests; each needs Python 3.11+ — use a separate environment):
+# camel-tools==1.6.*     # tested on 2026-12-10 with text_lint.py terms --morph camel; then: camel_data -i light
+#                          (about 540 MB of data on disk; installs torch and transformers). MIT, NYU Abu Dhabi.
+# The tools below are external programs the kit exchanges files with; the kit never imports them:
+# asreview>=2            # ASReview LAB, prioritised screening (Apache-2.0) — lit_dossier.py asreview-export/-import
+# paper-qa>=2025         # PaperQA2, evidence from your PDFs (Apache-2.0); needs an LLM API key — paperqa-manifest/-import
+# academic-refchecker    # RefChecker, a second reference check (MIT); its LLM features need a key — see phd-review ref-existence.md

@@ -34,13 +34,13 @@ html = f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>دليل تشغيل حزمة الباحث لطلبة الدراسات العليا — الإصدار 1.5.0</title>
+<title>دليل تشغيل حزمة الباحث لطلبة الدراسات العليا — الإصدار 1.6.0</title>
 <style>{css}</style>
 </head>
 <body>
 <header class="topbar">
   <button class="iconbtn" id="menuBtn" type="button" aria-label="المحتويات">{ICON["menu"]}</button>
-  <div class="brand">دليل تشغيل حزمة الباحث<small>الإصدار 1.5.0</small></div>
+  <div class="brand">دليل تشغيل حزمة الباحث<small>الإصدار 1.6.0</small></div>
   <button class="iconbtn" id="themeBtn" type="button" aria-label="الوضع الليلي">{ICON["theme"]}</button>
 </header>
 <div class="progress"></div>
@@ -48,7 +48,7 @@ html = f'''<!DOCTYPE html>
   <div class="search">{ICON["search"]}<input id="q" type="search" placeholder="ابحث في الدليل…  ( / )" autocomplete="off"></div>
   <div class="results"></div>
   <ol class="toc">{nav}</ol>
-  <div class="navfoot">يعمل هذا الدليل دون اتصال بالإنترنت: الخطوط والتنسيق والبرمجة كلها داخل هذا الملف.<br>الإصدار 1.5.0 · 10 ديسمبر 2026<br>إعداد: بسام بن عبدالله أبو قصيدة<br><a href="https://bassamailab.xyz">bassamailab.xyz</a></div>
+  <div class="navfoot">يعمل هذا الدليل دون اتصال بالإنترنت: الخطوط والتنسيق والبرمجة كلها داخل هذا الملف.<br>الإصدار 1.6.0 · 10 ديسمبر 2026<br>إعداد: بسام بن عبدالله أبو قصيدة<br><a href="https://bassamailab.xyz">bassamailab.xyz</a></div>
 </nav>
 <div class="scrim"></div>
 <main><div class="wrap">
@@ -56,15 +56,15 @@ html = f'''<!DOCTYPE html>
   <div class="eyebrow">دليل التشغيل · لطلبة الماجستير والدكتوراه</div>
   <h1>حزمة الباحث لطلبة الدراسات العليا</h1>
   <p>مهارات Claude التي ترافقك من اختيار الموضوع حتى المناقشة والنشر، بالعربية والإنجليزية، بضوابط نزاهة بحثية وحماية لبيانات المشاركين.</p>
-  <span class="ver">الإصدار 1.5.0</span>
+  <span class="ver">الإصدار 1.6.0</span>
   <div class="stats">
-    <div><b>9</b><span>مهارات متخصصة</span></div><div><b>9</b><span>سكربتات Python مختبرة</span></div>
-    <div><b>13</b><span>معياراً لبوابة الجاهزية</span></div><div><b>177</b><span>اختباراً آلياً ناجحاً</span></div>
+    <div><b>9</b><span>مهارات متخصصة</span></div><div><b>12</b><span>سكربت Python مختبراً</span></div>
+    <div><b>13</b><span>معياراً لبوابة الجاهزية</span></div><div><b>270</b><span>اختباراً آلياً ناجحاً</span></div>
   </div>
   <div class="meta">إعداد: بسام بن عبدالله أبو قصيدة · <a href="https://bassamailab.xyz" style="color:#fff">bassamailab.xyz</a> · 10 ديسمبر 2026 · لمن هذا الدليل: للطالب الذي سيستخدم الحزمة، وللمشرف أو المدرّب الذي سيقدّمها لطلابه.</div>
 </header>
 {body}
-<div class="closing"><b>اكتب رسالتك أنت، بأدوات تحترم نزاهتها</b>حزمة الباحث لطلبة الدراسات العليا · الإصدار 1.5.0 · ترخيص MIT<br>إعداد: بسام بن عبدالله أبو قصيدة · <a href="https://bassamailab.xyz">bassamailab.xyz</a></div>
+<div class="closing"><b>اكتب رسالتك أنت، بأدوات تحترم نزاهتها</b>حزمة الباحث لطلبة الدراسات العليا · الإصدار 1.6.0 · ترخيص MIT<br>إعداد: بسام بن عبدالله أبو قصيدة · <a href="https://bassamailab.xyz">bassamailab.xyz</a></div>
 </div></main>
 <button class="totop" type="button" aria-label="إلى الأعلى">{ICON["up"]}</button>
 <script>{js}</script>

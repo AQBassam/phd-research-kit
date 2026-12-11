@@ -1,0 +1,11 @@
+{
+ "https://api.crossref.org/works/10.1177/001316446002000104": "UNREACHABLE",
+ "https://api.crossref.org/works?query.bibliographic=Neural+assessment-literacy+scaffolds+for+Omani+secondary+teachers:+A+longitudinal+meta-synthesis+of+classroom+feedback+loops&rows=5&select=DOI,title,author,issued,published-print,published-online,container-title,type,updated-by,update-to": "r0004.json",
+ "https://api.openalex.org/works?filter=title.search:Neural+assessment-literacy+scaffolds+for+Omani+secondary+teachers+A+longitudinal+meta-synthesis+of+classroom+feedback+loops&per-page=5&select=id,doi,display_name,publication_year,authorships,primary_location,is_retracted": "r0005.json",
+ "https://api.semanticscholar.org/graph/v1/paper/search/match?fields=title,year,authors,venue,externalIds&query=Neural+assessment-literacy+scaffolds+for+Omani+secondary+teachers:+A+longitudinal+meta-synthesis+of+classroom+feedback+loops": "UNREACHABLE",
+ "https://api.openalex.org/works/doi:10.1177/001316446002000104?select=id,doi,display_name,publication_year,authorships,primary_location,is_retracted": "UNREACHABLE",
+ "https://api.semanticscholar.org/graph/v1/paper/DOI:10.1177/001316446002000104?fields=title,year,authors,venue,externalIds": "UNREACHABLE",
+ "https://api.crossref.org/works?query.bibliographic=A+coefficient+of+agreement+for+nominal+scales&rows=5&select=DOI,title,author,issued,published-print,published-online,container-title,type,updated-by,update-to": "UNREACHABLE",
+ "https://api.openalex.org/works?filter=title.search:A+coefficient+of+agreement+for+nominal+scales&per-page=5&select=id,doi,display_name,publication_year,authorships,primary_location,is_retracted": "UNREACHABLE",
+ "https://api.semanticscholar.org/graph/v1/paper/search/match?fields=title,year,authors,venue,externalIds&query=A+coefficient+of+agreement+for+nominal+scales": "UNREACHABLE"
+}

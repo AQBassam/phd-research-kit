@@ -1,0 +1,7 @@
+{
+ "https://api.crossref.org/works/10.1037/0033-2909.112.1.155": "r0001.json",
+ "https://api.crossref.org/works?query.bibliographic=Using+thematic+analysis+in+psychology&rows=5&select=DOI,title,author,issued,published-print,published-online,container-title,type,updated-by,update-to": "r0002.json",
+ "https://api.crossref.org/works/10.1002/%28sici%291097-4571%28199803%2949%3A3%3C195%3A%3Aaid-asi2%3E3.0.co%3B2-k": "r0003.json",
+ "https://api.crossref.org/works/10.1136/bmj.n71": "r0004.json",
+ "https://api.crossref.org/works/10.1177/001316446002000104": "r0005.json"
+}

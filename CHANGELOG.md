@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.6.0 — 2026-12-10
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+**Bridges to six open research tools, without bundling any of them.** The kit now checks that references exist
+in the scholarly indexes, exchanges files with ASReview LAB, PaperQA2 and QualCoder (via REFI-QDA), and can use CAMeL
+Tools for Arabic morphology when the student has installed it. Licences and what was taken are in `ATTRIBUTIONS.md`:
+RefChecker and CheckIfExist (MIT) gave ideas only; ASReview, PaperQA2 (Apache-2.0) and QualCoder (LGPL-3.0) are
+reached only through their file formats; CAMeL Tools (MIT) is an optional import.
+
+- **`ref_exists.py`** (new, phd-review): checks every entry of a reference list (.docx, .txt, .md, .bib, .ris)
+  against Crossref, OpenAlex and Semantic Scholar, by DOI first and then by title. Verdicts: VERIFIED,
+  METADATA_MISMATCH (with the differing fields and the indexed value as a labelled suggestion), NOT_FOUND (with the
+  sources and queries tried, and the Arabic databases to search for Arabic entries), UNCONFIRMED (the DOI's record is
+  in another script, so the student confirms it) and UNREACHABLE. It also flags
+  retracted works. NOT_FOUND is never called "fabricated". The rule that fewer than 60% of cited authors matching
+  (3+ authors) is a mismatch follows RefChecker. It never edits the list. Integrity gate G4 now runs it.
+- **ASReview LAB bridge** (`lit_dossier.py asreview-export` / `asreview-import`): exports the records awaiting
+  screening and brings ASReview's decisions back into `screening_log.csv`, refusing unknown ids, unreadable labels and
+  conflicts with the reviewer's earlier decisions before writing anything. A pre-registered stopping rule
+  (`protocol.csv: stopping_rule`) lets unscreened records be reported in PRISMA as "not screened — prioritisation
+  stop"; without the rule the gate still counts them as unscreened. Reviewer names and e-mails in the export are not
+  copied.
+- **PaperQA2 bridge** (`paperqa-manifest` / `paperqa-import`, `references/paperqa-guide.md`): a manifest that links
+  each PDF to its record and DOI, and an import of PaperQA2 answers as **unverified** evidence rows. Each row needs a
+  page confirmed by the student before it can be cited (R11). PaperQA2 needs Python 3.11+ and an LLM key.
+- **CAMeL Tools** (`text_lint.py terms --morph camel`): optional lemma matching that finds inflected Arabic term
+  variants the suffix rules miss. Without the module or its data, the script says so in one line and uses the
+  built-in rules.
+- **QualCoder / REFI-QDA** (`qual_exchange.py`, new, phd-analysis): `export-codebook` writes a REFI-QDA `.qdc`
+  codebook (themes as categories), validated against Codebook.xsd 1.0. `import-coded` turns QualCoder's "Report codes"
+  CSV into code frequencies, a theme × participant matrix (presence only for reflexive TA) and quotes, drops coder,
+  memo and variable columns, and warns on identifiers (R9).
+- **Fixes found while building:**
+  - **F-01:** `lit_search.py --save-fixtures` numbered files by the size of its index, so saving a second run into the
+    same folder could overwrite an earlier response. Fixed, and a failed request is now saved as UNREACHABLE so the
+    replay shows the same failure.
+  - **F-02:** every skill description contained «Not for: …» unquoted, which is not valid YAML. The current
+    `claude plugin validate` rejects it ("loads with empty metadata"); 1.5.0 has the same fault. Each description is
+    now a double-quoted string (same text), and `check_routing.py` stops on an unquoted ': ' or ' #'.
+  - **P-01:** on Windows, scripts printing Arabic through a pipe failed with UnicodeEncodeError (cp1252). Every
+    script now writes UTF-8.
+- **Tests:** 271 script cases (was 177), one of them skipped unless CAMeL Tools is installed; 74
+  routing cases (was 68). The reference-existence cases replay real Crossref, OpenAlex and Semantic Scholar responses
+  recorded on 2026-12-10. Three rounds of independent validation (AA-01 to AA-19, AB-01 to AB-12, AC-01 to AC-05) found 14 major and 21 minor
+  issues, all fixed with 51 regression cases; see `docs/validation/7-independent-validation-v1.6.0.md`. The new verdict
+  UNCONFIRMED came from round 3: an Arabic entry whose DOI record is in English is never called VERIFIED.
+
 ## 1.5.0 — 2026-12-10
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
