@@ -76,8 +76,12 @@ def read_csv_rows(path):
             continue
     else:
         die(f"{p.name} is neither UTF-8 nor Windows-1256: save it as CSV UTF-8.")
-    sample = text[:4096]
-    delim = ";" if sample.count(";") > sample.count(",") else ","
+    # Word's manual line break (\x0b), form feed and NEL become line breaks; other control characters are not
+    # allowed in XML and are dropped (AB-08)
+    text = re.sub(r"[\x0b\x0c\x85]", "\n", text)
+    text = re.sub(r"[\x00-\x08\x0e-\x1f\x7f]", "", text)
+    head = text.split("\n", 1)[0]  # the header line decides the delimiter, not separators inside cells (AB-10)
+    delim = ";" if head.count(";") > head.count(",") else ","
     # csv keeps line breaks inside quoted cells; str.splitlines() would also split on , , U+2028 (AA-13)
     return list(csv.reader(io.StringIO(text, newline=""), delimiter=delim))
 
@@ -87,7 +91,8 @@ def identifiers(text):
     found = []
     for label, rx in IDENT_RX:
         hits = [m.group(0) for m in rx.finditer(text or "")]
-        hits = [h for h in hits if not re.fullmatch(r"(?:19|20)\d\d\s?-\s?(?:19|20)\d\d", h.strip())]
+        hits = [h for h in hits if not re.fullmatch(r"(?:19|20)\d\d\s?-\s?(?:19|20)\d\d", h.strip())
+                and not re.fullmatch(r"(?:19|20)\d\d-?(?:0[1-9]|1[0-2])-?(?:0[1-9]|[12]\d|3[01])", h.strip())]  # dates (AB-09)
         if hits:
             found.append(label)
     return found

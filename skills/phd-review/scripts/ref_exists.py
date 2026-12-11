@@ -152,7 +152,8 @@ def delatex(s):
     """M{\\"u}ller -> Müller, {\\'e} -> é, {\\ss} -> ß, \\& -> & (AA-06)."""
     s = s or ""
     s = re.sub(r"\\([\"'`^~=.])\s*\{?\s*\\?([A-Za-z])\}?", lambda m: m.group(2) + LATEX_ACC[m.group(1)], s)
-    s = re.sub(r"\\([cvuHrk])\s*\{\s*([A-Za-z])\s*\}", lambda m: m.group(2) + LATEX_ACC[m.group(1)], s)
+    s = re.sub(r"\\([cvuHrk])(?:\s*\{\s*([A-Za-z])\s*\}|\s+([A-Za-z]))",
+               lambda m: (m.group(2) or m.group(3)) + LATEX_ACC[m.group(1)], s)  # \v{r} and {\v r} (AB-05)
     s = re.sub(r"\\(ss|ae|AE|aa|AA|o|O|l|L|i)(?![A-Za-z])\s*", lambda m: LATEX_SYM[m.group(1)], s)
     s = re.sub(r"\\([&%$#_])", r"\1", s)
     s = re.sub(r"\\(?:textit|textbf|textsc|textrm|emph|mkbibemph|mbox)\s*", "", s)
@@ -237,10 +238,13 @@ def same_name(a, b):
     x, y = bt.norm_text(a), bt.norm_text(b)
     if not (x and y):
         return False
-    if x == y or x in y.split() or y in x.split():
+    if x == y:
         return True
-    short = min(len(x), len(y))
-    return short >= 5 and (x in y or y in x)  # "Li" is not part of "Williams" (AA-05)
+    # whole name parts only: Smith ≠ Goldsmith, Li ≠ Williams; "Abu Qusaidah" = "Qusaidah" (AA-05, AB-06)
+    tx, ty = set(re.findall(r"\w+", x)), set(re.findall(r"\w+", y))
+    small, big = (tx, ty) if len(tx) <= len(ty) else (ty, tx)
+    small = {t for t in small if len(t) > 2 and t not in ("abu", "bin", "ibn", "van", "von", "der", "den", "del", "al")} or small
+    return bool(small) and small <= big
 
 
 def overlap(cited, found):
@@ -254,7 +258,12 @@ def compare(ref, rec):
     """List of (field, detail) that differ; empty = agrees."""
     probs = []
     s = tsim(ref["title"], rec["title"])
-    if ref["title"] and s < TITLE_MIN:
+    nc, nr = bt.norm_text(ref["title"]), bt.norm_text(rec["title"])
+    if ref["title"] and s < TITLE_MIN and (
+            other_script(ref["title"], rec["title"])  # Arabic title registered in English: not comparable (AB-01)
+            or (min(len(nc), len(nr)) >= 15 and (nr.startswith(nc) or nc.startswith(nr)))):  # title read up to "?"
+        pass
+    elif ref["title"] and s < TITLE_MIN:
         probs.append(("title", f"title similarity {s:.2f} < {TITLE_MIN:.2f}: index has «{rec['title'][:90]}»"))
     if ref["year"] and rec["year"] and abs(int(ref["year"]) - int(rec["year"])) > 1:
         probs.append(("year", f"cited {ref['year']}, index {rec['year']}"))
@@ -355,6 +364,31 @@ class Checker:
         return best
 
 
+def compare_title_off(ref, rec):
+    nc, nr = bt.norm_text(ref["title"]), bt.norm_text(rec["title"])
+    return not (min(len(nc), len(nr)) >= 15 and (nr.startswith(nc) or nc.startswith(nr)))
+
+
+def other_script(a, b):
+    return bool(a and b) and ra.is_ar(a) != ra.is_ar(b)
+
+
+def other_work(ref, rec):
+    """The DOI's record is a different work only when the title is far off (same script) AND the first author or
+    the year disagrees too: a truncated title or an Arabic title registered in English is not enough (AB-01)."""
+    if not (ref["title"] and rec["title"]) or len(bt.norm_text(ref["title"])) < 8:
+        return False
+    if other_script(ref["title"], rec["title"]) or not compare_title_off(ref, rec):
+        return False
+    if tsim(ref["title"], rec["title"]) >= TITLE_NEAR:
+        return False
+    cited, found = [a for a in ref["authors"] if a], [a for a in rec["authors"] if a]
+    author_off = bool(cited and found) and ra.is_ar(cited[0]) == ra.is_ar(" ".join(found)) and \
+        not any(same_name(cited[0], f) for f in found[:2])
+    year_off = bool(ref["year"] and rec["year"]) and abs(int(ref["year"]) - int(rec["year"])) > 1
+    return author_off or year_off
+
+
 def check(ref, ck):
     log, row = [], {c: "" for c in OUT_COLS}
     arabic = bt.is_arabic(ref["title"]) or bt.is_arabic(" ".join(ref["authors"]))
@@ -364,7 +398,7 @@ def check(ref, ck):
     if ref["doi"]:
         rec = ck.doi_lookup(ref["doi"], log)
         via = "DOI"
-        if rec and ref["title"] and len(bt.norm_text(ref["title"])) >= 8 and tsim(ref["title"], rec["title"]) < TITLE_NEAR:
+        if rec and other_work(ref, rec):
             # the DOI resolves to ANOTHER work: never suggest citing that work; look for the cited one (AA-01)
             wrong, rec = rec, None
     near = None
@@ -374,11 +408,19 @@ def check(ref, ck):
             rec, via = cand, "title"
         elif cand and sim >= TITLE_NEAR:
             near = (cand, sim)
-    unreachable = [n for n, q in log if q.endswith("UNREACHABLE")]
-    answered = sorted({n for n, q in log if not q.endswith("UNREACHABLE")}, key=["Crossref", "OpenAlex", "Semantic Scholar"].index)
-    row["sources_searched"] = "; ".join(f"{n}: {'UNREACHABLE' if n in unreachable and n not in answered else 'answered'}"
-                                        for n in dict.fromkeys(n for n, _ in log))
-    row["queries"] = " | ".join(f"{n}: {q.replace(' — UNREACHABLE', '')}" for n, q in log)
+    # which index answered is judged per query kind: the title search decides NOT_FOUND when it ran (AB-02)
+    order = ["Crossref", "OpenAlex", "Semantic Scholar"]
+    title_q = [(n, q) for n, q in log if not q.startswith("DOI")]
+    basis = title_q or log
+    unreachable = sorted({n for n, q in basis if q.endswith("UNREACHABLE")}, key=order.index)
+    answered = sorted({n for n, q in basis if not q.endswith("UNREACHABLE")} - set(unreachable), key=order.index)
+
+    def status(n):
+        qs = [q for m, q in log if m == n]
+        down = sum(q.endswith("UNREACHABLE") for q in qs)
+        return "answered" if not down else ("UNREACHABLE" if down == len(qs) else f"UNREACHABLE for {down} of {len(qs)} queries")
+    row["sources_searched"] = "; ".join(f"{n}: {status(n)}" for n in dict.fromkeys(n for n, _ in log))
+    row["queries"] = " | ".join(f"{n}: {q}" for n, q in log)
 
     if rec is None and near:
         cand, sim = near
@@ -393,13 +435,15 @@ def check(ref, ck):
                      f"({(wrong['authors'] or ['?'])[0]}, {wrong['year'] or 'n.d.'}) in {wrong['source']}")
     if rec is None and wrong:
         det = wrong_txt + "; the cited title was not found in " + ", ".join(answered or ["any index"])
+        if unreachable:
+            det += f" ({', '.join(unreachable)}: UNREACHABLE, so this search is incomplete)"
         row.update(verdict="METADATA_MISMATCH", mismatched_fields="DOI", details=det,
                    matched_source=f"{wrong['source']} (DOI)", retracted="no",
                    suggested_fix="find the correct DOI from the work you actually read (journal site, the PDF); "
                                  "do not change the rest of the reference to match the DOI's work")
         return row
     if rec is None:
-        missing_main = [n for n in ("Crossref", "OpenAlex") if n in unreachable and n not in answered]
+        missing_main = [n for n in ("Crossref", "OpenAlex") if n in unreachable]
         if unreachable and len(set(unreachable) - set(answered)) and not answered:
             row.update(verdict="UNREACHABLE", details="no index could be reached (" + ", ".join(sorted(set(unreachable)))
                        + "): this says nothing about the reference; run again later or from another network")
@@ -433,6 +477,9 @@ def check(ref, ck):
                    details="; ".join(d for _, d in probs), suggested_fix=suggestion(rec, fields))
     else:
         row.update(verdict="VERIFIED", details=f"matched in {rec['source']}" + (f" (DOI {rec['doi']})" if rec["doi"] else ""))
+        if other_script(ref["title"], rec["title"]):
+            row["details"] += (f"; the index gives the title in another language («{rec['title'][:80]}»): matched by DOI, "
+                               "year and the parts that can be compared — confirm on the journal site")
     if rec.get("retracted"):
         row["details"] += "; RETRACTED or withdrawn: exclude, or cite only as retracted with the notice"
     return row

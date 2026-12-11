@@ -59,10 +59,12 @@ V6, RX = FX / "v160", FX / "refx"
 # stateful dossier fixtures (asreview-import / paperqa-import write into the folder): work on copies
 for _src, _dst in ((V6 / "asr_base", "asr1"), (V6 / "asr_rule", "asr2"), (V6 / "asr_base", "asr3"),
                    (FX / "dossier_ready", "pqa"), (V6 / "asr_base", "aa_dup"), (V6 / "asr_base", "aa_ft"),
-                   (V6 / "asr_base", "aa_semi"), (V6 / "pdfs", "aa_pdfs"), (FX / "dossier_ready", "aa_pq")):
+                   (V6 / "asr_base", "aa_semi"), (V6 / "pdfs", "aa_pdfs"), (FX / "dossier_ready", "aa_pq"),
+                   (FX / "dossier_ready", "ab_pq"), (V6 / "asr_rule", "ab_cp")):
     shutil.copytree(_src, TMP / _dst)
 A1, A2, A3, PQ = TMP / "asr1", TMP / "asr2", TMP / "asr3", TMP / "pqa"
 AA = FX / "aa"  # inputs behind the 1.6.0 round-1 validation findings (AA-xx)
+AB = FX / "ab"  # inputs behind the 1.6.0 round-2 validation findings (AB-xx)
 # tests that need an optional module run only where it is importable (reported as SKIP otherwise)
 REQUIRES = {"camel: lemma matching finds inflections the suffix rules miss": "camel_tools"}
 
@@ -644,6 +646,49 @@ CASES = [
     ("AA-19 asreview-import: semicolon CSV with mixed-case headers is read", "dos",
      ["asreview-import", "--dir", TMP / "aa_semi", "--file", AA / "asr_semi.csv", "--reviewer", "A"], 0,
      [r"label column 'asreview_label'\): 2 labelled"], [r"no kit_record_id column"]),
+    # ---------------- 1.6.0 independent validation, round 2 (AB-xx)
+    ("AB-01 refs exist: a correct DOI with a title read only up to '?' is not 'a different work'", "rex",
+     ["--fixtures", AB / "fxA", AB / "t1.txt", "--out", TMP / "ab1.csv"], 0,
+     [r"\[1\] VERIFIED — Crossref \(DOI\)"], [r"belongs to a different work", r"\[1\] METADATA_MISMATCH"]),
+    ("AB-01 refs exist: an Arabic title registered in English is matched by DOI, with a note", "rex",
+     ["--fixtures", AB / "fxA", AB / "t1.txt", "--out", TMP / "ab1.csv"], 0, [r"\[2\] VERIFIED"], [r"\[2\] METADATA_MISMATCH"]),
+    ("AB-01 refs exist: the note on the title in another language is in the CSV", "show", [TMP / "ab1.csv"], 0,
+     [r"title in another language"], []),
+    ("AB-02 refs exist: Crossref title search unreachable → UNREACHABLE, and the outage is shown", "rex",
+     ["--fixtures", AB / "fxB", AB / "t2.txt", "--out", TMP / "ab2.csv"], 0,
+     [r"\[2\] UNREACHABLE", r"\(Crossref, Semantic Scholar: UNREACHABLE, so this search is incomplete\)"],
+     [r"\[2\] NOT_FOUND", r"not found in Crossref, OpenAlex, Semantic Scholar"]),
+    ("AB-02 refs exist: sources_searched and queries keep the UNREACHABLE marks", "show", [TMP / "ab2.csv"], 0,
+     [r"Crossref: UNREACHABLE for 1 of 2 queries|Crossref: UNREACHABLE", r"— UNREACHABLE"], []),
+    ("AB-03 paperqa-manifest refuses to write over the student's evidence sheet", "dos",
+     ["paperqa-manifest", "--dir", TMP / "ab_pq", "--pdfs", V6 / "pdfs", "--out", TMP / "ab_pq" / "evidence_paperqa.csv"], "fail",
+     [r"one of the dossier's own files \(evidence_paperqa\.csv\)"], []),
+    ("AB-03 asreview-export may write a new file in the dossier folder", "dos",
+     ["asreview-export", "--dir", TMP / "ab_cp", "--out", TMP / "ab_cp" / "notes.csv"], 0, [r"Exported"], []),
+    ("AB-03 asreview-export refuses to write over effects.csv", "dos",
+     ["asreview-export", "--dir", TMP / "ab_cp", "--out", TMP / "ab_cp" / "effects.csv"], "fail",
+     [r"one of the dossier's own files \(effects\.csv\)"], []),
+    ("AB-04 paperqa-manifest: a PDF named with a longer DOI (test.1_3) is not R0001 (test.1)", "dos",
+     ["paperqa-manifest", "--dir", TMP / "ab_pq", "--pdfs", AB / "p5", "--out", TMP / "ab4.csv"], 0,
+     [r"0 of 4 included studies have a PDF", r'paper_directory ".*p5"'], []),
+    ("AB-05 refs exist: Zotero accent forms (v r, c c in braces) are decoded: Dvořák, François", "rex",
+     ["--fixtures", AB / "fxC", AB / "zb.bib", "--out", TMP / "ab5.csv"], 0, [r"\[1\] VERIFIED"], [r"\v", r"MISMATCH"]),
+    ("AB-06 refs exist: Goldsmith is not Smith", "rex",
+     ["--fixtures", AB / "fxA", AB / "t1.txt", "--out", TMP / "ab6.csv"], 0,
+     [r"\[3\] METADATA_MISMATCH", r"first author cited «Goldsmith», index «Smith»"], [r"\[3\] VERIFIED"]),
+    ("AB-07 asreview-import reads a Windows-1256 CSV (Arabic reasons intact)", "dos",
+     ["asreview-import", "--dir", TMP / "ab_cp", "--file", AB / "ft_cp.csv", "--reviewer", "B", "--stage", "full_text"], 0,
+     [r"ASReview import"], []),
+    ("AB-07 the Arabic reason is written as text, not replacement characters", "show", [TMP / "ab_cp" / "screening.csv"], 0,
+     [r"R0012,full_text,exclude,عينة غير مناسبة"], ["\ufffd"]),
+    ("AB-08 qual export: a manual line break (\x0b) in a definition becomes a line break; the file is valid", "qual",
+     ["export-codebook", "--in", AB / "cb2.csv", "--out", TMP / "ab8.qdc"], 0, [r"Structure check \(Codebook\.xsd rules\): OK"], [r"not well-formed"]),
+    ("AB-09 qual import: dates in file names are not taken for phone numbers", "qual",
+     ["import-coded", "--in", AB / "qd.csv", "--out-dir", TMP / "ab9"], 0, [r"2 participant\(s\)"], [r"STOP"]),
+    ("AB-10 qual export: semicolons inside quoted definitions do not change the delimiter", "qual",
+     ["export-codebook", "--in", AB / "cb_s.csv", "--out", TMP / "ab10.qdc"], 0, [r"2 code\(s\)"], [r"needs a 'code' column"]),
+    ("AB-11 style: Arabic-Indic numbers count as words, like Western ones", "lint", ["style", AB / "num.txt"], 0,
+     [r"words: 9"], []),
     ("F-01 lit_search: saving twice into one folder keeps every earlier response replayable", "fetcher",
      [], 0, [r"F-01 OK", r"replay: the saved outage is replayed as UNREACHABLE"], [r"FAIL"]),
     # ---------------- P-01 Windows: scripts print Arabic through a pipe without -X utf8

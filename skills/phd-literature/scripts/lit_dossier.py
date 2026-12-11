@@ -754,12 +754,18 @@ def cmd_agreement(a):
 # ---------------------------------------------------------------- ASReview LAB bridge
 
 
-def guard_out(d, out, allow=()):
-    """Never let a bridge command write over one of the dossier's own files (AA-09)."""
+def guard_out(d, out, own_header=None):
+    """Never let a bridge command write over one of the dossier's files (AA-09). Inside the dossier folder an
+    existing file may be replaced only if it is this command's own kind of output (same header) (AB-03)."""
     o = Path(out).resolve()
-    own = {(Path(d) / n).resolve() for n in list(TEMPLATES) + [STOP_FILE]}
-    if o in own and o.name not in allow:
+    own = {(Path(d) / n).resolve() for n in list(TEMPLATES) + [STOP_FILE, "evidence_paperqa.csv", "effects.csv"]}
+    if o in own and not (own_header and o.name == "evidence_paperqa.csv" and own_header[0] == "evidence_id"):
         ls.die(f"--out {out} is one of the dossier's own files ({o.name}): choose another file name. Nothing was written.")
+    if o.exists() and o.parent == Path(d).resolve():
+        first = o.read_bytes()[:4000].decode("utf-8-sig", errors="replace").split("\n", 1)[0].strip().lower()
+        if not own_header or [c.strip() for c in first.split(",")] != [c.lower() for c in own_header]:
+            ls.die(f"--out {out} already exists in the dossier folder and is not this command's output: choose "
+                   "another file name. Nothing was written.")
     return o
 
 
@@ -782,7 +788,15 @@ def read_table(path):
         it = ws.iter_rows(values_only=True)
         head = [str(h or "").strip().lower() for h in next(it, [])]
         return [{h: ("" if v is None else str(v)) for h, v in zip(head, row)} for row in it]
-    raw = p.read_bytes().decode("utf-8-sig", errors="replace")
+    data = p.read_bytes()
+    for enc in ("utf-8-sig", "cp1256"):  # Excel on Arabic Windows saves CSV as cp1256 (AB-07)
+        try:
+            raw = data.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        ls.die(f"{p.name} is neither UTF-8 nor Windows-1256: save it as CSV UTF-8. Nothing was written.")
     first = raw.split("\n", 1)[0]
     if p.suffix.lower() in (".tsv", ".tab") or first.count("\t") > max(first.count(","), first.count(";")):
         delim = "\t"
@@ -803,8 +817,8 @@ def cmd_asreview_export(a):
         todo = [r for r in recs if fin.get(r["record_id"], ("", ""))[:2] == ("title_abstract", "include")]
     if not todo:
         ls.die(f"no records waiting for {a.stage} screening: nothing to export.")
-    guard_out(a.dir, a.out)
     cols = ["kit_record_id", "title", "abstract", "authors", "doi", "year"]
+    guard_out(a.dir, a.out, cols)
     with open(a.out, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
         w.writerow(cols)
@@ -955,12 +969,12 @@ def cmd_paperqa_manifest(a):
         if not doi:
             continue
         forms = {doi, doi.replace("/", "_"), doi.replace("/", "-"), doi.replace("/", "")}
-        rx = re.compile(r"(?<![a-z0-9.])(?:" + "|".join(re.escape(x) for x in forms) + r")(?![a-z0-9])")
+        rx = re.compile(r"(?<![a-z0-9.])(?:" + "|".join(re.escape(x) for x in forms) + r")(?![a-z0-9]|[._-][a-z0-9])")  # not test.1_3 (AB-04)
         for f in pdfs:  # the whole DOI, not a prefix of a longer one: 10.9999/test.1 ≠ test.10 (AA-10)
             if f not in used and rx.search(f.stem.lower()):
                 match[rid], _ = f, used.add(f)
                 break
-    guard_out(a.dir, a.out)
+    guard_out(a.dir, a.out, ["file_location", "doi", "title"])
     base = root
     if a.copy_to:
         base = Path(a.copy_to)
@@ -991,7 +1005,7 @@ def cmd_paperqa_manifest(a):
     if extra and not a.copy_to:
         print(f"  WARNING: {len(extra)} PDF(s) in {root} are not included studies, and PaperQA2 indexes the WHOLE "
               "paper directory. Re-run with --copy-to <new folder> to make a folder of included PDFs only.")
-    print(f"  Use it with: pqa --agent.index.paper_directory {base} --agent.index.manifest_file {Path(a.out).resolve()} "
+    print(f"  Use it with: pqa --agent.index.paper_directory \"{base}\" --agent.index.manifest_file \"{Path(a.out).resolve()}\" "
           "ask '...'  — see references/paperqa-guide.md (privacy: the PDFs' text goes to your model provider).")
 
 
@@ -1014,7 +1028,7 @@ def cmd_paperqa_import(a):
             ls.die(f"line {n} of {p.name} has no 'contexts' list. Use the export snippet in paperqa-guide.md. Nothing was written.")
         answers.append(obj)
     out = Path(a.out) if a.out else Path(a.dir) / "evidence_paperqa.csv"
-    guard_out(a.dir, out)
+    guard_out(a.dir, out, EVID_COLS)
     rows = ls.read_csv(out)
     if rows and "evidence_id" not in rows[0]:
         ls.die(f"{out} exists and is not an evidence sheet (no evidence_id column): choose another --out. Nothing was written.")

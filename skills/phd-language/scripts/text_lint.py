@@ -264,7 +264,7 @@ def cmd_style(a):
     ar_chars = len(re.findall(f"[{AR}]", text))
     lat = len(re.findall(r"[A-Za-z]", text))
     lang = a.lang if a.lang != "auto" else ("ar" if ar_chars >= lat else "en")
-    words = re.findall(rf"[{AR}A-Za-z0-9\-']+", text)
+    words = re.findall(rf"[{AR}A-Za-z0-9٠-٩۰-۹٫\-']+", text)  # Arabic-Indic numbers are words too (AB-11)
     nw = max(len(words), 1)
     print(f"File: {a.file} — language: {lang}, words: {len(words)}\n")
 

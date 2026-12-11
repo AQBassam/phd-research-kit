@@ -9,7 +9,7 @@ computer: `shared/local-run-guide.md`).
 | Step | Rule |
 |---|---|
 | Read | The list after a «المراجع» / "References" heading (or the whole file); .bib/.ris through `bib_tools.py` |
-| Look up | DOI first (Crossref → OpenAlex → Semantic Scholar). Without a DOI, if it does not resolve, or if it resolves to a **different work** (title similarity < 0.75): title search in the same order. A DOI that belongs to another work is reported as a DOI error; the script never suggests changing the reference to match that other work |
+| Look up | DOI first (Crossref → OpenAlex → Semantic Scholar). Without a DOI, if it does not resolve, or if it resolves to a **different work** (title similarity < 0.75 in the same script **and** a different first author or year): title search in the same order. A DOI that belongs to another work is reported as a DOI error; the script never suggests changing the reference to match that other work |
 | Match | Normalised title similarity ≥ **0.90** (difflib ratio) · first-author surname · year ±1 · for 3+ cited authors, ≥ **60%** of them among the found authors (RefChecker's rule) |
 | Verdict | VERIFIED · METADATA_MISMATCH (fields: year, title, authors, venue, DOI) · NOT_FOUND (sources and exact queries listed; only when Crossref and OpenAlex both answered) · UNREACHABLE (network failure, or Crossref/OpenAlex could not be asked: an incomplete check, never a verdict) |
 | Retraction | Crossref "updated-by" retraction/withdrawal notices, a DOI that is the notice itself, and OpenAlex `is_retracted` (the same rule as `lit_search.py verify`) |
