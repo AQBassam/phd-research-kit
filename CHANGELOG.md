@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.8.0 — 2026-12-11
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+**Ease of use for researchers who do not read technical English, and two new features: «أين أنا في رسالتي؟» and
+APA tables in Word.**
+
+- **Skill descriptions, Arabic first (U1).** Every description now has one fixed shape: the thesis stage
+  («المرحلة 5 من 8 — التحليل»), one short Arabic sentence, one short English sentence, example requests in both
+  languages (the largest share of the 1024 characters, because Claude chooses the skill from them), and «ليست لـ:»
+  naming the other skill and its stage. `check_routing.py` reads the Arabic exclusion. The plugin's own description
+  is Arabic first too.
+- **A real routing evaluation** (`tests/routing_eval/`): 72 requests written as students write them (Gulf
+  colloquial, Arabic mixed with English, English), including the eight next-step sentences of `thesis_status.py` and
+  8 requests that must reach no skill, run with `claude plugin eval` against Claude itself. Results:
+  `tests/routing_eval/RESULTS.md`.
+- **«أين أنا في رسالتي؟» (F2)** — `thesis_status.py` (new, phd-planning) and a `where` mode: reads the thesis folder
+  (profile fields, research questions, design, the chapter table and its states; the literature dossier and its
+  readiness verdict; data files by name only, never opened, R9) and names the stage of eight, what it lacks, the next
+  skill and one sentence to copy into Claude, with the days left to the deadline. When the chapter table is missing
+  or contradicts itself it does not guess: «لا أستطيع تحديد المرحلة من الملفات» and one question. 14 synthetic
+  thesis folders, 17 cases.
+- **APA tables in Word (F1)** — `apa_stats.py --docx FILE` (new helper `apa_docx.py`, python-docx, MIT): table
+  number in bold, title in italics, horizontal rules only, the note as «ملاحظة.»/*Note.*, statistical symbols in
+  italics, right to left with `--lang ar` and Western numerals, `--docx-font`. Every analysis gives a table: group
+  statistics for the t tests, ANOVA, ANCOVA (adjusted means) and the non-parametric tests, an APA lower-triangle
+  correlation matrix with significance stars, the chi-square table. The printed output is unchanged (compared with
+  1.7.0 on 14 analyses). `tests/check_docx.py` reads the file back with the standard library and checks that every
+  number in a cell was printed by the run, the layout and the direction; 21 cases. Without python-docx the script
+  stops with the install command. Rendered and inspected in Microsoft Word.
+- **The guide in two parts, one file (U2).** «ابدأ من هنا» (chapters 1–5, seven pages, no Python): what the kit is
+  and three rules it keeps, install, the thesis profile in five minutes, «أين أنت في رسالتك؟» (the eight stages
+  with sentences to copy, what you get back and what you must check yourself), «لا أعرف أين أنا», and five common
+  problems. «المرجع الكامل» (chapters 6–15): the former chapters under question titles, the scripts chapter marked
+  for local use and supervisors, and a glossary of 26 terms. The misleading «الخطوة الأولى» title is gone, and
+  stale facts were corrected (old test counts, "the kit does not compute meta-analysis", English table headers).
+  `build_web.py` and `test_web.py` assert the new structure; on a phone the stage table becomes cards.
+- **Housekeeping:** python-docx added to `requirements.txt` and the lock file; `ATTRIBUTIONS.md` updated.
+
 ## 1.7.0 — 2026-12-11
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz

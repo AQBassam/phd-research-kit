@@ -205,5 +205,5 @@ table.stages .sk.field { font-family: "Tajawal"; font-size: 8.6pt; direction: rt
 .say { display: block; background: #fff; border: 0.3mm solid var(--teal-100); border-radius: 2mm; padding: 0.8mm 2mm; margin: 0 0 1.2mm; color: var(--teal-deep); font-weight: 500; }
 .sample { background: var(--teal-50); border-right: 1.4mm solid var(--teal); border-radius: 2.4mm; padding: 3.6mm 4.4mm; margin: 2mm 0 4mm; font-size: 9.8pt; line-height: 1.9; break-inside: avoid; }
 .sample .muted { color: var(--muted); }
-.card.prob p { margin: 0; font-size: 9.8pt; }
+.card.prob p { margin: 0; font-size: 9.8pt; text-align: right; }
 .toc li.part > a::after, .toc li.part a::after { content: none !important; }
