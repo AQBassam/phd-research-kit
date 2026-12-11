@@ -17,6 +17,9 @@ Verdicts (no score):
   VERIFIED           found, and the cited details agree (the source that matched is named)
   METADATA_MISMATCH  found, but some cited details differ: the fields are listed
                      (year, title, authors, venue, DOI) with what the index holds
+  UNCONFIRMED        the DOI resolves, but its title and authors are in another script (an Arabic entry whose
+                     record is in English, or the reverse), so nothing but the year can be compared: open the DOI
+                     and confirm it is the work cited; nothing is suggested from that record
   NOT_FOUND          not found in any index that answered: the sources and exact queries are listed
   UNREACHABLE        a network failure prevented the check: this is never a verdict on the reference
 
@@ -234,14 +237,23 @@ def tsim(a, b):
     return difflib.SequenceMatcher(None, bt.norm_text(a), bt.norm_text(b)).ratio()
 
 
+def squash(n):
+    t = re.sub(r"[^\w]|_", "", n)
+    t = re.sub(r"^(?:al|el|ال)(?=\w{3})", "", t)
+    return t
+
+
 def same_name(a, b):
     x, y = bt.norm_text(a), bt.norm_text(b)
     if not (x and y):
         return False
     if x == y:
         return True
+    sx, sy = squash(x), squash(y)
+    if sx and sx == sy:  # Al-Balushi = Albalushi, El-Sayed = Elsayed, O'Neil = ONeil (AC-02)
+        return True
     # whole name parts only: Smith ≠ Goldsmith, Li ≠ Williams; "Abu Qusaidah" = "Qusaidah" (AA-05, AB-06)
-    tx, ty = set(re.findall(r"\w+", x)), set(re.findall(r"\w+", y))
+    tx, ty = {squash(t) for t in re.findall(r"\w+", x)}, {squash(t) for t in re.findall(r"\w+", y)}
     small, big = (tx, ty) if len(tx) <= len(ty) else (ty, tx)
     small = {t for t in small if len(t) > 2 and t not in ("abu", "bin", "ibn", "van", "von", "der", "den", "del", "al")} or small
     return bool(small) and small <= big
@@ -261,7 +273,7 @@ def compare(ref, rec):
     nc, nr = bt.norm_text(ref["title"]), bt.norm_text(rec["title"])
     if ref["title"] and s < TITLE_MIN and (
             other_script(ref["title"], rec["title"])  # Arabic title registered in English: not comparable (AB-01)
-            or (min(len(nc), len(nr)) >= 15 and (nr.startswith(nc) or nc.startswith(nr)))):  # title read up to "?"
+            or prefix_title(ref, rec)):  # title read up to "?" with author or year agreeing (AC-01)
         pass
     elif ref["title"] and s < TITLE_MIN:
         probs.append(("title", f"title similarity {s:.2f} < {TITLE_MIN:.2f}: index has «{rec['title'][:90]}»"))
@@ -364,9 +376,29 @@ class Checker:
         return best
 
 
-def compare_title_off(ref, rec):
+def author_agrees(ref, rec):
+    cited, found = [a for a in ref["authors"] if a], [a for a in rec["authors"] if a]
+    return bool(cited and found) and any(same_name(cited[0], f) for f in found[:2])
+
+
+def year_agrees(ref, rec):
+    return bool(ref["year"] and rec["year"]) and abs(int(ref["year"]) - int(rec["year"])) <= 1
+
+
+def prefix_title(ref, rec):
+    """The cited title is the start of the indexed one (title read up to '?'), and the first author or the year
+    agrees too; a shared opening phrase alone is not enough (AC-01)."""
     nc, nr = bt.norm_text(ref["title"]), bt.norm_text(rec["title"])
-    return not (min(len(nc), len(nr)) >= 15 and (nr.startswith(nc) or nc.startswith(nr)))
+    return (min(len(nc), len(nr)) >= 15 and (nr.startswith(nc) or nc.startswith(nr))
+            and (author_agrees(ref, rec) or year_agrees(ref, rec)))
+
+
+def comparable(ref, rec):
+    """False when neither the title nor the first author can be compared (different scripts or missing)."""
+    title_ok = bool(ref["title"] and rec["title"]) and not other_script(ref["title"], rec["title"])
+    cited, found = [a for a in ref["authors"] if a], [a for a in rec["authors"] if a]
+    author_ok = bool(cited and found) and ra.is_ar(cited[0]) == ra.is_ar(" ".join(found))
+    return title_ok or author_ok
 
 
 def other_script(a, b):
@@ -378,7 +410,7 @@ def other_work(ref, rec):
     the year disagrees too: a truncated title or an Arabic title registered in English is not enough (AB-01)."""
     if not (ref["title"] and rec["title"]) or len(bt.norm_text(ref["title"])) < 8:
         return False
-    if other_script(ref["title"], rec["title"]) or not compare_title_off(ref, rec):
+    if other_script(ref["title"], rec["title"]) or prefix_title(ref, rec):
         return False
     if tsim(ref["title"], rec["title"]) >= TITLE_NEAR:
         return False
@@ -464,6 +496,19 @@ def check(ref, ck):
             row.update(verdict="NOT_FOUND", details=det)
         return row
 
+    if via == "DOI" and not comparable(ref, rec):
+        # an Arabic entry whose DOI record is in English (or the reverse): only the year could be compared, which
+        # proves nothing. Never VERIFIED, and never a suggestion taken from that record (AC-01)
+        yr = "" if not (ref["year"] and rec["year"]) else (
+            "; the years agree" if year_agrees(ref, rec) else f"; the years differ (cited {ref['year']}, record {rec['year']})")
+        row.update(verdict="UNCONFIRMED", matched_source=f"{rec['source']} (DOI)", retracted="yes" if rec.get("retracted") else "no",
+                   details=(f"the DOI resolves to «{rec['title'][:90]}» ({(rec['authors'] or ['?'])[0]}, {rec['year'] or 'n.d.'}); "
+                            "its title and authors are in another script, so they cannot be compared automatically" + yr
+                            + ". Open the DOI and confirm it is the work you cited"),
+                   suggested_fix="none: do not copy anything from this record until you have confirmed it is your source")
+        if rec.get("retracted"):
+            row["details"] += "; RETRACTED or withdrawn"
+        return row
     probs = compare(ref, rec)
     if via != "DOI" and ref["doi"]:
         probs = [x for x in probs if x[0] != "DOI"]
@@ -479,7 +524,7 @@ def check(ref, ck):
         row.update(verdict="VERIFIED", details=f"matched in {rec['source']}" + (f" (DOI {rec['doi']})" if rec["doi"] else ""))
         if other_script(ref["title"], rec["title"]):
             row["details"] += (f"; the index gives the title in another language («{rec['title'][:80]}»): matched by DOI, "
-                               "year and the parts that can be compared — confirm on the journal site")
+                               "first author and year — confirm the title on the journal site")
     if rec.get("retracted"):
         row["details"] += "; RETRACTED or withdrawn: exclude, or cite only as retracted with the notice"
     return row

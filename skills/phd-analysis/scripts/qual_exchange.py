@@ -76,6 +76,8 @@ def read_csv_rows(path):
             continue
     else:
         die(f"{p.name} is neither UTF-8 nor Windows-1256: save it as CSV UTF-8.")
+    if enc == "cp1256" and broken_utf8(text):
+        die(f"{p.name} looks like a UTF-8 file with a damaged byte (Arabic would be garbled): save it again as CSV UTF-8.")
     # Word's manual line break (\x0b), form feed and NEL become line breaks; other control characters are not
     # allowed in XML and are dropped (AB-08)
     text = re.sub(r"[\x0b\x0c\x85]", "\n", text)
@@ -86,15 +88,23 @@ def read_csv_rows(path):
     return list(csv.reader(io.StringIO(text, newline=""), delimiter=delim))
 
 
-def identifiers(text):
+def broken_utf8(text):
+    """UTF-8 Arabic decoded as Windows-1256 shows as pairs starting with «ط» or «ظ» (AC-03)."""
+    pairs = len(re.findall(r"[طظ][\u0600-\u06ff\u0080-\u00ff]", text))
+    letters = len(re.findall(r"[\u0600-\u06ff]", text))
+    return letters >= 6 and pairs * 2 >= letters * 0.6
+
+
+def identifiers(text, in_label=False):
     """Labels of identifier-like strings in text (year ranges such as 2019-2020 are not counted)."""
     found = []
-    for label, rx in IDENT_RX:
+    for what, rx in IDENT_RX:
         hits = [m.group(0) for m in rx.finditer(text or "")]
         hits = [h for h in hits if not re.fullmatch(r"(?:19|20)\d\d\s?-\s?(?:19|20)\d\d", h.strip())
-                and not re.fullmatch(r"(?:19|20)\d\d-?(?:0[1-9]|1[0-2])-?(?:0[1-9]|[12]\d|3[01])", h.strip())]  # dates (AB-09)
+                and not (in_label and re.fullmatch(r"(?:19|20)\d\d-?(?:0[1-9]|1[0-2])-?(?:0[1-9]|[12]\d|3[01])", h.strip()))]
+        # interview dates in file names are not identifiers (AB-09); in a quotation a date may be a birth date
         if hits:
-            found.append(label)
+            found.append(what)
     return found
 
 # ---------------------------------------------------------------- export-codebook
@@ -279,7 +289,7 @@ def cmd_import(a):
         theme = (cats[-1] if a.theme_level == "root" else cats[0]) if cats else "(no theme)"
         seg.append({"participant": who, "code": r[i_code].strip(), "theme": theme, "text": r[i_text]})
     labels = sorted({s["participant"] for s in seg})
-    ident = [f"{x} ({' and '.join(identifiers(x))})" for x in labels if identifiers(x)]
+    ident = [f"{x} ({' and '.join(identifiers(x, in_label=True))})" for x in labels if identifiers(x, in_label=True)]
     if ident:
         die(f"{len(ident)} participant label(s) contain an e-mail address or a phone/ID number: "
             + "; ".join(ident[:5]) + ". Rename the cases/files in QualCoder to pseudonyms (P01, م1) and export again. "

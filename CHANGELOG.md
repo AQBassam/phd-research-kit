@@ -13,7 +13,8 @@ reached only through their file formats; CAMeL Tools (MIT) is an optional import
 - **`ref_exists.py`** (new, phd-review): checks every entry of a reference list (.docx, .txt, .md, .bib, .ris)
   against Crossref, OpenAlex and Semantic Scholar, by DOI first and then by title. Verdicts: VERIFIED,
   METADATA_MISMATCH (with the differing fields and the indexed value as a labelled suggestion), NOT_FOUND (with the
-  sources and queries tried, and the Arabic databases to search for Arabic entries) and UNREACHABLE. It also flags
+  sources and queries tried, and the Arabic databases to search for Arabic entries), UNCONFIRMED (the DOI's record is
+  in another script, so the student confirms it) and UNREACHABLE. It also flags
   retracted works. NOT_FOUND is never called "fabricated". The rule that fewer than 60% of cited authors matching
   (3+ authors) is a mismatch follows RefChecker. It never edits the list. Integrity gate G4 now runs it.
 - **ASReview LAB bridge** (`lit_dossier.py asreview-export` / `asreview-import`): exports the records awaiting
@@ -38,9 +39,11 @@ reached only through their file formats; CAMeL Tools (MIT) is an optional import
     replay shows the same failure.
   - **P-01:** on Windows, scripts printing Arabic through a pipe failed with UnicodeEncodeError (cp1252). Every
     script now writes UTF-8.
-- **Tests:** {{N_RUN}} script cases (was 177), one of them skipped unless CAMeL Tools is installed; {{N_ROUTE}}
+- **Tests:** 271 script cases (was 177), one of them skipped unless CAMeL Tools is installed; 74
   routing cases (was 68). The reference-existence cases replay real Crossref, OpenAlex and Semantic Scholar responses
-  recorded on 2026-12-10. {{VAL_LINE}}
+  recorded on 2026-12-10. Three rounds of independent validation (AA-01 to AA-19, AB-01 to AB-12, AC-01 to AC-05) found 14 major and 21 minor
+  issues, all fixed with 51 regression cases; see `docs/validation/7-independent-validation-v1.6.0.md`. The new verdict
+  UNCONFIRMED came from round 3: an Arabic entry whose DOI record is in English is never called VERIFIED.
 
 ## 1.5.0 — 2026-12-10
 

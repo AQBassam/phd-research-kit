@@ -1,11 +1,12 @@
-# Independent validation — 1.6.0 (AA-xx and AB-xx findings)
+# Independent validation — 1.6.0 (AA-xx, AB-xx and AC-xx findings)
 
 **Reviewer:** separate AI agents that played no part in building 1.6.0, one per round. Each worked only on a clean
 unzip of the release candidate, wrote its own adversarial inputs, and made a small number of live calls to
 Crossref, OpenAlex and Semantic Scholar (mailto `kit-test@example.org`).
 **Version reviewed:** 1.6.0 release candidate, before and after the round-1 fixes.
-**Verdict, round 1:** Not ready: 8 major, 9 minor, no critical finding. All were fixed with regression tests.
+**Verdict, round 1:** Not ready: 10 major, 9 minor, no critical finding. All were fixed with regression tests.
 **Verdict, round 2:** Accept with conditions: AB-01 to AB-03 (major) had to be fixed before release; 9 minor findings. All 12 were fixed with regression tests.
+**Verdict, round 3 (focused on the round-2 fixes):** Not ready: 1 major regression from the AB-01 fix (AC-01) and 3 minor findings. All were fixed with regression tests before release; these last fixes were checked by the suites, not by a fourth agent.
 
 This file condenses the reports and adds the fix map. The inputs that matter are in `tests/fixtures/aa/`, and each
 finding has at least one regression case in `tests/run_all.py`, named after it (`AA-01 …`).
@@ -74,8 +75,22 @@ opaque message (AB-08). The text_lint check found no regression in `terms`, `sty
 | AB-11 | Minor (side effect of AA-17) | `style` stopped counting Arabic-Indic numbers as words | Arabic-Indic digits are part of the word class again |
 | AB-12 | Minor | The printed PaperQA2 command had unquoted paths with spaces | Both paths are quoted |
 
-The round-2 fixes were checked by the regression cases and by the full suites; they were not given to a third
-independent agent. {{R3_LINE}}
+## Round 3 (focused re-validation of the round-2 fixes)
+
+A third agent checked only the AB fixes, with its own nearby inputs. All 12 held for the reported cases and its
+own variants (subtitles after «?» and «!», dashes for colons, truncated titles; 16 accent forms; real compound and
+particle names; Omani phone formats; delimiter edge cases). It found:
+
+| ID | Severity | Finding | Fix |
+|---|---|---|---|
+| AC-01 | Major (caused by the AB-01 fix) | (a) An Arabic entry whose DOI resolves to an unrelated English paper came out VERIFIED, because title and author could not be compared and only the year was left; with a different year, the record's year was suggested. (b) A shared opening phrase exempted a work with a different author **and** year, and its author and year were suggested | (a) New verdict **UNCONFIRMED**: when neither the title nor the first author can be compared, the script names the DOI's record, says what could not be compared, and suggests nothing from it; the student opens the DOI. (b) The prefix-title exemption applies only when the first author or the year agrees |
+| AC-02 | Minor (caused by the AB-06 fix) | Al-Balushi/Albalushi, El-Sayed/Elsayed, O'Neil/ONeil no longer matched | Names are also compared with spaces, hyphens and apostrophes removed and a leading al/el/ال dropped |
+| AC-03 | Minor (AB-07 leftover) | A UTF-8 file with one damaged byte was decoded as Windows-1256, writing garbled Arabic | Both readers recognise UTF-8 Arabic read as Windows-1256 and STOP, asking for the file to be saved again |
+| AC-04 | Low (side effect of AB-11) | `style` counted «٣٫٥» as one word but "3.5" as two | A number with a decimal point is one word in either digit system |
+| AC-05 | Observation | A date of birth in yyyymmdd form inside a quotation passed after AB-09 | Dates are exempt only in participant labels (file names); in quotations they are flagged |
+
+Also from round 3: an evidence sheet re-saved by Excel with «;» now gets a clear message ("save it as CSV UTF-8")
+instead of "not this command's output".
 
 ---
 

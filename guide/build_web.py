@@ -59,7 +59,7 @@ html = f'''<!DOCTYPE html>
   <span class="ver">الإصدار 1.6.0</span>
   <div class="stats">
     <div><b>9</b><span>مهارات متخصصة</span></div><div><b>12</b><span>سكربت Python مختبراً</span></div>
-    <div><b>13</b><span>معياراً لبوابة الجاهزية</span></div><div><b>{{N_PASS}}</b><span>اختباراً آلياً ناجحاً</span></div>
+    <div><b>13</b><span>معياراً لبوابة الجاهزية</span></div><div><b>270</b><span>اختباراً آلياً ناجحاً</span></div>
   </div>
   <div class="meta">إعداد: بسام بن عبدالله أبو قصيدة · <a href="https://bassamailab.xyz" style="color:#fff">bassamailab.xyz</a> · 10 ديسمبر 2026 · لمن هذا الدليل: للطالب الذي سيستخدم الحزمة، وللمشرف أو المدرّب الذي سيقدّمها لطلابه.</div>
 </header>

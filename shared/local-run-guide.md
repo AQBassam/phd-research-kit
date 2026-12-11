@@ -76,7 +76,7 @@ None of these is needed for the kit to work. Each one runs on your computer, and
 python <kit>/skills/phd-review/scripts/ref_exists.py references.docx --mailto you@uni.edu --out ref_check.csv
 ```
 It checks every entry against Crossref, OpenAlex and Semantic Scholar and gives VERIFIED, METADATA_MISMATCH,
-NOT_FOUND or UNREACHABLE. NOT_FOUND means "not found in these indexes", never "fabricated": Arabic sources are often
+UNCONFIRMED (an Arabic entry whose DOI record is in English: open the DOI and confirm it), NOT_FOUND or UNREACHABLE. NOT_FOUND means "not found in these indexes", never "fabricated": Arabic sources are often
 indexed only in Dar Almandumah, Al Manhal or E-Marefa. Add `--save-fixtures responses` to keep the raw answers.
 An optional Semantic Scholar key (`SEMANTIC_SCHOLAR_API_KEY`) avoids its rate limit.
 

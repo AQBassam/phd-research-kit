@@ -754,6 +754,13 @@ def cmd_agreement(a):
 # ---------------------------------------------------------------- ASReview LAB bridge
 
 
+def broken_utf8(text):
+    """UTF-8 Arabic decoded as Windows-1256 shows as pairs starting with «ط» or «ظ» (AC-03)."""
+    pairs = len(re.findall(r"[طظ][\u0600-\u06ff\u0080-\u00ff]", text))
+    letters = len(re.findall(r"[\u0600-\u06ff]", text))
+    return letters >= 6 and pairs * 2 >= letters * 0.6
+
+
 def guard_out(d, out, own_header=None):
     """Never let a bridge command write over one of the dossier's files (AA-09). Inside the dossier folder an
     existing file may be replaced only if it is this command's own kind of output (same header) (AB-03)."""
@@ -763,6 +770,9 @@ def guard_out(d, out, own_header=None):
         ls.die(f"--out {out} is one of the dossier's own files ({o.name}): choose another file name. Nothing was written.")
     if o.exists() and o.parent == Path(d).resolve():
         first = o.read_bytes()[:4000].decode("utf-8-sig", errors="replace").split("\n", 1)[0].strip().lower()
+        if own_header and ";" in first and [c.strip() for c in first.split(";")] == [c.lower() for c in own_header]:
+            ls.die(f"{out} was re-saved with ';' as the separator (Excel in an Arabic locale): save it as CSV UTF-8 "
+                   "(comma) and run again. Nothing was written; your edits are still in the file.")
         if not own_header or [c.strip() for c in first.split(",")] != [c.lower() for c in own_header]:
             ls.die(f"--out {out} already exists in the dossier folder and is not this command's output: choose "
                    "another file name. Nothing was written.")
@@ -797,6 +807,9 @@ def read_table(path):
             continue
     else:
         ls.die(f"{p.name} is neither UTF-8 nor Windows-1256: save it as CSV UTF-8. Nothing was written.")
+    if enc == "cp1256" and broken_utf8(raw):
+        ls.die(f"{p.name} looks like a UTF-8 file with a damaged byte (Arabic would be garbled): open it, save it again "
+               "as CSV UTF-8, and re-run. Nothing was written.")
     first = raw.split("\n", 1)[0]
     if p.suffix.lower() in (".tsv", ".tab") or first.count("\t") > max(first.count(","), first.count(";")):
         delim = "\t"

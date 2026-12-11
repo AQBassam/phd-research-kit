@@ -60,11 +60,13 @@ V6, RX = FX / "v160", FX / "refx"
 for _src, _dst in ((V6 / "asr_base", "asr1"), (V6 / "asr_rule", "asr2"), (V6 / "asr_base", "asr3"),
                    (FX / "dossier_ready", "pqa"), (V6 / "asr_base", "aa_dup"), (V6 / "asr_base", "aa_ft"),
                    (V6 / "asr_base", "aa_semi"), (V6 / "pdfs", "aa_pdfs"), (FX / "dossier_ready", "aa_pq"),
-                   (FX / "dossier_ready", "ab_pq"), (V6 / "asr_rule", "ab_cp")):
+                   (FX / "dossier_ready", "ab_pq"), (V6 / "asr_rule", "ab_cp"),
+                   (V6 / "asr_rule", "ac_cp")):
     shutil.copytree(_src, TMP / _dst)
 A1, A2, A3, PQ = TMP / "asr1", TMP / "asr2", TMP / "asr3", TMP / "pqa"
 AA = FX / "aa"  # inputs behind the 1.6.0 round-1 validation findings (AA-xx)
 AB = FX / "ab"  # inputs behind the 1.6.0 round-2 validation findings (AB-xx)
+AC = FX / "ac"  # inputs behind the 1.6.0 round-3 validation findings (AC-xx)
 # tests that need an optional module run only where it is importable (reported as SKIP otherwise)
 REQUIRES = {"camel: lemma matching finds inflections the suffix rules miss": "camel_tools"}
 
@@ -650,10 +652,9 @@ CASES = [
     ("AB-01 refs exist: a correct DOI with a title read only up to '?' is not 'a different work'", "rex",
      ["--fixtures", AB / "fxA", AB / "t1.txt", "--out", TMP / "ab1.csv"], 0,
      [r"\[1\] VERIFIED — Crossref \(DOI\)"], [r"belongs to a different work", r"\[1\] METADATA_MISMATCH"]),
-    ("AB-01 refs exist: an Arabic title registered in English is matched by DOI, with a note", "rex",
-     ["--fixtures", AB / "fxA", AB / "t1.txt", "--out", TMP / "ab1.csv"], 0, [r"\[2\] VERIFIED"], [r"\[2\] METADATA_MISMATCH"]),
-    ("AB-01 refs exist: the note on the title in another language is in the CSV", "show", [TMP / "ab1.csv"], 0,
-     [r"title in another language"], []),
+    ("AB-01/AC-01 refs exist: an Arabic entry whose DOI record is in English is UNCONFIRMED, never VERIFIED", "rex",
+     ["--fixtures", AB / "fxA", AB / "t1.txt", "--out", TMP / "ab1.csv"], 0,
+     [r"\[2\] UNCONFIRMED", r"cannot be compared automatically; the years agree"], [r"\[2\] VERIFIED", r"\[2\] METADATA_MISMATCH"]),
     ("AB-02 refs exist: Crossref title search unreachable → UNREACHABLE, and the outage is shown", "rex",
      ["--fixtures", AB / "fxB", AB / "t2.txt", "--out", TMP / "ab2.csv"], 0,
      [r"\[2\] UNREACHABLE", r"\(Crossref, Semantic Scholar: UNREACHABLE, so this search is incomplete\)"],
@@ -689,6 +690,24 @@ CASES = [
      ["export-codebook", "--in", AB / "cb_s.csv", "--out", TMP / "ab10.qdc"], 0, [r"2 code\(s\)"], [r"needs a 'code' column"]),
     ("AB-11 style: Arabic-Indic numbers count as words, like Western ones", "lint", ["style", AB / "num.txt"], 0,
      [r"words: 9"], []),
+    # ---------------- 1.6.0 independent validation, round 3 (AC-xx)
+    ("AC-01 refs exist: an Arabic entry whose DOI is an unrelated English paper is UNCONFIRMED, with no suggestion", "rex",
+     ["--fixtures", AC / "fx3", AC / "r3.txt", "--out", TMP / "ac1.csv"], 0,
+     [r"\[1\] UNCONFIRMED", r"\[2\] UNCONFIRMED", r"the years differ \(cited 2022, record 2015\)",
+      r"Suggested: none: do not copy anything"], [r"VERIFIED", r"Suggested: from", r"year 2015\b(?!\))"]),
+    ("AC-01 refs exist: a shared opening phrase with another author and year is 'a different work'", "rex",
+     ["--fixtures", AC / "fx1", AC / "r1.txt", "--out", TMP / "ac1b.csv"], 0,
+     [r"\[1\] METADATA_MISMATCH", r"belongs to a different work: «The effect of homework on achievement in Korean"],
+     [r"authors Park", r"year 2015"]),
+    ("AC-02 refs exist: Al-Balushi matches Albalushi", "rex",
+     ["--fixtures", AC / "fx1", AC / "r1.txt", "--out", TMP / "ac2.csv"], 0, [r"\[2\] VERIFIED"], [r"\[2\] METADATA_MISMATCH"]),
+    ("AC-03 asreview-import: a UTF-8 file with a damaged byte stops instead of writing garbled Arabic", "dos",
+     ["asreview-import", "--dir", TMP / "ac_cp", "--file", AC / "ft_bad.csv", "--reviewer", "B", "--stage", "full_text"], "fail",
+     [r"looks like a UTF-8 file with a damaged byte", r"Nothing was written"], []),
+    ("AC-04 style: 3.5 and ٣٫٥ count the same (Arabic-Indic digits)", "lint", ["style", AC / "dec_ar.txt"], 0, [r"words: 6"], []),
+    ("AC-04 style: 3.5 and ٣٫٥ count the same (Western digits)", "lint", ["style", AC / "dec_en.txt"], 0, [r"words: 6"], []),
+    ("AC-05 qual import: a date of birth inside a quotation is still flagged (dates are exempt in labels only)", "qual",
+     ["import-coded", "--in", AC / "qc_dob.csv", "--out-dir", TMP / "ac5"], 0, [r"1 quotation\(s\) contain what looks like"], []),
     ("F-01 lit_search: saving twice into one folder keeps every earlier response replayable", "fetcher",
      [], 0, [r"F-01 OK", r"replay: the saved outage is replayed as UNREACHABLE"], [r"FAIL"]),
     # ---------------- P-01 Windows: scripts print Arabic through a pipe without -X utf8

@@ -34,7 +34,7 @@
     <div><b>9</b><span>مهارات متخصصة</span></div>
     <div><b>12</b><span>سكربت Python مختبراً</span></div>
     <div><b>13</b><span>معياراً لبوابة الجاهزية</span></div>
-    <div><b>{{N_PASS}}</b><span>اختباراً آلياً ناجحاً</span></div>
+    <div><b>270</b><span>اختباراً آلياً ناجحاً</span></div>
   </div>
   <div class="foot"><span>إعداد: بسام بن عبدالله أبو قصيدة · <span dir="ltr">bassamailab.xyz</span></span><span>10 ديسمبر 2026</span></div>
 </section>
@@ -95,7 +95,7 @@
   <p><b>1.4.0:</b> الكتابة الطبيعية. تكتب الحزمة وتحرّر بأسلوب أكاديمي دقيق بصوتك، خالٍ من الحشو والقوالب والتراكيب الآلية، مع فحص يضمن بقاء كل استشهاد ورقم، دون أي وعد أمام كاشفات الذكاء الاصطناعي. التفاصيل في الفصل الثامن.</p>
   <p><b>1.3.0:</b> أعيد بناء مرحلة الدراسات السابقة لتنتهي بـ <b>ملف أدبيات</b> قابل للتدقيق و<b>بوابة جاهزية</b> من 13 معياراً تحكم بأنك جاهز للانتقال إلى المنهجية أو تحدد ما ينقصك بالضبط. وأضيفت ثلاثة سكربتات: البحث الموثّق في الأدبيات، وملف الأدبيات، وأحجام الأثر من الدراسات السابقة. التفاصيل في الفصل السادس.</p>
   <div class="callout"><span class="t">كيف اختُبرت الحزمة</span>
-    <p>كل سكربت مغطى باختبارات آلية قيمها المتوقعة محسوبة باستقلال عن الحزمة ({{N_PASS}} اختباراً ناجحاً)، وأوصاف المهارات مختبرة على {{N_ROUTE}} طلباً واقعياً. وراجعت كل إصدار وكلاء مستقلون لم يشاركوا في بنائه؛ تقاريرهم في <code>docs/validation/</code>.</p></div>
+    <p>كل سكربت مغطى باختبارات آلية قيمها المتوقعة محسوبة باستقلال عن الحزمة (270 اختباراً ناجحاً)، وأوصاف المهارات مختبرة على 74 طلباً واقعياً. وراجعت كل إصدار وكلاء مستقلون لم يشاركوا في بنائه؛ تقاريرهم في <code>docs/validation/</code>.</p></div>
 </section>
 
 <!-- ================= 2 ================= -->
@@ -130,8 +130,8 @@ python tests/triggering/check_routing.py</pre>
   <table>
     <thead><tr><th>الأمر</th><th>النتيجة المطلوبة</th><th>ما يعنيه</th></tr></thead>
     <tbody>
-      <tr><td><code>tests/run_all.py</code></td><td><code>{{N_PASS}} passed, 0 failed</code></td><td>السكربتات الاثنا عشر تعطي على جهازك النتائج نفسها التي حُسبت باستقلال عن الحزمة</td></tr>
-      <tr><td><code>check_routing.py</code></td><td><code>{{N_ROUTE}} passed, 0 failed</code></td><td>أوصاف المهارات لا تتنازع الطلبات</td></tr>
+      <tr><td><code>tests/run_all.py</code></td><td><code>270 passed, 0 failed</code></td><td>السكربتات الاثنا عشر تعطي على جهازك النتائج نفسها التي حُسبت باستقلال عن الحزمة</td></tr>
+      <tr><td><code>check_routing.py</code></td><td><code>74 passed, 0 failed</code></td><td>أوصاف المهارات لا تتنازع الطلبات</td></tr>
     </tbody>
   </table></div>
   <div class="callout warn"><span class="t">إن ظهر أي FAIL</span>
@@ -687,13 +687,14 @@ python skills/phd-dissemination/scripts/blind_check.py "manuscript.docx" --clean
   <div class="script"><h3>11 · هل مراجعي موجودة؟ <span class="fn">ref_exists.py</span> <span class="chip">جديد في 1.6.0</span></h3>
 <pre>python skills/phd-review/scripts/ref_exists.py "references.docx" --mailto you@uni.edu --out ref_check.csv
 python skills/phd-review/scripts/ref_exists.py "library.bib" --save-fixtures responses</pre>
-  <p>يحتاج إلى إنترنت. يبحث عن كل مرجع بالـ DOI أولاً ثم بالعنوان في Crossref وOpenAlex وSemantic Scholar، ويعطي لكل مرجع حكماً من أربعة:</p>
+  <p>يحتاج إلى إنترنت. يبحث عن كل مرجع بالـ DOI أولاً ثم بالعنوان في Crossref وOpenAlex وSemantic Scholar، ويعطي لكل مرجع حكماً من خمسة:</p>
   <table class="tight">
     <thead><tr><th style="width:26%">الحكم</th><th>معناه وما تفعله</th></tr></thead>
     <tbody>
       <tr><td><code>VERIFIED</code></td><td>وُجد العمل، وتطابق العنوان (0.90 فأكثر) والسنة والمؤلفون</td></tr>
       <tr><td><code>METADATA_MISMATCH</code></td><td>وُجد العمل لكن حقلاً أو أكثر يختلف (السنة، المؤلفون، المجلة، DOI). تظهر القيمة المفهرسة مقترحاً موسوماً؛ راجعها من المصدر قبل أن تعدّل قائمتك</td></tr>
       <tr><td><code>NOT_FOUND</code></td><td>لم يُعثر عليه في الفهارس الثلاثة، مع المصادر والاستعلامات التي جُرّبت. لا يعني أنه مختلق: ابحث عنه في المكتبة أو موقع المجلة، وللمراجع العربية في دار المنظومة والمنهل ومعرفة</td></tr>
+      <tr><td><code>UNCONFIRMED</code></td><td>الـ DOI موجود، لكن عنوان سجلّه ومؤلفيه بلغة أخرى (مرجع عربي مسجّل بالإنجليزية مثلاً)، فلا يمكن مقارنتهما آلياً. افتح الـ DOI وتأكد أنه العمل الذي استشهدت به، ولا تنقل شيئاً من السجل قبل ذلك</td></tr>
       <tr><td><code>UNREACHABLE</code></td><td>تعذّر الاتصال بالفهرس (انقطاع أو حدّ للطلبات). أعد التشغيل لاحقاً</td></tr>
     </tbody>
   </table>
@@ -827,7 +828,7 @@ python skills/phd-analysis/scripts/qual_exchange.py import-coded --in qualcoder_
       <tr><td><code>shared/arabic-academic.md</code></td><td>المصطلحات الأكاديمية العربية وأعراف الكتابة</td></tr>
       <tr><td><code>skills/phd-literature/references/dossier-workflow.md</code></td><td>مراحل ملف الأدبيات السبع ومعايير البوابة بالتفصيل</td></tr>
       <tr><td><code>shared/ai-use-log-template.md</code></td><td>سجل استخدام أدوات الذكاء الاصطناعي</td></tr>
-      <tr><td><code>skills/phd-review/references/ref-existence.md</code></td><td>فحص وجود المراجع وأحكامه الأربعة</td></tr>
+      <tr><td><code>skills/phd-review/references/ref-existence.md</code></td><td>فحص وجود المراجع وأحكامه الخمسة</td></tr>
       <tr><td><code>skills/phd-literature/references/paperqa-guide.md</code></td><td>استخدام PaperQA2 مع ملف الأدبيات</td></tr>
       <tr><td><code>ATTRIBUTIONS.md</code></td><td>المشروعات المفتوحة التي أفادت منها الحزمة وتراخيصها</td></tr>
       <tr><td><code>CHANGELOG.md</code></td><td>سجل التغييرات بين الإصدارات</td></tr>
