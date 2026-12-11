@@ -41,6 +41,10 @@ closed; automated tests on GitHub.**
   and Windows with Python 3.10 and 3.12, `claude plugin validate`, and the Arabic LaTeX compile (its PDF is kept as an
   artifact). `tests/check_frontmatter.py` (new) parses every skill's YAML header.
 - Routing: "meta-analysis" / «تحليل بعدي» now belong to phd-literature (77 routing cases).
+- Tests: `run_all.py` 343 cases (342 passed, 1 skipped without CAMeL Tools on GitHub Actions; locally 336 passed and 7
+  skipped when lxml and matplotlib are absent), routing 75 passed (77 cases, 2 excluded by design), front matter 9/9.
+- Two independent validators (AD-xx, AE-xx) found 5 Major and 21 Minor issues (no Critical); all were fixed with a regression test
+  each and re-validated (`docs/validation/8-independent-validation-v1.7.0.md`).
 
 ## 1.6.0 — 2026-12-10
 
