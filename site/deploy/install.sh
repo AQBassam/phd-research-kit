@@ -29,5 +29,6 @@ if [ "${SKIP_NGINX:-0}" != 1 ]; then
   cp "$HERE/deploy/nginx/bahith-security-headers.conf" /etc/nginx/snippets/
   nginx -t || fail "nginx -t رفض الإعداد؛ لم تُعَد قراءته. للتراجع: sudo bash deploy/rollback.sh"
   systemctl reload nginx
+  sleep 2  # reload is asynchronous; an immediate check can hit the old workers
 fi
 echo "تم. الإصدار $VERSION."
