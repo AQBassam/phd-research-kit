@@ -15,8 +15,9 @@ APA tables in Word.**
 - **A real routing evaluation** (`tests/routing_eval/`): 72 requests written as students write them (Gulf
   colloquial, Arabic mixed with English, English), including the eight next-step sentences of `thesis_status.py` and
   8 requests that must reach no skill, run with `claude plugin eval` against Claude itself. On Sonnet, 3 runs per
-  request: **203/216 (94.0%) with the 1.8.0 descriptions vs 194/216 (89.8%) with 1.7.0**, no skill worse. Weakest
-  spot in both: proof-reading requests (8/18). Details: `tests/routing_eval/RESULTS.md`.
+  request: **203/216 (94.0%) with the 1.8.0 descriptions vs 194/216 (89.8%) with 1.7.0**, no group worse (one
+  language request fell from 2/3 to 1/3). Weakest spot in both: proof-reading requests (7/18, then 8/18). Limits:
+  Sonnet only, 2 turns per run, team-written requests without attachments; the difference is small. Details: `tests/routing_eval/RESULTS.md`.
 - **«أين أنا في رسالتي؟» (F2)** — `thesis_status.py` (new, phd-planning) and a `where` mode: reads the thesis folder
   (profile fields, research questions, design, the chapter table and its states; the literature dossier and its
   readiness verdict; data files by name only, never opened, R9) and names the stage of eight, what it lacks, the next
@@ -32,13 +33,24 @@ APA tables in Word.**
   number in a cell was printed by the run, the layout and the direction; 21 cases. Without python-docx the script
   stops with the install command. Rendered and inspected in Microsoft Word.
 - **The guide in two parts, one file (U2).** «ابدأ من هنا» (chapters 1–5, seven pages, no Python): what the kit is
-  and three rules it keeps, install, the thesis profile in five minutes, «أين أنت في رسالتك؟» (the eight stages
+  and three rules it keeps, install, the thesis profile in about a quarter of an hour, «أين أنت في رسالتك؟» (the eight stages
   with sentences to copy, what you get back and what you must check yourself), «لا أعرف أين أنا», and five common
   problems. «المرجع الكامل» (chapters 6–15): the former chapters under question titles, the scripts chapter marked
   for local use and supervisors, and a glossary of 26 terms. The misleading «الخطوة الأولى» title is gone, and
   stale facts were corrected (old test counts, "the kit does not compute meta-analysis", English table headers).
   `build_web.py` and `test_web.py` assert the new structure; on a phone the stage table becomes cards.
 - **Housekeeping:** python-docx added to `requirements.txt` and the lock file; `ATTRIBUTIONS.md` updated.
+- **Independent validation fixes (AK-01 to AK-08, AK-R9; 10 regression cases, 417 in all):**
+  - «أين أنا؟» no longer reads «incomplete», «not done», «لم يتم بعد» or «مسودة تمهيدية» as a finished chapter.
+  - An impossible deadline is reported instead of crashing, and a past deadline is said plainly instead of a
+    negative count.
+  - `--save` and `--docx` stop with a clear message when they cannot write. `--docx` checks its target before the
+    analysis and warns before replacing a file.
+  - Item names like «س1» no longer come apart in Arabic statistics lines in Word, and line breaks in labels are
+    flattened.
+  - The stage-4 sentence now asks for the steps and says not to attach the original file (R9). Its routing was
+    re-measured: 3/3.
+  - The guide's stage-1 name and stage-4 owner now match the skills, plus small corrections.
 
 ## 1.7.0 — 2026-12-11
 

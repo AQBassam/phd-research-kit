@@ -15,8 +15,9 @@ ARABIC = re.compile("[\u0621-\u064a\u0671-\u06d3]")  # Arabic letters (not the A
 # Inside a right-to-left paragraph, Latin/numeric stretches («t(57.91) = -3.19، p = .002»، «(M)»، «-0.80»، «.68**»)
 # go into their own left-to-right runs, the rest into right-to-left runs: this is how Word itself stores mixed text,
 # and it keeps the order of statistics and the sign of numbers.
-LATIN_CHUNK = re.compile(r"\d+\.(?= )|[A-Za-z0-9\-−+(\[][A-Za-z0-9 \-−+=<>.,،؛:%()\[\]²/*ηωαβχ–']*[A-Za-z0-9)\]%²*]"
-                         r"|[A-Za-z0-9]")
+# AK-07: a chunk never starts inside an Arabic word («س1» stays whole, so «س1: r(58) = .07» is not torn apart)
+LATIN_CHUNK = re.compile(r"(?<![\u0621-\u064a\u0671-\u06d3\d])(?:\d+\.(?= )|[A-Za-z0-9\-−+(\[][A-Za-z0-9 \-−+=<>.,،؛:%()\[\]²/*ηωαβχ–']*[A-Za-z0-9)\]%²*]"
+                         r"|[A-Za-z0-9])")
 
 
 LRM = "\u200e"
@@ -133,7 +134,7 @@ def write(path, blocks, lang="en", font="Times New Roman", size=12):
 
     def para(text="", bold=False, italic_all=False, rich=True, sz=size, align=None, force_rtl=False):
         p = doc.add_paragraph()
-        text = NB_MINUS.sub("\u2011", text)  # a line never breaks between a minus sign and its number
+        text = NB_MINUS.sub("\u2011", re.sub(r"\s*(?:\r\n|\n|\r|\\n)\s*", " ", text))  # AK-08: one line per label  # a line never breaks between a minus sign and its number
         # in an Arabic document, a line with no Arabic letters (a statistics line) is written left to right
         p_rtl = rtl and (force_rtl or bool(ARABIC.search(text)))
         if rtl and not p_rtl:
@@ -173,7 +174,7 @@ def write(path, blocks, lang="en", font="Times New Roman", size=12):
                     first = j == 0
                     p.alignment = (WD_ALIGN_PARAGRAPH.RIGHT if rtl else WD_ALIGN_PARAGRAPH.LEFT) if first else \
                         WD_ALIGN_PARAGRAPH.CENTER
-                    _rich(p, str(val), font, sz, rtl=rtl)
+                    _rich(p, re.sub(r"\s*(?:\r\n|\n|\r|\\n)\s*", " ", str(val)), font, sz, rtl=rtl)
             _borders(t, len(rows) + 1)
             last = "table"
             continue
@@ -185,5 +186,5 @@ def write(path, blocks, lang="en", font="Times New Roman", size=12):
             continue
         para(x)
         last = kind
-    doc.save(path)
+    doc.save(path)  # apa_stats checks the target before the analysis; errors here are caught there
     return n

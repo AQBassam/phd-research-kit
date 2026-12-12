@@ -59,6 +59,8 @@ CH_NAMES = {"intro": ("المقدمة", "introduction"), "lit": ("الأدبيا
             "discussion": ("المناقشة", "discussion")}
 STATE_NAMES = {"none": ("لم يبدأ", "not started"), "doing": ("قيد العمل", "in progress"), "done": ("منجز", "done")}
 DONE_WORDS = ("done", "complete", "final", "approved", "submitted", "منجز", "مكتمل", "نهائي", "معتمد", "انتهى", "تم")
+NOT_DONE = ("not", "incomplete", "unfinished", "partial", "draft", "pending", "ongoing", "progress", "yet", "لم", "لا ",
+            "غير", "ليس", "مسودة", "جزئ", "قيد", "بعد", "ناقص")
 NOT_STARTED = ("not started", "لم يبدأ", "لم أبدأ", "لم تبدأ", "")
 SUBMITTED = ("submitted", "مسلّم", "مسلم", "سُلّم", "سلمت", "تم التسليم")
 
@@ -119,7 +121,11 @@ def chapter_state(status):
     s = status.strip().lower()
     if s in NOT_STARTED:
         return "none"
-    if any(w in s for w in DONE_WORDS):
+    # AK-01: negations and drafts are never «done» («not done», «incomplete», «لم يتم بعد», «مسودة تمهيدية»)
+    if any(w in s for w in NOT_DONE):
+        return "doing"
+    words = set(re.findall(r"\w+", s))
+    if words & set(DONE_WORDS) or "تم التسليم" in s or "completed" in words:
         return "done"
     return "doing"
 
@@ -160,8 +166,8 @@ NEXT = {
     2: ("phd-literature", "«أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية»",
         "\"I want a full literature review so that I am ready for methodology\""),
     3: ("phd-design", "«ساعدني في اختيار المنهج وحساب حجم العينة»", "\"help me choose the method and the sample size\""),
-    4: ("phd-analysis", "«ساعدني في نزع الهوية من ملف البيانات قبل التحليل»",
-        "\"help me de-identify my data file before the analysis\""),
+    4: ("phd-analysis", "«اشرح لي خطوات نزع الهوية من ملف Excel قبل التحليل» (لا ترفع الملف الأصلي)",
+        "\"explain the steps to de-identify my Excel file before the analysis\" (do not attach the original file)"),
     5: ("phd-analysis", "«حلّل البيانات وفق أسئلة البحث»، ثم «اكتب فصل النتائج»",
         "\"analyze my data by research question\", then \"write my results chapter\""),
     6: ("phd-writing", "«اكتب فصل مناقشة النتائج من نتائجي وهذه الدراسات»",
@@ -300,8 +306,17 @@ def report(folder):
         lines += [T("ثم للغة: «دقّق لغوياً» (phd-language).", "Then for language: \"proofread\" (phd-language).")]
     dl = (read_profile(folder) or {}).get("fields", {}).get("deadline", "")
     m = re.match(r"(\d{4})-(\d{2})-(\d{2})$", dl)
-    if m:
-        days = (date(*map(int, m.groups())) - date.today()).days
+    try:  # AK-02: an impossible date (2027-13-45, 2027-02-30) is reported, not a traceback
+        days = (date(*map(int, m.groups())) - date.today()).days if m else None
+    except ValueError:
+        days = None
+        lines += ["", T(f"الموعد النهائي في ملف التعريف ({dl}) ليس تاريخاً صحيحاً؛ صحّحه بالصيغة YYYY-MM-DD.",
+                        f"The deadline in the profile ({dl}) is not a valid date; fix it as YYYY-MM-DD.")]
+    if days is not None and days < 0:  # AK-06: a passed deadline is said plainly, never «-345 days left»
+        lines += ["", T(f"الموعد النهائي {dl} مضى قبل {-days} يوماً؛ راجع موعدك الجديد مع مشرفك وحدّثه في ملف التعريف.",
+                        f"The deadline {dl} passed {-days} days ago; agree a new date with your supervisor and update "
+                        "the profile.")]
+    elif days is not None:
         lines += ["", T(f"الموعد النهائي {dl}: بقي {days} يوماً. للخطة: «ابنِ خطة إنجاز الأطروحة حتى الموعد النهائي» "
                         "(phd-planning).", f"Deadline {dl}: {days} days left. For a plan: \"plan my thesis timeline\" "
                         "(phd-planning).")]
@@ -327,7 +342,12 @@ def main():
     print(text)
     if a.save:
         out = folder / "thesis-status.md"
-        out.write_text(text + "\n", encoding="utf-8")
+        try:  # AK-05: a read-only file or folder gives a STOP, not a traceback
+            out.write_text(text + "\n", encoding="utf-8")
+        except OSError as e:
+            print(T(f"STOP: تعذّر حفظ {out}: {e.strerror or e}", f"STOP: could not save {out}: {e.strerror or e}"),
+                  file=sys.stderr)
+            sys.exit(2)
         print("\n" + T(f"حُفظ في {out}", f"Saved to {out}"))
     sys.exit(0)
 

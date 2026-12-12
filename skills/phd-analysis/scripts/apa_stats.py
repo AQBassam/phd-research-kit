@@ -29,6 +29,7 @@ import csv
 import io
 import itertools
 import math
+import os
 import re
 import sys
 for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and pipes (P-01)
@@ -941,14 +942,35 @@ def main():
         if not str(a.docx).lower().endswith(".docx"):
             die("--docx needs a file name ending in .docx", "--docx يحتاج اسم ملف ينتهي بـ .docx")
         docx_mod = _load_docx()
+        _check_docx_target(Path(a.docx))
         DOC = []
         sys.stdout = _Tee(sys.stdout)
     globals()[a.command](df, a)
     if a.docx:
         sys.stdout = sys.stdout.real
-        n = docx_mod.write(a.docx, DOC, lang=LANG, font=a.docx_font)
+        try:
+            n = docx_mod.write(a.docx, DOC, lang=LANG, font=a.docx_font)
+        except OSError as e:  # AK-03: locked or vanished target after the analysis
+            die(f"could not write the Word file {a.docx}: {e.strerror or e}",
+                f"تعذّر حفظ ملف Word {a.docx}: {e.strerror or e}")
         print("\n" + (f"Word: {Path(a.docx).resolve()} ({n} table(s))" if LANG == "en" else
                       f"ملف Word: {Path(a.docx).resolve()} (عدد الجداول: {n})"))
+
+
+def _check_docx_target(p):
+    """AK-03/AK-04: refuse a missing folder, a folder, or a read-only file BEFORE the analysis runs; say plainly
+    when an existing file will be replaced."""
+    if p.is_dir():
+        die(f"--docx {p} is a folder; give a file name ending in .docx", f"--docx {p} مجلد؛ اكتب اسم ملف ينتهي بـ .docx")
+    if not p.resolve().parent.is_dir():
+        die(f"the folder for --docx does not exist: {p.resolve().parent}",
+            f"مجلد ملف Word غير موجود: {p.resolve().parent}")
+    if p.exists():
+        if not os.access(p, os.W_OK):
+            die(f"--docx {p} is read-only or locked; close it in Word or choose another name",
+                f"الملف {p} للقراءة فقط أو مفتوح؛ أغلقه في Word أو اختر اسماً آخر")
+        print(f"Note: {p} exists and will be replaced." if LANG == "en" else f"تنبيه: الملف {p} موجود وسيُستبدل.",
+              file=sys.stderr)
 
 
 def _load_docx():

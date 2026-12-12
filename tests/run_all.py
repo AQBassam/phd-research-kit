@@ -50,6 +50,7 @@ S = {
     "meta": ROOT / "skills/phd-literature/scripts/meta_analysis.py",
     "status": ROOT / "skills/phd-planning/scripts/thesis_status.py",
     "docx": ROOT / "tests/check_docx.py",  # runs apa_stats.py --docx and checks the Word file (1.8.0, F1)
+    "docx-chunks": ROOT / "tests/check_docx_chunks.py",  # AK-07/AK-08 text handling in apa_docx.py
     "stats-nodocx": ROOT / "skills/phd-analysis/scripts/apa_stats.py",  # run with PHDKIT_DISABLE_DOCX=1
     "lint-nocamel": ROOT / "skills/phd-language/scripts/text_lint.py",  # run with PHDKIT_DISABLE_CAMEL=1
 }
@@ -82,6 +83,25 @@ shutil.copytree(FX / "status", ST)
 (ST / "s1_noprofile").mkdir(exist_ok=True)
 (ST / "s4_notdeid" / "data").mkdir(parents=True, exist_ok=True)
 (ST / "s4_notdeid" / "data" / "responses.sav").write_text("synthetic placeholder\n", encoding="utf-8")
+# 1.8.0 validation (AK-01, AK-02, AK-06): synthetic profiles built from s4_nodata with one field changed
+_BASE = (FX / "status" / "s4_nodata" / "thesis-profile.md").read_text(encoding="utf-8")
+def _variant(name, *pairs):
+    t = _BASE
+    for a, b in pairs:
+        assert a in t, a
+        t = t.replace(a, b)
+    (ST / name).mkdir(exist_ok=True)
+    (ST / name / "thesis-profile.md").write_text(t, encoding="utf-8")
+_variant("ak01_en", ("| Literature review — الأدبيات | done |", "| Literature review — الأدبيات | incomplete |"),
+         ("| Methodology — المنهجية | done |", "| Methodology — المنهجية | not done |"))
+_variant("ak01_ar", ("| Literature review — الأدبيات | done |", "| Literature review — الأدبيات | مسودة تمهيدية |"),
+         ("| Methodology — المنهجية | done |", "| Methodology — المنهجية | لم يتم بعد |"))
+_variant("ak02_bad", ('deadline: ""', 'deadline: "2027-13-45"'))
+_variant("ak02_feb", ('deadline: ""', 'deadline: "2027-02-30"'))
+(ST / "ak05_ro" / "thesis-status.md").mkdir(parents=True, exist_ok=True)  # AK-05: the target is a folder → OSError
+(ST / "ak05_ro" / "thesis-profile.md").write_text(_BASE, encoding="utf-8")
+(TMP / "akdir.docx").mkdir(exist_ok=True)  # AK-03: --docx naming a folder
+_variant("ak06_past", ('deadline: ""', 'deadline: "2020-01-01"'))
 AC = FX / "ac"  # inputs behind the 1.6.0 round-3 validation findings (AC-xx)
 # tests that need an optional module run only where it is importable (reported as SKIP otherwise)
 REQUIRES = {"camel: lemma matching finds inflections the suffix rules miss": "camel_tools",
@@ -102,7 +122,9 @@ REQUIRES = {"camel: lemma matching finds inflections the suffix rules miss": "ca
                 "docx: ANOVA with Games–Howell post hoc → group table",
                 "docx: --en-columns keeps the Arabic document right to left",
                 "docx: inspect → the variables table",
-                "stats: --docx reports the Word file and the number of tables"]},
+                "stats: --docx reports the Word file and the number of tables",
+                "AK-03 stats: --docx into a missing folder stops BEFORE the analysis",
+                "AK-03 stats: --docx naming a folder stops BEFORE the analysis"]},
             **{n: "lxml" for n in ['refi: the .qdc from the Arabic codebook (v160) validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the codebook with flagged identifiers validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the two themes validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the AB-08 codebook validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the semicolon CSV validates against the official REFI-QDA Codebook.xsd']}}
 
 # (name, script, args, expected exit: 0 | "fail", [regexes that must appear], [regexes that must NOT appear])
@@ -1039,6 +1061,29 @@ CASES = [
     ("stats: without --docx the text output is unchanged (no Word line)", "stats",
      [D / "main.csv", "ttest", "--dv", "بعدي", "--group", "الجنس"], 0,
      [r"t\(57\.91\) = -3\.19", r"أنثى: n = 27, M = 52\.59, SD = 6\.91"], [r"Word:", r"\.docx"]),
+    # ---------------- 1.8.0 independent validation (AK-xx)
+    ("AK-01 status: «incomplete» and «not done» are not read as done → stage 2", "status", [ST / "ak01_en"], 0,
+     [r"المرحلة 2 من 8"], [r"المرحلة 4 من 8", r"الأدبيات: منجز"]),
+    ("AK-01 status: «مسودة تمهيدية» and «لم يتم بعد» are not read as done → stage 2", "status", [ST / "ak01_ar"], 0,
+     [r"المرحلة 2 من 8"], [r"المرحلة 4 من 8", r"المنهجية: منجز"]),
+    ("AK-02 status: an impossible deadline (2027-13-45) is reported, no traceback", "status", [ST / "ak02_bad"], 0,
+     [r"ليس تاريخاً صحيحاً", r"المرحلة 4 من 8"], [r"Traceback", r"ValueError"]),
+    ("AK-02 status: 2027-02-30 is reported, no traceback", "status", [ST / "ak02_feb"], 0,
+     [r"ليس تاريخاً صحيحاً"], [r"Traceback"]),
+    ("AK-06 status: a passed deadline is said plainly, never a negative count", "status", [ST / "ak06_past"], 0,
+     [r"مضى قبل \d+ يوماً"], [r"بقي -", r"Traceback"]),
+    ("AK-05 status: --save into a folder that cannot be written gives a STOP", "status", [ST / "ak05_ro", "--save"], "fail",
+     [r"STOP: تعذّر حفظ"], [r"Traceback"]),
+    ("AK-R9 status: the stage-4 sentence asks for steps and says not to attach the original file", "status", [ST / "s4_nodata"], 0,
+     [r"«اشرح لي خطوات نزع الهوية من ملف Excel قبل التحليل»", r"لا ترفع الملف الأصلي"], [r"ساعدني في نزع الهوية"]),
+    ("AK-03 stats: --docx into a missing folder stops BEFORE the analysis", "stats",
+     [D / "main.csv", "describe", "--cols", "قبلي", "--docx", TMP / "nope" / "x.docx"], "fail",
+     [r"STOP: the folder for --docx does not exist"], [r"== Descriptive", r"Traceback"]),
+    ("AK-03 stats: --docx naming a folder stops BEFORE the analysis", "stats",
+     [D / "main.csv", "describe", "--cols", "قبلي", "--docx", TMP / "akdir.docx"], "fail",
+     [r"STOP: --docx .* is a folder"], [r"== Descriptive", r"Traceback"]),
+    ("AK-07/AK-08 docx: item names like «س1» stay whole; line breaks in labels are flattened", "docx-chunks", [], 0,
+     [r"OK   AK-07 «س1»", r"OK   AK-08 a line break"], [r"FAIL"]),
     ("status: no profile → stage 1, set up the profile (phd-scoping)", "status", [ST / "s1_noprofile"], 0,
      [r"المرحلة 1 من 8: ملف التعريف والموضوع", r"thesis-profile\.md غير موجود", r"phd-scoping", r"«ساعدني في إعداد ملف تعريف أطروحتي»"], []),
     ("status: the empty template → stage 1, title and questions missing", "status", [ST / "s1_template"], 0,
@@ -1053,7 +1098,7 @@ CASES = [
     ("status: methodology done, no data file → stage 4, collect data in the field", "status", [ST / "s4_nodata"], 0,
      [r"المرحلة 4 من 8: جمع البيانات", r"اجمع البيانات في الميدان"], []),
     ("status: a data file not marked de-identified → stage 4, de-identify first; the file is named, never opened (R9)", "status", [ST / "s4_notdeid"], 0,
-     [r"المرحلة 4 من 8", r"data/responses\.sav", r"لم تُفتح", r"data_deidentified = unknown", r"ethics_ai_processing = unknown", r"«ساعدني في نزع الهوية من ملف البيانات قبل التحليل»"], [r"synthetic placeholder"]),
+     [r"المرحلة 4 من 8", r"data/responses\.sav", r"لم تُفتح", r"data_deidentified = unknown", r"ethics_ai_processing = unknown", r"«اشرح لي خطوات نزع الهوية من ملف Excel قبل التحليل»"], [r"synthetic placeholder"]),
     ("status: de-identified data, results not written → stage 5 (phd-analysis)", "status", [ST / "s5_deid"], 0,
      [r"المرحلة 5 من 8: التحليل", r"phd-analysis", r"«حلّل البيانات وفق أسئلة البحث»"], []),
     ("status: results done → stage 6 (phd-writing)", "status", [ST / "s6_results"], 0,
