@@ -1,6 +1,6 @@
 # Attributions — الإسناد
 
-The PhD Research Kit is MIT-licensed (`LICENSE`). Versions 1.5.0 to 1.7.0 adapt **ideas** from the open projects below and exchange files with some of them.
+The PhD Research Kit is MIT-licensed (`LICENSE`). Versions 1.5.0 to 1.8.0 adapt **ideas** from the open projects below and exchange files with some of them.
 All wording, examples, Arabic adaptations and code in this kit were written for it. No text or code was copied
 from a project whose license does not allow it; projects under non-commercial (NC) licenses were used for ideas
 only, which copyright does not cover, and are credited here as a matter of scholarly practice.
@@ -38,6 +38,13 @@ they exchange (CSV, XML); no code was copied and nothing of theirs is bundled.
 | statsmodels | 0.15.0 | BSD-3-Clause | Not used by the kit; its `combine_effects` was run once as an independent cross-check of the DerSimonian–Laird and HKSJ results | `tests/fixtures/meta/README.md` |
 | Borenstein, Hedges, Higgins & Rothstein (2009), *Introduction to Meta-Analysis*; Viechtbauer (2005, 2007); Higgins, Thompson & Spiegelhalter (2009); Sterne et al. (2011) | — | Published methods | Formulas (inverse-variance pooling, DerSimonian–Laird and REML τ², Q-profile CIs, prediction interval, Egger's test and its k ≥ 10 rule), written for the kit | `phd-literature/scripts/meta_analysis.py` |
 | ASReview LAB | 3.1 (run on 2026-12-11) | Apache-2.0 | Run for real (not bundled): a review project was created and screened through its own web API and its dataset export kept as a fixture | `tests/fixtures/real/asreview_lab31_export.csv` |
+
+## Added in 1.8.0 (verified 2026-12-11)
+
+| Project / source | Version checked | License | What the kit took | Where |
+|---|---|---|---|---|
+| [python-docx](https://github.com/python-openxml/python-docx) (Steve Canny and contributors) | 1.2.0 | MIT | Called as a library (listed in `requirements.txt`, not bundled) to write the Word file; no code copied. Its dependency lxml is BSD-3-Clause | `phd-analysis/scripts/apa_docx.py` (`apa_stats.py --docx`) |
+| *Publication Manual of the American Psychological Association* (7th ed., 2020), chapter 7 "Tables and Figures" | — | Published style | The table layout rules (number in bold, title in italics, horizontal rules only, note below), written for the kit | `apa_docx.py` |
 
 ## Reviewed and not used
 

@@ -1,0 +1,5 @@
+﻿record_id,doi,status,title_similarity,year_db,first_author_db,retracted,detail,manual_check
+R0001,10.9999/test.1,VERIFIED,1.00,2018,Rahman,no,,
+R0006,,NO_DOI,,,,no,"no DOI: confirm the source exists (database page, library record or the PDF) and write where in manual_check","confirmed: database record page and PDF, 2026-02-03"
+R0008,,NO_DOI,,,,no,"no DOI: confirm the source exists (database page, library record or the PDF) and write where in manual_check","confirmed: database record page and PDF, 2026-02-03"
+R0009,10.9999/test.10,MISMATCH,0.33,2009,Black,no,title differs (similarity 0.33): «Inside the black box of classroom grading»; year 2015 vs 2009,DOI in OpenAlex points to another paper; correct DOI checked at doi.org

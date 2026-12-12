@@ -38,7 +38,9 @@ If approval does not mention AI tools, or the data cannot be fully de-identified
    ```bash
    python skills/phd-analysis/scripts/apa_stats.py "C:\Users\me\thesis\data.csv" inspect
    python skills/phd-analysis/scripts/apa_stats.py "C:\Users\me\thesis\data.csv" ttest --dv score --group gender --lang ar
+   python skills/phd-analysis/scripts/apa_stats.py "C:\Users\me\thesis\data.csv" ttest --dv score --group gender --lang ar --docx results-tables.docx
    ```
+   With `--docx` (1.8.0) the APA tables are also written to a Word file on your computer, right to left with `--lang ar`; it holds only aggregate statistics. ومع `--docx` تُكتب الجداول في ملف Word على جهازك بتنسيق APA، وفيه إحصاءات مجمّعة فقط.
 2. Run it on your computer.
 3. Copy **only the printed output** (it contains aggregate statistics, never individual rows) and paste it to Claude.
 4. Claude interprets the results, writes the APA text and suggests the next command.

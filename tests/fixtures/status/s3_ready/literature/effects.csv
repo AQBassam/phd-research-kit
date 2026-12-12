@@ -1,0 +1,3 @@
+﻿record_id,outcome,stat,d,d_lo,d_hi,g,r,f,n,note,error
+R0001,literacy,t,0.7333,0.2105,1.2561,0.7238,0.3442,,60,,
+R0006,literacy,means,0.5970,0.1964,0.9977,0.5924,0.2860,,100,,

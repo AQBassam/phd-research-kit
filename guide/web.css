@@ -199,3 +199,40 @@ td.ok { background: var(--green-50) !important; } td.mid { background: var(--amb
   body { background: #fff; }
   pre { white-space: pre-wrap; }
 }
+
+/* ---------- 1.8.0: two parts ---------- */
+section.part { border-radius: 20px; margin: 10px 0 30px; padding: 34px 32px; color: #fff;
+               background: linear-gradient(150deg, #0B3C49 0%, #00687A 60%, #009BB7 100%); }
+section.part .plabel { color: #CDEDF3; font-weight: 700; font-size: 15px; }
+section.part h1 { font-size: 34px; font-weight: 900; margin: 6px 0 8px; color: #fff; }
+section.part p { color: #DDF2F6; margin: 0; }
+section.part .pitems { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 4px; }
+section.part .pitems li { border-top: 1px solid rgba(255,255,255,.25); padding: 6px 0; font-size: 15px; }
+.toc li.part a { font-size: 12.5px; font-weight: 800; color: var(--teal); padding-top: 14px; letter-spacing: .3px; }
+.rules { display: grid; gap: 10px; margin: 8px 0 18px; }
+.rule { display: flex; gap: 14px; align-items: flex-start; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.rule .rn { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #009BB7; color: #fff; font-weight: 900; display: grid; place-items: center; }
+.url { font-family: "Mono", monospace; font-size: 14px; color: var(--teal-dark); }
+table.stages .sn { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #009BB7; color: #fff; font-weight: 800; font-size: 13px; }
+table.stages td.st b { display: block; }
+table.stages .sk { display: block; font-family: "Mono", monospace; font-size: 12.5px; color: var(--teal-dark); direction: ltr; text-align: right; }
+table.stages .sk.field { font-family: inherit; direction: rtl; color: var(--muted); }
+.say { display: block; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; margin: 0 0 5px; color: var(--teal-deep); }
+.sample { background: var(--soft); border-right: 5px solid #009BB7; border-radius: 10px; padding: 14px 16px; margin: 8px 0 18px; line-height: 2; }
+.sample .muted { color: var(--muted); }
+.card.prob p { margin: 0; }
+@media (max-width: 760px) {
+  .tbl:has(table.stages) { overflow: visible; }
+  table.stages { min-width: 0 !important; border: 0; }
+  table.stages thead { display: none; }
+  table.stages, table.stages tbody, table.stages tr, table.stages td { display: block; width: auto !important; }
+  table.stages tr { border: 1px solid var(--line); border-radius: 14px; margin: 0 0 14px; padding: 4px 0; background: var(--paper); }
+  table.stages tbody tr:nth-child(even) td { background: transparent; }
+  table.stages td { border: 0 !important; padding: 6px 14px !important; }
+  table.stages td.st { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-bottom: 1px solid var(--line) !important; }
+  table.stages td.st b, table.stages td.st .sk { display: inline; margin: 0; }
+  table.stages td:nth-child(2)::before { content: "انسخ إلى Claude"; }
+  table.stages td:nth-child(3)::before { content: "ما تحصل عليه"; }
+  table.stages td:nth-child(4)::before { content: "ما تتحقق منه أنت"; }
+  table.stages td:not(.st)::before { display: block; font-weight: 800; color: var(--teal-dark); font-size: 13px; margin-bottom: 3px; }
+}

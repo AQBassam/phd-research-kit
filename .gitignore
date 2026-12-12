@@ -13,3 +13,4 @@ guide/*.pdf
 synergy_cache.sqlite
 guide/m?.png
 guide/w?.png
+tests/routing_eval/suite/results/

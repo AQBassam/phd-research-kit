@@ -54,3 +54,10 @@ The same suite was run against the 1.0.0 scripts (same fixtures). Result: **13 p
 - The 41 failures are the defects found by the reviews: silent dropping of Arabic-digit values, merging of different works, false citation alarms, missing guards, mislabelled CIs, and so on.
 
 So a passing run is meaningful: these tests fail when the known defects are present.
+
+## Word tables (1.8.0)
+
+`tests/check_docx.py` takes no expected numbers of its own: it reads the `.docx` back with `zipfile` and the standard
+XML parser and requires every number in a table cell to appear in the text output of the same run, which is itself
+checked by the cases above. It also checks the APA 7 layout (bold table number, italic title, horizontal rules only,
+a rule under the header row) and the direction (`w:bidi`, `w:bidiVisual` exactly when `--lang ar`).
