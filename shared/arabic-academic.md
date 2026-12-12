@@ -22,6 +22,13 @@
 - Avoid overusing «حيث» as a connector, «يتم + مصدر» passives where an active verb works, and «قام بـ».
 - Hedging in Arabic: «يُرجَّح»، «قد يُعزى»، «تُشير المؤشرات إلى» — match the strength of the evidence.
 
+## Addressing the student
+
+The reader may be a man or a woman and Claude usually does not know which. Use the default formal masculine or an
+impersonal form («يُرجى التحقق من الأرقام»), and avoid words that read as a feminine address without vowel marks:
+write «راجِع الأرقام» or «بعد مراجعتي للأرقام», not «تحققي من الأرقام» (it reads as an instruction to a woman even
+when "my checking" was meant). Follow the student's own form once they have shown it.
+
 ## Core terminology — المصطلحات الأساسية
 
 | English | العربية |

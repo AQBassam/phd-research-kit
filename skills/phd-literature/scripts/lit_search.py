@@ -54,7 +54,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bib_tools as bt  # noqa: E402  (same folder; shared parsing and normalisation)
 
-VERSION = "1.8.0"
+VERSION = "1.8.1"
 OPENALEX = "https://api.openalex.org"
 CROSSREF = "https://api.crossref.org"
 RECORD_COLS = ["record_id", "openalex_id", "doi", "title", "authors", "year", "venue", "type",
@@ -111,8 +111,8 @@ class Fetcher:
             raise Unreachable(msg)
         die(msg)
 
-    def get(self, base, params=None, headers=None):
-        """Return parsed JSON, or None for HTTP 404."""
+    def get(self, base, params=None, headers=None, anonymous=False):
+        """Return parsed JSON, or None for HTTP 404. anonymous=True sends no e-mail (hosts that do not ask for one)."""
         params = dict(params or {})
         key = self.canonical(base, params)
         self._key = key
@@ -124,12 +124,13 @@ class Fetcher:
             if name == "UNREACHABLE":
                 self.fail(f"cannot reach {base} (replayed network failure)")
             return None if name is None else json.loads((Path(self.fixtures) / name).read_text(encoding="utf-8"))
-        if self.mailto:
-            params["mailto"] = self.mailto
+        mailto = None if anonymous else self.mailto
+        if mailto:
+            params["mailto"] = mailto
         if self.api_key and base.startswith(OPENALEX):
             params["api_key"] = self.api_key
         url = base + "?" + urllib.parse.urlencode(params, safe=":,|*\"")
-        hdr = {"User-Agent": f"phd-research-kit/{VERSION} (mailto:{self.mailto or 'unset'})"}
+        hdr = {"User-Agent": f"phd-research-kit/{VERSION} (mailto:{mailto or 'unset'})"}
         hdr.update(headers or {})
         req = urllib.request.Request(url, headers=hdr)
         data, wait = None, 2

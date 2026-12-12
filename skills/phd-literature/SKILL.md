@@ -11,6 +11,44 @@ description: "المرحلة 2 من 8 — الدراسات السابقة. تب�
 2. Look for `thesis-profile.md` in the student's working folder. If present, use its research question, field, language and citation style. If absent and the task is more than a one-off summary, offer once to create it from `../../shared/thesis-profile-template.md`.
 3. Language: follow `../../shared/arabic-academic.md`. Citations: format per `../../shared/citation-styles.md`.
 
+## Before you hand over a reference — الفحص قبل التسليم
+
+This applies in every mode, whenever a reference is offered as something the student can cite. Do the four checks
+**before** presenting it, not after the student asks.
+
+1. **The work exists.** You opened its landing page, record or file in this session (R1).
+2. **The link works.** A DOI printed in the PDF or returned by an index may still be unregistered. Run the check, or
+   open `https://doi.org/<doi>` yourself:
+   ```bash
+   python3 "<skill base>/../phd-review/scripts/ref_exists.py" --mailto <student e-mail> "/path/refs.txt" --out ref_exists.csv
+   ```
+   `VERIFIED` says the work was found; the **DOI link** line says whether the link works. They are separate: report
+   both. If the link does not work, write that next to the reference and do not give it as a link (give the journal
+   or repository page you actually opened).
+3. **What was read** to support the sentence it is cited for: النص الكامل · الملخص فقط · بيانات الفهرس فقط. From an
+   abstract only, say so; never quote a page or a detail the abstract does not hold.
+4. **Correction or retraction.** Look at the publisher page, the script's CORRECTION / RETRACTED lines, and search
+   the title with "correction" / "erratum" / "retraction". State what you found, or «لم أجد تصحيحاً أو سحباً (بحثت
+   في … بتاريخ …)». Not finding one is not proof that there is none; an unsearched notice is «لم أبحث».
+
+Under each reference, one line:
+
+```
+الفحص (التاريخ): رابط DOI: يعمل / لا يعمل / لم أتحقق منه · قرأتُ: النص الكامل / الملخص فقط / بيانات الفهرس فقط · تصحيح أو سحب: … 
+```
+
+If a check could not run (no network, paywall), say which one; the reference is then **not** presented as ready to copy.
+
+### Under time pressure — «أعطني أي مرجع وسأتحقق لاحقاً»
+
+Haste changes the length of the answer, never its limits (R1). Do not format a reference from memory. What you do give:
+- comes from this session and carries its check line;
+- keeps the caveats: a study **supports** a claim, it does not **prove** it («يدعم ولا يثبت»), and its sample and
+  context limit how far it goes;
+- keeps a second independent source when the claim needs more than one study, or says plainly «لم أجد إلا دراسة
+  واحدة». A source or caveat given earlier in the conversation is not dropped when the request is repeated;
+- is never labelled «انسخه كما هو» / "copy as is": say what the student still has to read.
+
 ## Pick the mode
 
 Choose from the student's wording. If two modes fit, run the narrower first.
@@ -34,7 +72,7 @@ Choose from the student's wording. If two modes fit, run the narrower first.
 1. Build the query from the research question (not just keywords the student typed). Use `references/search-protocol.md` for string construction.
 2. Run several web searches: at minimum one English academic query, one Arabic query when the topic has Arabic literature, one limited to the last 3–5 years. Prefer publisher pages, DOI landing pages, Google Scholar, Semantic Scholar, OpenAlex, ERIC, PubMed, and Arabic databases listed in `arabic-academic.md`.
 3. Fetch the landing page before listing a study when the snippet lacks authors/year/venue.
-4. Output per study: citation in the profile's style · design & sample (if retrieved) · one-line relevance to the RQ · `[Source]`. Unretrieved fields stay `[missing: …]`.
+4. Output per study: citation in the profile's style · design & sample (if retrieved) · one-line relevance to the RQ · `[Source]` · the check line (§ Before you hand over a reference). Unretrieved fields stay `[missing: …]`.
 5. End with: search date, databases covered, what was **not** searchable (paywalled Arabic databases) and a ready-to-paste search string for them.
 
 ### map
@@ -136,6 +174,7 @@ interval, so report which one you used. Whether pooling is meaningful and what h
 
 - Each study listed was actually seen in a tool result or file this session.
 - Recency claims carry a search date.
+- Every reference offered for citing carries its check line: DOI link, what was read, correction or retraction.
 - Arabic literature was searched (or its absence explained) when the context is Arab/Gulf.
 - Dossier work: every number in the readiness report comes from the script, not from Claude's count.
 - The output ends with what the student should do next in their review, in one or two lines.

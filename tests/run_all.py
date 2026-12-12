@@ -50,6 +50,7 @@ S = {
     "meta": ROOT / "skills/phd-literature/scripts/meta_analysis.py",
     "status": ROOT / "skills/phd-planning/scripts/thesis_status.py",
     "docx": ROOT / "tests/check_docx.py",  # runs apa_stats.py --docx and checks the Word file (1.8.0, F1)
+    "skill-text": ROOT / "tests/check_skill_text.py",  # AL-02..AL-04: rules that live only in instructions
     "docx-chunks": ROOT / "tests/check_docx_chunks.py",  # AK-07/AK-08 text handling in apa_docx.py
     "stats-nodocx": ROOT / "skills/phd-analysis/scripts/apa_stats.py",  # run with PHDKIT_DISABLE_DOCX=1
     "lint-nocamel": ROOT / "skills/phd-language/scripts/text_lint.py",  # run with PHDKIT_DISABLE_CAMEL=1
@@ -61,6 +62,7 @@ NS = FX / "natural"
 OFF = ["--fixtures", LF]  # offline replay of synthetic OpenAlex/Crossref responses
 LR, LL = TMP / "lit_records.csv", TMP / "lit_log.csv"
 V6, RX = FX / "v160", FX / "refx"
+AL181 = FX / "al181"
 # stateful dossier fixtures (asreview-import / paperqa-import write into the folder): work on copies
 for _src, _dst in ((V6 / "asr_base", "asr_real"), (V6 / "asr_base", "asr1"), (V6 / "asr_rule", "asr2"), (V6 / "asr_base", "asr3"),
                    (FX / "dossier_ready", "pqa"), (V6 / "asr_base", "aa_dup"), (V6 / "asr_base", "aa_ft"),
@@ -1061,6 +1063,27 @@ CASES = [
     ("stats: without --docx the text output is unchanged (no Word line)", "stats",
      [D / "main.csv", "ttest", "--dv", "بعدي", "--group", "الجنس"], 0,
      [r"t\(57\.91\) = -3\.19", r"أنثى: n = 27, M = 52\.59, SD = 6\.91"], [r"Word:", r"\.docx"]),
+    # ---------------- 1.8.1: a live conversation of 2026-12-12 (AL-xx)
+    ("AL-01 refs exist: an indexed work whose printed DOI is not registered is VERIFIED, and the link is reported broken", "rex",
+     ["--fixtures", AL181 / "live", AL181 / "refs.txt", "--out", TMP / "y1.csv"], 0,
+     [r"\[1\] VERIFIED — Semantic Scholar \(DOI\)", r"DOI link \(cited DOI\): DOES NOT WORK — https://doi\.org/10\.14686/buefad\.559990",
+      r"BROKEN DOI LINK: reference\(s\) 1", r"DOI link \(cited DOI\): works — https://doi\.org/10\.1177/001316446002000104"],
+     [r"BROKEN DOI LINK: reference\(s\) 1, 2"]),
+    ("AL-01 refs exist: the index DOI of a title match is checked too", "rex",
+     ["--fixtures", AL181 / "syn", AL181 / "syn.txt", "--out", TMP / "y1s.csv"], 0,
+     [r"\[2\] VERIFIED", r"DOI link \(index DOI\): DOES NOT WORK — https://doi\.org/10\.5555/kit\.dead", r"BROKEN DOI LINK: reference\(s\) 2"], []),
+    ("AL-01 refs exist: doi.org unreachable → 'not checked', never 'works' or 'broken', verdict kept", "rex",
+     ["--fixtures", AL181 / "down", AL181 / "down.txt", "--out", TMP / "y1d.csv"], 0,
+     [r"\[1\] VERIFIED", r"not checked \(doi\.org did not answer\)", r"DOI LINK NOT CHECKED: reference\(s\) 1"],
+     [r"DOES NOT WORK", r": works —"]),
+    ("AL-02 refs exist: a Crossref correction notice is reported", "rex",
+     ["--fixtures", AL181 / "syn", AL181 / "syn.txt", "--out", TMP / "y2.csv"], 0,
+     [r"CORRECTION / NOTICE in Crossref: correction: 10\.5555/kit\.corr\.erratum"], []),
+    ("AL-02 literature: a reference is checked before it is offered (link, what was read, correction)", "skill-text",
+     ["literature"], 0, [r"AL-02 OK"], [r"FAIL"]),
+    ("AL-03 haste: caveats, second source and no «copy as is»", "skill-text", ["haste"], 0, [r"AL-03 OK"], [r"FAIL"]),
+    ("AL-04 Arabic address: no form that reads as feminine in the kit's instructions", "skill-text", ["address"], 0,
+     [r"AL-04 OK"], [r"FAIL"]),
     # ---------------- 1.8.0 independent validation (AK-xx)
     ("AK-01 status: «incomplete» and «not done» are not read as done → stage 2", "status", [ST / "ak01_en"], 0,
      [r"المرحلة 2 من 8"], [r"المرحلة 4 من 8", r"الأدبيات: منجز"]),

@@ -1,0 +1,6 @@
+{
+ "https://doi.org/api/handles/10.5555/kit.corr": "h.json",
+ "https://api.crossref.org/works/10.5555/kit.corr": "c1.json",
+ "https://api.crossref.org/works?query.bibliographic=Synthetic+survey+of+assessment+habits+among+teachers&rows=5&select=DOI,title,author,issued,published-print,published-online,container-title,type,updated-by,update-to": "c2.json",
+ "https://doi.org/api/handles/10.5555/kit.dead": null
+}

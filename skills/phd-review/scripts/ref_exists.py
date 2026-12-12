@@ -27,10 +27,15 @@ Arabic references: the international indexes cover Arabic journals poorly. An Ar
 not found is reported as "not found in international indexes; check دار المنظومة / المنهل / معرفة /
 the journal site", and is never called suspicious.
 
+DOI link: separate from the verdict. A work can be listed by an index while the DOI printed for it was never
+registered (the doi.org link gives 404). Each cited DOI, and each different DOI an index gives, is asked at
+doi.org (handle API): "works" (registered; the landing page itself is not opened) · "does not resolve" ·
+"not checked" (doi.org did not answer). Correction and concern notices are read from Crossref records only.
+
 The script never edits the reference list (R1). Every suggested correction is labelled with the
 index it came from, and must be checked against the source itself before it is used.
 
-Network: api.crossref.org, api.openalex.org, api.semanticscholar.org. Global options go BEFORE
+Network: api.crossref.org, api.openalex.org, api.semanticscholar.org, doi.org. Global options go BEFORE
 the file name: --mailto (polite pool), --s2-key (or SEMANTIC_SCHOLAR_API_KEY), --fixtures DIR
 (offline replay), --save-fixtures DIR (keep every response for audit).
 
@@ -61,11 +66,13 @@ import reference_audit as ra  # noqa: E402  (reference-list parsing)
 import lit_search as ls  # noqa: E402  (HTTP client, polite pool, fixtures, retraction rule)
 import bib_tools as bt  # noqa: E402  (.bib/.ris parsing and normalisation)
 
-VERSION = "1.8.0"
+VERSION = "1.8.1"
 TITLE_MIN = 0.90          # title similarity needed to call a candidate the same work
 TITLE_NEAR = 0.75         # a near title with agreeing author and year -> METADATA_MISMATCH (title)
 AUTHOR_OVERLAP_MIN = 0.60  # RefChecker: < 60% of cited authors found = suspicious (3+ cited authors)
 S2 = "https://api.semanticscholar.org/graph/v1"
+HANDLES = "https://doi.org/api/handles"
+NOTICE_RX = re.compile(r"correct|errat|corrigend|concern|addend|clarif", re.I)
 S2_FIELDS = "title,year,authors,venue,externalIds"
 CR_SELECT = "DOI,title,author,issued,published-print,published-online,container-title,type,updated-by,update-to"
 OA_SELECT = "id,doi,display_name,publication_year,authorships,primary_location,is_retracted"
@@ -94,7 +101,7 @@ def find_doi(ref):
 ARABIC_HINT = "not found in international indexes; check دار المنظومة / المنهل / معرفة / the journal site"
 OUT_COLS = ["ref_no", "entry", "verdict", "matched_source", "mismatched_fields", "details", "suggested_fix",
             "retracted", "sources_searched", "queries", "arabic", "cited_doi", "cited_title", "cited_first_author",
-            "cited_year", "manual_check"]
+            "cited_year", "manual_check", "doi_link", "index_doi", "index_doi_link", "correction_notices"]
 
 
 # ---------------------------------------------------------------- reading the reference list
@@ -212,7 +219,9 @@ def clean(s):
 
 def from_crossref(m):
     retr, notice = ls.retraction_flags(m)
-    return {"source": "Crossref", "doi": bt.norm_doi(m.get("DOI", "")), "title": clean((m.get("title") or [""])[0]),
+    notes = [f"{u.get('type')}: {u.get('DOI') or 'no DOI'}" for u in (m.get("updated-by") or [])
+             if NOTICE_RX.search(u.get("type", ""))]
+    return {"source": "Crossref", "notices": "; ".join(dict.fromkeys(notes)), "doi": bt.norm_doi(m.get("DOI", "")), "title": clean((m.get("title") or [""])[0]),
             "authors": [a.get("family") or a.get("name") or "" for a in (m.get("author") or [])],
             "year": cr_year(m), "venue": clean((m.get("container-title") or [""])[0]), "retracted": retr, "notice": notice}
 
@@ -327,6 +336,19 @@ class Checker:
     def __init__(self, fx, s2_key=None):
         self.fx, self.s2h = fx, ({"x-api-key": s2_key} if s2_key else None)
 
+    def doi_link(self, doi):
+        """Does https://doi.org/<doi> lead anywhere? Independent of whether any index lists the work (AL-01)."""
+        url = f"{HANDLES}/{urllib.parse.quote(doi, safe='/')}"
+        if self.fx.fixtures and url not in self.fx.index:
+            return "not checked"  # a replay saved before the link check existed
+        try:
+            data = self.fx.get(url, anonymous=True)
+        except ls.Unreachable:
+            return "not checked"
+        if data is None:  # HTTP 404: the handle does not exist
+            return "does not resolve"
+        return {1: "works", 100: "does not resolve", 200: "does not resolve"}.get(data.get("responseCode"), "not checked")
+
     def doi_lookup(self, doi, log):
         q = urllib.parse.quote(doi, safe="/")
         for name, call in (("Crossref", lambda: self.fx.get(f"{ls.CROSSREF}/works/{q}")),
@@ -427,6 +449,8 @@ def check(ref, ck):
     row.update(ref_no=ref["ref_no"], entry=ref["entry"], arabic="yes" if arabic else "no", cited_doi=ref["doi"],
                cited_title=ref["title"][:150], cited_first_author=(ref["authors"] or [""])[0], cited_year=ref["year"])
     rec, via, wrong = None, "", None
+    cited_link = ck.doi_link(ref["doi"]) if ref["doi"] else ""
+    row["doi_link"] = cited_link
     if ref["doi"]:
         rec = ck.doi_lookup(ref["doi"], log)
         via = "DOI"
@@ -491,11 +515,20 @@ def check(ref, ck):
             if unreachable and set(unreachable) - set(answered):
                 det += f" (not checked in {', '.join(sorted(set(unreachable) - set(answered)))}: UNREACHABLE)"
             if ref["doi"]:
-                det = ("DOI does not resolve in " + (", ".join(doi_answered) or "any index reached")
+                head = {"does not resolve": "DOI does not resolve at doi.org and has no record in ",
+                        "works": "the DOI link works at doi.org (open it) but there is no record of it in ",
+                        "not checked": "no record of the DOI (link not checked at doi.org) in "}[cited_link]
+                det = (head + (", ".join(doi_answered) or "any index reached")
                        + (f" ({', '.join(doi_down)}: UNREACHABLE)" if doi_down else "") + "; " + det)
             row.update(verdict="NOT_FOUND", details=det)
         return row
 
+    index_link = ""
+    if rec["doi"] and rec["doi"] != bt.norm_doi(ref["doi"]):
+        index_link = ck.doi_link(rec["doi"])
+        row.update(index_doi=rec["doi"], index_doi_link=index_link)
+    row["correction_notices"] = (rec.get("notices") or "none recorded in Crossref") if rec["source"] == "Crossref" \
+        else f"not checked (the record is from {rec['source']})"
     if via == "DOI" and not comparable(ref, rec):
         # an Arabic entry whose DOI record is in English (or the reverse): only the year could be compared, which
         # proves nothing. Never VERIFIED, and never a suggestion taken from that record (AC-01)
@@ -512,14 +545,26 @@ def check(ref, ck):
     probs = compare(ref, rec)
     if via != "DOI" and ref["doi"]:
         probs = [x for x in probs if x[0] != "DOI"]
-        probs.append(("DOI", (wrong_txt if wrong else f"cited DOI {ref['doi']} does not resolve")
-                      + (f"; index DOI of the cited work {rec['doi']}" if rec["doi"] else "")))
+        same = rec["doi"] == bt.norm_doi(ref["doi"])
+        if wrong:
+            said = wrong_txt
+        elif cited_link == "does not resolve":
+            said = f"cited DOI {ref['doi']} does not resolve"
+        elif same:
+            said = ""  # the indexed DOI is the cited one and nothing shows it is broken
+        elif cited_link == "works":
+            said = f"cited DOI {ref['doi']} resolves at doi.org but the indexes asked hold no record of it"
+        else:
+            said = f"no record of the cited DOI {ref['doi']} in the indexes asked (link not checked at doi.org)"
+        if said:
+            probs.append(("DOI", said + (f"; index DOI of the cited work {rec['doi']}" if rec["doi"] else "")))
     fields = list(dict.fromkeys(f for f, _ in probs))
     row["matched_source"] = f"{rec['source']} ({'DOI' if via == 'DOI' else via + ' search'})"
     row["retracted"] = "yes" if rec.get("retracted") else "no"
     if probs:
         row.update(verdict="METADATA_MISMATCH", mismatched_fields=", ".join(fields),
-                   details="; ".join(d for _, d in probs), suggested_fix=suggestion(rec, fields))
+                   details="; ".join(d for _, d in probs),
+                   suggested_fix=suggestion(dict(rec, doi="") if index_link == "does not resolve" else rec, fields))
     else:
         row.update(verdict="VERIFIED", details=f"matched in {rec['source']}" + (f" (DOI {rec['doi']})" if rec["doi"] else ""))
         if other_script(ref["title"], rec["title"]):
@@ -528,6 +573,22 @@ def check(ref, ck):
     if rec.get("retracted"):
         row["details"] += "; RETRACTED or withdrawn: exclude, or cite only as retracted with the notice"
     return row
+
+
+def link_lines(r):
+    """What the student must know about the link and notices, whatever the verdict (AL-01, AL-02)."""
+    out = []
+    for doi, state, label in ((r["cited_doi"], r["doi_link"], "cited DOI"), (r["index_doi"], r["index_doi_link"], "index DOI")):
+        if state == "works":
+            out.append(f"DOI link ({label}): works — https://doi.org/{doi}")
+        elif state == "does not resolve":
+            out.append(f"DOI link ({label}): DOES NOT WORK — https://doi.org/{doi} is not registered at doi.org, even if "
+                       "it is printed in the PDF or listed by an index. Say so with the reference; do not give it as a link")
+        elif state:
+            out.append(f"DOI link ({label}): not checked (doi.org did not answer) — open https://doi.org/{doi} yourself")
+    if r["correction_notices"] and not r["correction_notices"].startswith(("none", "not checked")):
+        out.append(f"CORRECTION / NOTICE in Crossref: {r['correction_notices']} — read it before citing")
+    return out
 
 
 def main():
@@ -570,6 +631,8 @@ def main():
                 print(f"      Searched: {r['queries'][:300]}")
         elif r["retracted"] == "yes":
             print(f"      {r['details']}")
+        for line in link_lines(r):
+            print("      " + line)
     with open(a.out, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=OUT_COLS)
         w.writeheader()
@@ -578,6 +641,10 @@ def main():
     retr = [r["ref_no"] for r in rows if r["retracted"] == "yes"]
     if retr:
         print(f"RETRACTED: reference(s) {', '.join(retr)}")
+    for state, label in (("does not resolve", "BROKEN DOI LINK"), ("not checked", "DOI LINK NOT CHECKED")):
+        nums = [r["ref_no"] for r in rows if state in (r["doi_link"], r["index_doi_link"])]
+        if nums:
+            print(f"{label}: reference(s) {', '.join(nums)}")
     print(f"Written: {a.out}  (the reference list itself was not changed)")
     print("A NOT_FOUND entry is 'not found', never 'fabricated': confirm it from the source (library record, "
           "journal site, the PDF) and write where in manual_check.")

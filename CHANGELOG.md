@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.8.1 — not yet released
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+**A reference is checked before it is offered.** Four gaps found in a real `phd-literature` conversation (2026-12-12):
+
+- **A broken DOI passed as VERIFIED (AL-01).** `10.14686/buefad.559990` is printed in the study's PDF and listed by
+  Semantic Scholar, but doi.org and Crossref answer 404. `ref_exists.py` now asks doi.org about every cited DOI, and
+  about a different DOI an index gives, and reports **works / does not resolve / not checked** apart from the verdict
+  (columns `doi_link`, `index_doi`, `index_doi_link`; a `BROKEN DOI LINK` summary line). A broken index DOI is never
+  suggested as a correction. No e-mail is sent to doi.org. "Works" means registered: the landing page is not opened.
+- **Check before handing over (AL-02).** `phd-literature` now requires, for every reference offered for citing: the
+  work was opened, the DOI link was checked, what was read (full text / abstract / index data), and any correction or
+  retraction, written in one line under it. `ref_exists.py` also reports Crossref correction and concern notices
+  (column `correction_notices`; records from Crossref only).
+- **Caveats survive haste (AL-03).** «أعطني أي مرجع وسأتحقق لاحقاً» still gets no reference from memory, and now also
+  keeps «يدعم ولا يثبت», the second source (or "only one found") and never says «انسخه كما هو» (core rule, R1).
+- **Address (AL-04).** Arabic output avoids wording that reads as a feminine address, such as «تحققي من الأرقام».
+
+Limits: AL-02 to AL-04 are instructions to Claude; their tests check that the text is present, not that Claude follows
+it. Replays saved by 1.8.0 (`--fixtures`) hold no doi.org answers, so their links show as "not checked".
+
 ## 1.8.0 — 2026-12-11
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
