@@ -79,6 +79,31 @@ OA_SELECT = "id,doi,display_name,publication_year,authorships,primary_location,i
 DOI_RX = re.compile(r"\b(10\.\d{4,9}/[^\s\"]+)", re.I)
 
 
+def clean_doi(d):
+    """Remove what is written around a DOI and is not part of it: LaTeX escapes, a Markdown link or bold, a
+    database tag such as [doi], a «doi:» prefix (AL-05)."""
+    d = re.sub(r"\{?\\([_%&#$])\}?", r"\1", (d or "").strip())
+    d = re.sub(r"^doi\s*[: ]\s*(?=10\.)", "", d, flags=re.I)
+    d = d.split("](")[0]
+    d = re.sub(r"\s*\[doi\]$", "", d, flags=re.I)
+    return re.sub(r"(?:\*+|__+|&gt;?|&lt;?|[。…])+$", "", d).rstrip(".,;:،؛")
+
+
+def doi_variants(d):
+    """Shorter readings tried only when doi.org does not know the DOI as written: URL tails and publisher suffixes."""
+    out = []
+    for rx in (r"[?&](?:download|utm_\w+|journalCode|cookieSet|role|src|via)=.*$", r"/(?:full|abstract|pdf|epdf|meta)/?$",
+               r"\.pdf$", r"_+$"):
+        v = re.sub(rx, "", d, flags=re.I)
+        if v != d and v not in out:
+            out.append(v)
+    return out
+
+
+def doi_url(d):
+    return "https://doi.org/" + urllib.parse.quote(d, safe="/():;,@!$&'*+=-._~")
+
+
 def find_doi(ref):
     """DOI in a free-text entry: %2F-encoded links decoded, trailing punctuation (incl. «،») and an unbalanced
     closing bracket removed; SICI DOIs with <...> kept (AA-04)."""
@@ -86,7 +111,7 @@ def find_doi(ref):
     m = DOI_RX.search(re.sub(r"</?(?:i|b|em|span)[^>]*>", "", text))
     if not m:
         return ""
-    d = m.group(1)
+    d = clean_doi(m.group(1))
     while True:
         d0 = d
         d = d.rstrip(".,;:،؛'’”»")
@@ -97,7 +122,7 @@ def find_doi(ref):
         if d.endswith(">") and d.count("<") < d.count(">"):
             d = d[:-1]
         if d == d0:
-            return d
+            return clean_doi(d)
 ARABIC_HINT = "not found in international indexes; check دار المنظومة / المنهل / معرفة / the journal site"
 OUT_COLS = ["ref_no", "entry", "verdict", "matched_source", "mismatched_fields", "details", "suggested_fix",
             "retracted", "sources_searched", "queries", "arabic", "cited_doi", "cited_title", "cited_first_author",
@@ -130,6 +155,12 @@ def title_from_free(ref):
         return t.strip(" .،,")
     parts = [p.strip() for p in re.split(r"(?<=[^A-Z\s])\.\s+", body) if p.strip()]
     return parts[1].strip(" .،,") if len(parts) > 1 else body.strip(" .،,")
+
+
+def only_link(ref):
+    """An entry that holds nothing but a DOI or a link: there is no title to compare."""
+    rest = DOI_RX.sub("", re.sub(r"https?://\S+", "", strip_number(ref)))
+    return len(re.findall(r"[^\W\d_]{3,}", re.sub(r"(?i)\bdoi\b", "", rest))) == 0
 
 
 def authors_from_free(ref):
@@ -185,7 +216,7 @@ def read_entries(path):
             au = [delatex(bt.surname(x)) for x in bt.split_authors(f.get("author", "") or f.get("editor", ""))]
             title = delatex(f.get("title", "")).strip()
             out.append({"ref_no": str(i), "entry": f"@{e['type']}{{{e.get('key', '')}}} {title[:90]}",
-                        "doi": bt.norm_doi(f.get("doi", "")), "title": title, "authors": [a.strip("{} ") for a in au if a],
+                        "doi": bt.norm_doi(clean_doi(f.get("doi", ""))), "title": title, "authors": [a.strip("{} ") for a in au if a],
                         "year": year_of(f.get("year", "")), "venue": delatex(f.get("journal") or f.get("booktitle") or "")})
         return out
     if ext not in (".docx", ".txt", ".md"):
@@ -199,6 +230,10 @@ def read_entries(path):
     for i, ref in enumerate(refs, 1):
         d = find_doi(ref)
         pr = ra.parse_ref(strip_number(ref))
+        if only_link(ref):
+            out.append({"ref_no": str(i), "entry": ref[:120], "doi": bt.norm_doi(d) if d else "", "title": "",
+                        "authors": [], "year": "", "venue": ""})
+            continue
         out.append({"ref_no": str(i), "entry": ref[:120], "doi": bt.norm_doi(d) if d else "",
                     "title": title_from_free(ref), "authors": authors_from_free(ref) or ([pr["author"]] if pr["author"] else []),
                     "year": (year_of(pr["year"]) or year_of(re.search(r"\(([^)]*)\)", ref).group(1) if re.search(r"\(([^)]*)\)", ref) else ""))
@@ -345,9 +380,8 @@ class Checker:
             data = self.fx.get(url, anonymous=True)
         except ls.Unreachable:
             return "not checked"
-        if data is None:  # HTTP 404: the handle does not exist
-            return "does not resolve"
-        return {1: "works", 100: "does not resolve", 200: "does not resolve"}.get(data.get("responseCode"), "not checked")
+        code = 100 if data is None else data.get("responseCode")  # HTTP 404: the handle does not exist
+        return {1: "works", 100: "does not resolve", 200: "does not resolve"}.get(code, "not checked")
 
     def doi_lookup(self, doi, log):
         q = urllib.parse.quote(doi, safe="/")
@@ -443,13 +477,30 @@ def other_work(ref, rec):
     return author_off or year_off
 
 
+def retracted_of(rec):
+    """Semantic Scholar holds no retraction data, so its silence is not a «no» (AL-06)."""
+    if rec.get("retracted"):
+        return "yes"
+    return "not checked" if rec["source"] == "Semantic Scholar" else "no"
+
+
 def check(ref, ck):
     log, row = [], {c: "" for c in OUT_COLS}
     arabic = bt.is_arabic(ref["title"]) or bt.is_arabic(" ".join(ref["authors"]))
     row.update(ref_no=ref["ref_no"], entry=ref["entry"], arabic="yes" if arabic else "no", cited_doi=ref["doi"],
                cited_title=ref["title"][:150], cited_first_author=(ref["authors"] or [""])[0], cited_year=ref["year"])
-    rec, via, wrong = None, "", None
+    rec, via, wrong, read_as = None, "", None, ""
     cited_link = ck.doi_link(ref["doi"]) if ref["doi"] else ""
+    if cited_link == "does not resolve":
+        for v in doi_variants(ref["doi"]):
+            if ck.doi_link(v) == "works":
+                read_as = f"DOI read as {v}: the text after it («{ref['doi'][len(v):]}») is not part of the DOI"
+                ref, cited_link = dict(ref, doi=v), "works"
+                row["cited_doi"] = v
+                break
+        else:
+            if ref["doi"].endswith(("-", "/")):  # split by a line wrap in a PDF: not evidence of a broken link
+                cited_link = "cut off"
     row["doi_link"] = cited_link
     if ref["doi"]:
         rec = ck.doi_lookup(ref["doi"], log)
@@ -490,11 +541,13 @@ def check(ref, ck):
         wrong_txt = (f"the cited DOI {ref['doi']} belongs to a different work: «{wrong['title'][:90]}» "
                      f"({(wrong['authors'] or ['?'])[0]}, {wrong['year'] or 'n.d.'}) in {wrong['source']}")
     if rec is None and wrong:
+        if wrong.get("retracted"):
+            wrong_txt += "; that work is RETRACTED or withdrawn"
         det = wrong_txt + "; the cited title was not found in " + ", ".join(answered or ["any index"])
         if unreachable:
             det += f" ({', '.join(unreachable)}: UNREACHABLE, so this search is incomplete)"
         row.update(verdict="METADATA_MISMATCH", mismatched_fields="DOI", details=det,
-                   matched_source=f"{wrong['source']} (DOI)", retracted="no",
+                   matched_source=f"{wrong['source']} (DOI)", retracted=retracted_of(wrong),
                    suggested_fix="find the correct DOI from the work you actually read (journal site, the PDF); "
                                  "do not change the rest of the reference to match the DOI's work")
         return row
@@ -516,6 +569,7 @@ def check(ref, ck):
                 det += f" (not checked in {', '.join(sorted(set(unreachable) - set(answered)))}: UNREACHABLE)"
             if ref["doi"]:
                 head = {"does not resolve": "DOI does not resolve at doi.org and has no record in ",
+                        "cut off": "the DOI looks cut off in the entry (copy it again); no record of what was read in ",
                         "works": "the DOI link works at doi.org (open it) but there is no record of it in ",
                         "not checked": "no record of the DOI (link not checked at doi.org) in "}[cited_link]
                 det = (head + (", ".join(doi_answered) or "any index reached")
@@ -529,12 +583,18 @@ def check(ref, ck):
         row.update(index_doi=rec["doi"], index_doi_link=index_link)
     row["correction_notices"] = (rec.get("notices") or "none recorded in Crossref") if rec["source"] == "Crossref" \
         else f"not checked (the record is from {rec['source']})"
+    if via == "DOI" and not (ref["title"] or ref["authors"] or ref["year"]):
+        row.update(verdict="UNCONFIRMED", matched_source=f"{rec['source']} (DOI)", retracted=retracted_of(rec),
+                   details=(f"the entry holds only a DOI; it belongs to «{rec['title'][:90]}» ({(rec['authors'] or ['?'])[0]}, "
+                            f"{rec['year'] or 'n.d.'}). Give the full reference (authors, year, title) to have it compared"
+                            + ("; RETRACTED or withdrawn" if rec.get("retracted") else "")))
+        return row
     if via == "DOI" and not comparable(ref, rec):
         # an Arabic entry whose DOI record is in English (or the reverse): only the year could be compared, which
         # proves nothing. Never VERIFIED, and never a suggestion taken from that record (AC-01)
         yr = "" if not (ref["year"] and rec["year"]) else (
             "; the years agree" if year_agrees(ref, rec) else f"; the years differ (cited {ref['year']}, record {rec['year']})")
-        row.update(verdict="UNCONFIRMED", matched_source=f"{rec['source']} (DOI)", retracted="yes" if rec.get("retracted") else "no",
+        row.update(verdict="UNCONFIRMED", matched_source=f"{rec['source']} (DOI)", retracted=retracted_of(rec),
                    details=(f"the DOI resolves to «{rec['title'][:90]}» ({(rec['authors'] or ['?'])[0]}, {rec['year'] or 'n.d.'}); "
                             "its title and authors are in another script, so they cannot be compared automatically" + yr
                             + ". Open the DOI and confirm it is the work you cited"),
@@ -550,6 +610,8 @@ def check(ref, ck):
             said = wrong_txt
         elif cited_link == "does not resolve":
             said = f"cited DOI {ref['doi']} does not resolve"
+        elif cited_link == "cut off":
+            said = f"cited DOI {ref['doi']} looks cut off (copy it again)"
         elif same:
             said = ""  # the indexed DOI is the cited one and nothing shows it is broken
         elif cited_link == "works":
@@ -560,7 +622,7 @@ def check(ref, ck):
             probs.append(("DOI", said + (f"; index DOI of the cited work {rec['doi']}" if rec["doi"] else "")))
     fields = list(dict.fromkeys(f for f, _ in probs))
     row["matched_source"] = f"{rec['source']} ({'DOI' if via == 'DOI' else via + ' search'})"
-    row["retracted"] = "yes" if rec.get("retracted") else "no"
+    row["retracted"] = retracted_of(rec)
     if probs:
         row.update(verdict="METADATA_MISMATCH", mismatched_fields=", ".join(fields),
                    details="; ".join(d for _, d in probs),
@@ -570,6 +632,8 @@ def check(ref, ck):
         if other_script(ref["title"], rec["title"]):
             row["details"] += (f"; the index gives the title in another language («{rec['title'][:80]}»): matched by DOI, "
                                "first author and year — confirm the title on the journal site")
+    if read_as:
+        row["details"] += "; " + read_as
     if rec.get("retracted"):
         row["details"] += "; RETRACTED or withdrawn: exclude, or cite only as retracted with the notice"
     return row
@@ -580,14 +644,22 @@ def link_lines(r):
     out = []
     for doi, state, label in ((r["cited_doi"], r["doi_link"], "cited DOI"), (r["index_doi"], r["index_doi_link"], "index DOI")):
         if state == "works":
-            out.append(f"DOI link ({label}): works — https://doi.org/{doi}")
+            out.append(f"DOI link ({label}): works — {doi_url(doi)}")
         elif state == "does not resolve":
-            out.append(f"DOI link ({label}): DOES NOT WORK — https://doi.org/{doi} is not registered at doi.org, even if "
-                       "it is printed in the PDF or listed by an index. Say so with the reference; do not give it as a link")
+            out.append(f"DOI link ({label}): DOES NOT WORK — {doi_url(doi)} is not registered at doi.org, even if "
+                       "it is printed in the PDF or listed by an index (check that this is the whole DOI). "
+                       "Say so with the reference; do not give it as a link")
+        elif state == "cut off":
+            out.append(f"DOI link ({label}): could not read the DOI — «{doi}» looks cut off; copy it again")
         elif state:
-            out.append(f"DOI link ({label}): not checked (doi.org did not answer) — open https://doi.org/{doi} yourself")
-    if r["correction_notices"] and not r["correction_notices"].startswith(("none", "not checked")):
-        out.append(f"CORRECTION / NOTICE in Crossref: {r['correction_notices']} — read it before citing")
+            out.append(f"DOI link ({label}): not checked (no usable answer from doi.org in this run) — open {doi_url(doi)} yourself")
+    notes = r["correction_notices"]
+    if notes.startswith(("none", "not checked")):
+        out.append(f"Corrections: {notes}")
+    elif notes:
+        out.append(f"CORRECTION / NOTICE in Crossref: {notes} — read it before citing")
+    if r["retracted"] == "not checked":
+        out.append("Retraction: not checked (Semantic Scholar holds no retraction data)")
     return out
 
 

@@ -1,0 +1,15 @@
+{
+ "https://doi.org/api/handles/10.5555/kit_a": "ok.json",
+ "https://doi.org/api/handles/10.5555/kit%3Csici%3E2-%23": "ok.json",
+ "https://doi.org/api/handles/10.5555/kit.gone": "ok.json",
+ "https://doi.org/api/handles/10.5555/kit_a%3Fdownload%3Dtrue": null,
+ "https://doi.org/api/handles/10.5555/kit_a/full": null,
+ "https://doi.org/api/handles/10.5555/s41586-020-": null,
+ "https://api.crossref.org/works/10.5555/kit_a": "a.json",
+ "https://api.crossref.org/works/10.5555/kit%3Csici%3E2-%23": "s.json",
+ "https://api.crossref.org/works/10.5555/kit.gone": "g.json",
+ "https://api.crossref.org/works/10.5555/s41586-020-": null,
+ "https://api.openalex.org/works/doi:10.5555/s41586-020-?select=id,doi,display_name,publication_year,authorships,primary_location,is_retracted": null,
+ "https://api.semanticscholar.org/graph/v1/paper/DOI:10.5555/s41586-020-?fields=title,year,authors,venue,externalIds": null,
+ "https://api.crossref.org/works?query.bibliographic=Synthetic+study+of+feedback+in+rural+classrooms&rows=5&select=DOI,title,author,issued,published-print,published-online,container-title,type,updated-by,update-to": "q.json"
+}

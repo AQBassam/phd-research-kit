@@ -19,6 +19,16 @@ Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassam
   keeps «يدعم ولا يثبت», the second source (or "only one found") and never says «انسخه كما هو» (core rule, R1).
 - **Address (AL-04).** Arabic output avoids wording that reads as a feminine address, such as «تحققي من الأرقام».
 
+From the independent validation:
+- **AL-05** valid DOIs are no longer called broken because of how they are written (LaTeX `\_`, Markdown links and
+  bold, `[doi]`, `?download=true`, `/full`, `.pdf`); a DOI split by a line wrap is "could not read". Printed doi.org
+  links are percent-encoded.
+- **AL-06** "corrections not checked" and "retraction not checked" (Semantic Scholar holds no retraction data) are
+  printed, not left silent.
+- **AL-07** an entry that is only a DOI is UNCONFIRMED, and a retracted work behind a wrong DOI stays flagged.
+- The skill also covers: references without a DOI, publisher errors after the redirect, "no second study" only after
+  searching for one, and `--mailto` left out unless given.
+
 Limits: AL-02 to AL-04 are instructions to Claude; their tests check that the text is present, not that Claude follows
 it. Replays saved by 1.8.0 (`--fixtures`) hold no doi.org answers, so their links show as "not checked".
 

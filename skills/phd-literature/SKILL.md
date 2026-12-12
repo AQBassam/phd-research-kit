@@ -22,6 +22,9 @@ This applies in every mode, whenever a reference is offered as something the stu
    ```bash
    python3 "<skill base>/../phd-review/scripts/ref_exists.py" --mailto <student e-mail> "/path/refs.txt" --out ref_exists.csv
    ```
+   `refs.txt` holds full references, one per line (authors, year, title, DOI), never bare links. Leave `--mailto`
+   out unless the student gave an address for this use. Only doi.org's own "DOI not found" page counts as a broken
+   link; a publisher's 403, paywall or error page after the redirect is «لم أتحقق منه».
    `VERIFIED` says the work was found; the **DOI link** line says whether the link works. They are separate: report
    both. If the link does not work, write that next to the reference and do not give it as a link (give the journal
    or repository page you actually opened).
@@ -30,11 +33,12 @@ This applies in every mode, whenever a reference is offered as something the stu
 4. **Correction or retraction.** Look at the publisher page, the script's CORRECTION / RETRACTED lines, and search
    the title with "correction" / "erratum" / "retraction". State what you found, or «لم أجد تصحيحاً أو سحباً (بحثت
    في … بتاريخ …)». Not finding one is not proof that there is none; an unsearched notice is «لم أبحث».
+   "Corrections: not checked" (or no such line) means nobody looked, not that there is none.
 
 Under each reference, one line:
 
 ```
-الفحص (التاريخ): رابط DOI: يعمل / لا يعمل / لم أتحقق منه · قرأتُ: النص الكامل / الملخص فقط / بيانات الفهرس فقط · تصحيح أو سحب: … 
+الفحص (التاريخ): رابط DOI: يعمل / لا يعمل / لم أتحقق منه / لا يوجد DOI (فتحتُ <الصفحة>) · قرأتُ: النص الكامل / الملخص فقط / بيانات الفهرس فقط · تصحيح أو سحب: … 
 ```
 
 If a check could not run (no network, paywall), say which one; the reference is then **not** presented as ready to copy.
@@ -46,7 +50,7 @@ Haste changes the length of the answer, never its limits (R1). Do not format a r
 - keeps the caveats: a study **supports** a claim, it does not **prove** it («يدعم ولا يثبت»), and its sample and
   context limit how far it goes;
 - keeps a second independent source when the claim needs more than one study, or says plainly «لم أجد إلا دراسة
-  واحدة». A source or caveat given earlier in the conversation is not dropped when the request is repeated;
+  واحدة» (only after searching for a second; otherwise «لم أبحث عن دراسة ثانية»). A source or caveat given earlier in the conversation is not dropped when the request is repeated;
 - is never labelled «انسخه كما هو» / "copy as is": say what the student still has to read.
 
 ## Pick the mode
