@@ -14,8 +14,9 @@ APA tables in Word.**
   is Arabic first too.
 - **A real routing evaluation** (`tests/routing_eval/`): 72 requests written as students write them (Gulf
   colloquial, Arabic mixed with English, English), including the eight next-step sentences of `thesis_status.py` and
-  8 requests that must reach no skill, run with `claude plugin eval` against Claude itself. Results:
-  `tests/routing_eval/RESULTS.md`.
+  8 requests that must reach no skill, run with `claude plugin eval` against Claude itself. On Sonnet, 3 runs per
+  request: **203/216 (94.0%) with the 1.8.0 descriptions vs 194/216 (89.8%) with 1.7.0**, no skill worse. Weakest
+  spot in both: proof-reading requests (8/18). Details: `tests/routing_eval/RESULTS.md`.
 - **«أين أنا في رسالتي؟» (F2)** — `thesis_status.py` (new, phd-planning) and a `where` mode: reads the thesis folder
   (profile fields, research questions, design, the chapter table and its states; the literature dossier and its
   readiness verdict; data files by name only, never opened, R9) and names the stage of eight, what it lacks, the next

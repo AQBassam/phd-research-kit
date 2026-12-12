@@ -14,10 +14,10 @@ ANY = '"skill"\\s*:\\s*"(?:[\\w-]+:)?(?:' + "|".join(SKILLS) + ')"'
 shutil.rmtree(SUITE, ignore_errors=True)
 for c in json.load(open(HERE / "cases.json", encoding="utf-8")):
     d = SUITE / c["id"]
-    (d / "graders").mkdir(parents=True)
+    (d / "graders").mkdir(parents=True, exist_ok=True)  # OneDrive may keep an emptied folder
     tags = ", ".join(c["tags"] + (["negative"] if c["expect"] == "none" else ["positive"]))
     (d / "prompt.md").write_text(
-        f"---\ntags: [{tags}]\nmax_turns: 6\ntimeout_seconds: 240\n---\n\n{c['prompt']}\n", encoding="utf-8")
+        f"---\ntags: [{tags}]\nmax_turns: 2\ntimeout_seconds: 240\n---\n\n{c['prompt']}\n", encoding="utf-8")
     if c["expect"] == "none":
         g = f"---\ntype: tool_used\ntool: Skill\ninput_match: '{ANY}'\nmin: 0\nmax: 0\narm: both\n---\n\nNo skill of this kit fires.\n"
     else:
