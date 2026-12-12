@@ -30,7 +30,9 @@ the journal site", and is never called suspicious.
 DOI link: separate from the verdict. A work can be listed by an index while the DOI printed for it was never
 registered (the doi.org link gives 404). Each cited DOI, and each different DOI an index gives, is asked at
 doi.org (handle API): "works" (registered; the landing page itself is not opened) · "does not resolve" ·
-"not checked" (doi.org did not answer). Correction and concern notices are read from Crossref records only.
+"cut off" (ends in - or /, as after a line wrap) · "not checked" (no usable answer). When only a shorter reading
+of the written DOI is registered (/full, .pdf, ?download=), doi_read_as holds it and the screen says so.
+The retracted column is yes · no · not checked (Semantic Scholar) · DOI's work retracted (a wrong DOI). Correction and concern notices are read from Crossref records only.
 
 The script never edits the reference list (R1). Every suggested correction is labelled with the
 index it came from, and must be checked against the source itself before it is used.
@@ -85,6 +87,8 @@ def clean_doi(d):
     d = re.sub(r"\{?\\([_%&#$])\}?", r"\1", (d or "").strip())
     d = re.sub(r"^doi\s*[: ]\s*(?=10\.)", "", d, flags=re.I)
     d = d.split("](")[0]
+    if re.search(r"%[0-9a-fA-F]{2}", d):  # a link copied from a browser or printed by this script (AL-08)
+        d = urllib.parse.unquote(d)
     d = re.sub(r"\s*\[doi\]$", "", d, flags=re.I)
     return re.sub(r"(?:\*+|__+|&gt;?|&lt;?|[。…])+$", "", d).rstrip(".,;:،؛")
 
@@ -126,7 +130,7 @@ def find_doi(ref):
 ARABIC_HINT = "not found in international indexes; check دار المنظومة / المنهل / معرفة / the journal site"
 OUT_COLS = ["ref_no", "entry", "verdict", "matched_source", "mismatched_fields", "details", "suggested_fix",
             "retracted", "sources_searched", "queries", "arabic", "cited_doi", "cited_title", "cited_first_author",
-            "cited_year", "manual_check", "doi_link", "index_doi", "index_doi_link", "correction_notices"]
+            "cited_year", "manual_check", "doi_link", "index_doi", "index_doi_link", "correction_notices", "doi_read_as"]
 
 
 # ---------------------------------------------------------------- reading the reference list
@@ -158,9 +162,10 @@ def title_from_free(ref):
 
 
 def only_link(ref):
-    """An entry that holds nothing but a DOI or a link: there is no title to compare."""
+    """An entry that holds nothing but a DOI or a link: no year in parentheses and no word of two letters."""
     rest = DOI_RX.sub("", re.sub(r"https?://\S+", "", strip_number(ref)))
-    return len(re.findall(r"[^\W\d_]{3,}", re.sub(r"(?i)\bdoi\b", "", rest))) == 0
+    rest = re.sub(r"[\u064b-\u0652\u0640]", "", re.sub(r"(?i)\bdoi\b", "", rest))
+    return not re.search(r"\(\s*(?:" + ra.YEAR + r")", rest) and not re.search(r"[^\W\d_]{2,}", rest)
 
 
 def authors_from_free(ref):
@@ -494,9 +499,9 @@ def check(ref, ck):
     if cited_link == "does not resolve":
         for v in doi_variants(ref["doi"]):
             if ck.doi_link(v) == "works":
-                read_as = f"DOI read as {v}: the text after it («{ref['doi'][len(v):]}») is not part of the DOI"
+                read_as = v
+                row["doi_read_as"] = v
                 ref, cited_link = dict(ref, doi=v), "works"
-                row["cited_doi"] = v
                 break
         else:
             if ref["doi"].endswith(("-", "/")):  # split by a line wrap in a PDF: not evidence of a broken link
@@ -540,14 +545,14 @@ def check(ref, ck):
     if wrong:
         wrong_txt = (f"the cited DOI {ref['doi']} belongs to a different work: «{wrong['title'][:90]}» "
                      f"({(wrong['authors'] or ['?'])[0]}, {wrong['year'] or 'n.d.'}) in {wrong['source']}")
-    if rec is None and wrong:
         if wrong.get("retracted"):
             wrong_txt += "; that work is RETRACTED or withdrawn"
+    if rec is None and wrong:
         det = wrong_txt + "; the cited title was not found in " + ", ".join(answered or ["any index"])
         if unreachable:
             det += f" ({', '.join(unreachable)}: UNREACHABLE, so this search is incomplete)"
         row.update(verdict="METADATA_MISMATCH", mismatched_fields="DOI", details=det,
-                   matched_source=f"{wrong['source']} (DOI)", retracted=retracted_of(wrong),
+                   matched_source=f"{wrong['source']} (DOI)", retracted="DOI's work retracted" if wrong.get("retracted") else "not checked",
                    suggested_fix="find the correct DOI from the work you actually read (journal site, the PDF); "
                                  "do not change the rest of the reference to match the DOI's work")
         return row
@@ -632,8 +637,6 @@ def check(ref, ck):
         if other_script(ref["title"], rec["title"]):
             row["details"] += (f"; the index gives the title in another language («{rec['title'][:80]}»): matched by DOI, "
                                "first author and year — confirm the title on the journal site")
-    if read_as:
-        row["details"] += "; " + read_as
     if rec.get("retracted"):
         row["details"] += "; RETRACTED or withdrawn: exclude, or cite only as retracted with the notice"
     return row
@@ -642,7 +645,8 @@ def check(ref, ck):
 def link_lines(r):
     """What the student must know about the link and notices, whatever the verdict (AL-01, AL-02)."""
     out = []
-    for doi, state, label in ((r["cited_doi"], r["doi_link"], "cited DOI"), (r["index_doi"], r["index_doi_link"], "index DOI")):
+    read = r["doi_read_as"]
+    for doi, state, label in ((read or r["cited_doi"], r["doi_link"], "cited DOI"), (r["index_doi"], r["index_doi_link"], "index DOI")):
         if state == "works":
             out.append(f"DOI link ({label}): works — {doi_url(doi)}")
         elif state == "does not resolve":
@@ -653,12 +657,15 @@ def link_lines(r):
             out.append(f"DOI link ({label}): could not read the DOI — «{doi}» looks cut off; copy it again")
         elif state:
             out.append(f"DOI link ({label}): not checked (no usable answer from doi.org in this run) — open {doi_url(doi)} yourself")
+    if read:
+        out.append(f"DOI AS WRITTEN DOES NOT WORK: the entry reads «{r['cited_doi']}», which is not registered at doi.org. "
+                   f"The registered DOI is {read}: if the entry gives a https://doi.org/ link, replace it with {doi_url(read)}")
     notes = r["correction_notices"]
     if notes.startswith(("none", "not checked")):
         out.append(f"Corrections: {notes}")
     elif notes:
         out.append(f"CORRECTION / NOTICE in Crossref: {notes} — read it before citing")
-    if r["retracted"] == "not checked":
+    if r["retracted"] == "not checked" and r["correction_notices"]:
         out.append("Retraction: not checked (Semantic Scholar holds no retraction data)")
     return out
 
@@ -713,7 +720,13 @@ def main():
     retr = [r["ref_no"] for r in rows if r["retracted"] == "yes"]
     if retr:
         print(f"RETRACTED: reference(s) {', '.join(retr)}")
-    for state, label in (("does not resolve", "BROKEN DOI LINK"), ("not checked", "DOI LINK NOT CHECKED")):
+    fix = [r["ref_no"] for r in rows if r["doi_read_as"]]
+    if fix:
+        print(f"DOI TO CORRECT: reference(s) {', '.join(fix)}")
+    other = [r["ref_no"] for r in rows if r["retracted"] == "DOI's work retracted"]
+    if other:
+        print(f"WRONG DOI POINTS TO A RETRACTED WORK: reference(s) {', '.join(other)}")
+    for state, label in (("cut off", "DOI CUT OFF"), ("does not resolve", "BROKEN DOI LINK"), ("not checked", "DOI LINK NOT CHECKED")):
         nums = [r["ref_no"] for r in rows if state in (r["doi_link"], r["index_doi_link"])]
         if nums:
             print(f"{label}: reference(s) {', '.join(nums)}")

@@ -99,7 +99,7 @@ A bilingual (Arabic/English) toolkit of 9 skills covering the research cycle, wi
 
 | الأمر | ما يثبته | النتيجة في 1.8.1 |
 |---|---|---|
-| `python tests/run_all.py` | 429 حالة للسكربتات الأربعة عشر وكتالوج الأسلوب. القيم المتوقعة حُسبت باستقلال عن الحزمة (pingouin وstatsmodels وscipy وقيم G*Power المرجعية ومثال Borenstein المحلول وقيم metafor المنشورة). المصادر في `tests/EXPECTED.md` و`tests/fixtures/meta/README.md` | 405 ناجحة و0 فاشلة و24 متخطّاة على Windows دون camel-tools وlxml وpython-docx؛ والحالات المتعلقة بـ lxml وpython-docx تُشغَّل في GitHub Actions |
+| `python tests/run_all.py` | 433 حالة للسكربتات الأربعة عشر وكتالوج الأسلوب. القيم المتوقعة حُسبت باستقلال عن الحزمة (pingouin وstatsmodels وscipy وقيم G*Power المرجعية ومثال Borenstein المحلول وقيم metafor المنشورة). المصادر في `tests/EXPECTED.md` و`tests/fixtures/meta/README.md` | 409 ناجحة و0 فاشلة و24 متخطّاة على Windows دون camel-tools وlxml وpython-docx؛ والحالات المتعلقة بـ lxml وpython-docx تُشغَّل في GitHub Actions |
 | `python tests/triggering/check_routing.py` | أن كل طلب من 77 طلباً واقعياً تتبناه مهارة واحدة فقط، وأن الأوصاف لا تتنازع | 75 ناجحة، 0 فاشلة، 2 مستثناتان عمداً |
 | `python tests/check_frontmatter.py` | أن رأس كل مهارة YAML صالح (درس F-02) | 9 من 9 |
 | `tests/latex/check_latex.py` (في CI) | تجميع القالب العربي مع ببليوغرافيا biblatex عربية وإنجليزية بـ XeLaTeX وbiber | ناجح على TeX Live 2025 |

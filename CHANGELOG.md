@@ -26,6 +26,9 @@ From the independent validation:
 - **AL-06** "corrections not checked" and "retraction not checked" (Semantic Scholar holds no retraction data) are
   printed, not left silent.
 - **AL-07** an entry that is only a DOI is UNCONFIRMED, and a retracted work behind a wrong DOI stays flagged.
+- **AL-08** (second round) a DOI that works only when shortened is announced on screen and the cited text is kept
+  (`doi_read_as`); percent-encoded links are decoded; short real references are not taken for bare links; a
+  retracted work behind a wrong DOI is not attributed to the student's reference.
 - The skill also covers: references without a DOI, publisher errors after the redirect, "no second study" only after
   searching for one, and `--mailto` left out unless given.
 

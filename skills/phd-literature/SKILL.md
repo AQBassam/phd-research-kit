@@ -20,10 +20,10 @@ This applies in every mode, whenever a reference is offered as something the stu
 2. **The link works.** A DOI printed in the PDF or returned by an index may still be unregistered. Run the check, or
    open `https://doi.org/<doi>` yourself:
    ```bash
-   python3 "<skill base>/../phd-review/scripts/ref_exists.py" --mailto <student e-mail> "/path/refs.txt" --out ref_exists.csv
+   python3 "<skill base>/../phd-review/scripts/ref_exists.py" "/path/refs.txt" --out ref_exists.csv
    ```
-   `refs.txt` holds full references, one per line (authors, year, title, DOI), never bare links. Leave `--mailto`
-   out unless the student gave an address for this use. Only doi.org's own "DOI not found" page counts as a broken
+   `refs.txt` holds full references, one per line (authors, year, title, DOI), never bare links. Add `--mailto ADDRESS`
+   only if the student gave an address for this use. Only doi.org's own "DOI not found" page counts as a broken
    link; a publisher's 403, paywall or error page after the redirect is «لم أتحقق منه».
    `VERIFIED` says the work was found; the **DOI link** line says whether the link works. They are separate: report
    both. If the link does not work, write that next to the reference and do not give it as a link (give the journal
