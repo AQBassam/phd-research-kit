@@ -48,6 +48,10 @@ S = {
     "show": ROOT / "tests/show_file.py",
     "qual": ROOT / "skills/phd-analysis/scripts/qual_exchange.py",
     "meta": ROOT / "skills/phd-literature/scripts/meta_analysis.py",
+    "status": ROOT / "skills/phd-planning/scripts/thesis_status.py",
+    "docx": ROOT / "tests/check_docx.py",  # runs apa_stats.py --docx and checks the Word file (1.8.0, F1)
+    "docx-chunks": ROOT / "tests/check_docx_chunks.py",  # AK-07/AK-08 text handling in apa_docx.py
+    "stats-nodocx": ROOT / "skills/phd-analysis/scripts/apa_stats.py",  # run with PHDKIT_DISABLE_DOCX=1
     "lint-nocamel": ROOT / "skills/phd-language/scripts/text_lint.py",  # run with PHDKIT_DISABLE_CAMEL=1
 }
 TMP = Path(tempfile.mkdtemp(prefix="phdkit_tests_"))
@@ -62,7 +66,7 @@ for _src, _dst in ((V6 / "asr_base", "asr_real"), (V6 / "asr_base", "asr1"), (V6
                    (FX / "dossier_ready", "pqa"), (V6 / "asr_base", "aa_dup"), (V6 / "asr_base", "aa_ft"),
                    (V6 / "asr_base", "aa_semi"), (V6 / "pdfs", "aa_pdfs"), (FX / "dossier_ready", "aa_pq"),
                    (FX / "dossier_ready", "ab_pq"), (V6 / "asr_rule", "ab_cp"),
-                   (V6 / "asr_rule", "ac_cp")):
+                   (V6 / "asr_rule", "ac_cp"), (FX / "status" / "s5_deid", "st_save")):
     shutil.copytree(_src, TMP / _dst)
 A1, A2, A3, PQ = TMP / "asr1", TMP / "asr2", TMP / "asr3", TMP / "pqa"
 AA = FX / "aa"  # inputs behind the 1.6.0 round-1 validation findings (AA-xx)
@@ -71,10 +75,56 @@ RL = FX / "real"  # files written by the real tools (ASReview LAB 3.1, QualCoder
 RF = FX / "refi"  # official REFI-QDA Codebook.xsd (MIT) for schema validation
 HJ = FX / "hijri"  # 1.7.0 Hijri-year citations (synthetic)
 MA = FX / "meta"  # 1.7.0 meta-analysis reference data and integrity-stop fixtures
+# 1.8.0 «أين أنا؟» synthetic thesis folders, one per stage. Copied to a temporary folder, because git cannot hold
+# two of them: an empty folder (no profile) and a .sav data file (.gitignore keeps *.sav out of the repo, R9).
+# AK-CI: both are created here, so the suite passes on a fresh clone as it does locally.
+ST = Path(tempfile.mkdtemp(prefix="phdkit-status-")) / "status"
+shutil.copytree(FX / "status", ST)
+(ST / "s1_noprofile").mkdir(exist_ok=True)
+(ST / "s4_notdeid" / "data").mkdir(parents=True, exist_ok=True)
+(ST / "s4_notdeid" / "data" / "responses.sav").write_text("synthetic placeholder\n", encoding="utf-8")
+# 1.8.0 validation (AK-01, AK-02, AK-06): synthetic profiles built from s4_nodata with one field changed
+_BASE = (FX / "status" / "s4_nodata" / "thesis-profile.md").read_text(encoding="utf-8")
+def _variant(name, *pairs):
+    t = _BASE
+    for a, b in pairs:
+        assert a in t, a
+        t = t.replace(a, b)
+    (ST / name).mkdir(exist_ok=True)
+    (ST / name / "thesis-profile.md").write_text(t, encoding="utf-8")
+_variant("ak01_en", ("| Literature review — الأدبيات | done |", "| Literature review — الأدبيات | incomplete |"),
+         ("| Methodology — المنهجية | done |", "| Methodology — المنهجية | not done |"))
+_variant("ak01_ar", ("| Literature review — الأدبيات | done |", "| Literature review — الأدبيات | مسودة تمهيدية |"),
+         ("| Methodology — المنهجية | done |", "| Methodology — المنهجية | لم يتم بعد |"))
+_variant("ak02_bad", ('deadline: ""', 'deadline: "2027-13-45"'))
+_variant("ak02_feb", ('deadline: ""', 'deadline: "2027-02-30"'))
+(ST / "ak05_ro" / "thesis-status.md").mkdir(parents=True, exist_ok=True)  # AK-05: the target is a folder → OSError
+(ST / "ak05_ro" / "thesis-profile.md").write_text(_BASE, encoding="utf-8")
+(TMP / "akdir.docx").mkdir(exist_ok=True)  # AK-03: --docx naming a folder
+_variant("ak06_past", ('deadline: ""', 'deadline: "2020-01-01"'))
 AC = FX / "ac"  # inputs behind the 1.6.0 round-3 validation findings (AC-xx)
 # tests that need an optional module run only where it is importable (reported as SKIP otherwise)
 REQUIRES = {"camel: lemma matching finds inflections the suffix rules miss": "camel_tools",
             "meta: --plots writes forest and funnel plots (PNG and SVG)": "matplotlib",
+            **{n: "docx" for n in [
+                "docx: t test, Arabic → APA table right to left, every number as printed",
+                "docx: t test, English → APA table left to right",
+                "docx: Likert bands, Arabic → the bands become the table note «ملاحظة.»",
+                "docx: correlations → APA lower-triangle matrix with significance stars",
+                "docx: chi-square → the contingency table",
+                "docx: regression → the coefficients table",
+                "docx: reliability, Arabic → the item table",
+                "docx: paired t test, Arabic → pre and post means",
+                "docx: Wilcoxon → pre and post medians",
+                "docx: Mann–Whitney, Arabic → medians and mean ranks",
+                "docx: Kruskal–Wallis → medians by group",
+                "docx: ANCOVA, Arabic → observed and adjusted means",
+                "docx: ANOVA with Games–Howell post hoc → group table",
+                "docx: --en-columns keeps the Arabic document right to left",
+                "docx: inspect → the variables table",
+                "stats: --docx reports the Word file and the number of tables",
+                "AK-03 stats: --docx into a missing folder stops BEFORE the analysis",
+                "AK-03 stats: --docx naming a folder stops BEFORE the analysis"]},
             **{n: "lxml" for n in ['refi: the .qdc from the Arabic codebook (v160) validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the codebook with flagged identifiers validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the two themes validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the AB-08 codebook validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the semicolon CSV validates against the official REFI-QDA Codebook.xsd']}}
 
 # (name, script, args, expected exit: 0 | "fail", [regexes that must appear], [regexes that must NOT appear])
@@ -954,6 +1004,118 @@ CASES = [
      ["--in", MA / "ah" / "ah_var_missing.csv", "--effect", "yi", "--var", "vi"], "fail", [r"A missing variance is never estimated"], [r"cannot read", r"AG-02"]),
     ("AH-03 refs hijri: «1438ه - 1440ه» is one range (not audited), not two mismatching citations", "refs",
      [HJ / "ah_hrange_both.txt"], 0, [r"\(in the text\) …وأكد \(البلوشي، 1438ه - 1440ه\)", r"\[2\] Year mismatch.*\(0\)"], []),
+    # ---------------- 1.8.0 thesis_status.py («أين أنا؟»), synthetic thesis folders in tests/fixtures/status/
+    # ---------------- 1.8.0 F1: apa_stats.py --docx (APA 7 tables in Word; check_docx.py reads the file back)
+    ("docx: t test, Arabic → APA table right to left, every number as printed", "docx",
+     [TMP / "f1_t_ar.docx", D / "main.csv", "ttest", "--dv", "بعدي", "--group", "الجنس", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left", r"عدد الجداول: 1"], [r"DOCX FAIL"]),
+    ("docx: t test, English → APA table left to right", "docx",
+     [TMP / "f1_t_en.docx", D / "main.csv", "ttest", "--dv", "بعدي", "--group", "الجنس"], 0, [r"DOCX OK: 1 table\(s\), left to right"], [r"DOCX FAIL"]),
+    ("docx: Likert bands, Arabic → the bands become the table note «ملاحظة.»", "docx",
+     [TMP / "f1_bands.docx", D / "main.csv", "describe", "--cols", "q1", "q2", "q3", "--bands", "5", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: correlations → APA lower-triangle matrix with significance stars", "docx",
+     [TMP / "f1_r.docx", D / "main.csv", "corr", "--cols", "قبلي", "بعدي", "x1", "x2", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: chi-square → the contingency table", "docx",
+     [TMP / "f1_chi.docx", D / "main.csv", "chisq", "--row", "الجنس", "--col", "الخبرة", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: regression → the coefficients table", "docx",
+     [TMP / "f1_reg.docx", D / "main.csv", "regression", "--dv", "بعدي", "--ivs", "قبلي", "x1"], 0, [r"DOCX OK: 1 table\(s\), left to right"], [r"DOCX FAIL"]),
+    ("docx: reliability, Arabic → the item table", "docx",
+     [TMP / "f1_rel.docx", D / "main.csv", "reliability", "--cols", "q1", "q2", "q3", "q4", "q5", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: paired t test, Arabic → pre and post means", "docx",
+     [TMP / "f1_pair.docx", D / "main.csv", "paired", "--pre", "قبلي", "--post", "بعدي", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: Wilcoxon → pre and post medians", "docx",
+     [TMP / "f1_wil.docx", D / "main.csv", "wilcoxon", "--pre", "قبلي", "--post", "بعدي"], 0, [r"DOCX OK: 1 table\(s\), left to right"], [r"DOCX FAIL"]),
+    ("docx: Mann–Whitney, Arabic → medians and mean ranks", "docx",
+     [TMP / "f1_mw.docx", D / "main.csv", "mannwhitney", "--dv", "بعدي", "--group", "الجنس", "--lang", "ar"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: Kruskal–Wallis → medians by group", "docx",
+     [TMP / "f1_kw.docx", D / "main.csv", "kruskal", "--dv", "بعدي", "--group", "الخبرة"], 0, [r"DOCX OK: 1 table\(s\), left to right"], [r"DOCX FAIL"]),
+    ("docx: ANCOVA, Arabic → observed and adjusted means", "docx",
+     [TMP / "f1_anc.docx", D / "main.csv", "ancova", "--dv", "بعدي", "--group", "الخبرة", "--covariate", "قبلي",
+      "--lang", "ar"], 0, [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: ANOVA with Games–Howell post hoc → group table", "docx",
+     [TMP / "f1_gh.docx", D / "gameshowell.csv", "anova", "--dv", "y", "--group", "g"], 0,
+     [r"DOCX OK: 1 table\(s\), left to right", r"Games–Howell"], [r"DOCX FAIL"]),
+    ("docx: --en-columns keeps the Arabic document right to left", "docx",
+     [TMP / "f1_enc.docx", D / "main.csv", "describe", "--cols", "قبلي", "--lang", "ar", "--en-columns"], 0,
+     [r"DOCX OK: 1 table\(s\), right to left"], [r"DOCX FAIL"]),
+    ("docx: inspect → the variables table", "docx", [TMP / "f1_ins.docx", D / "main.csv", "inspect"], 0,
+     [r"DOCX OK: 1 table\(s\), left to right"], [r"DOCX FAIL"]),
+    ("stats: --docx reports the Word file and the number of tables", "stats",
+     [D / "main.csv", "normality", "--dv", "بعدي", "--group", "الجنس", "--docx", TMP / "f1_norm.docx"], 0,
+     [r"Word: .*f1_norm\.docx \(0 table\(s\)\)"], []),
+    ("stats: --docx without python-docx stops with the install command", "stats-nodocx",
+     [D / "main.csv", "describe", "--cols", "قبلي", "--docx", TMP / "f1_none.docx"], "fail",
+     [r"STOP: --docx needs python-docx: pip install python-docx"], [r"Traceback"]),
+    ("stats: --docx without python-docx, Arabic message", "stats-nodocx",
+     [D / "main.csv", "describe", "--cols", "قبلي", "--lang", "ar", "--docx", TMP / "f1_none_ar.docx"], "fail",
+     [r"يحتاج مكتبة python-docx"], []),
+    ("stats: --docx needs a name ending in .docx (checked before anything is computed)", "stats",
+     [D / "main.csv", "describe", "--cols", "قبلي", "--docx", TMP / "f1.txt"], "fail",
+     [r"STOP: --docx needs a file name ending in \.docx"], [r"== Descriptive"]),
+    ("stats: without --docx the text output is unchanged (no Word line)", "stats",
+     [D / "main.csv", "ttest", "--dv", "بعدي", "--group", "الجنس"], 0,
+     [r"t\(57\.91\) = -3\.19", r"أنثى: n = 27, M = 52\.59, SD = 6\.91"], [r"Word:", r"\.docx"]),
+    # ---------------- 1.8.0 independent validation (AK-xx)
+    ("AK-01 status: «incomplete» and «not done» are not read as done → stage 2", "status", [ST / "ak01_en"], 0,
+     [r"المرحلة 2 من 8"], [r"المرحلة 4 من 8", r"الأدبيات: منجز"]),
+    ("AK-01 status: «مسودة تمهيدية» and «لم يتم بعد» are not read as done → stage 2", "status", [ST / "ak01_ar"], 0,
+     [r"المرحلة 2 من 8"], [r"المرحلة 4 من 8", r"المنهجية: منجز"]),
+    ("AK-02 status: an impossible deadline (2027-13-45) is reported, no traceback", "status", [ST / "ak02_bad"], 0,
+     [r"ليس تاريخاً صحيحاً", r"المرحلة 4 من 8"], [r"Traceback", r"ValueError"]),
+    ("AK-02 status: 2027-02-30 is reported, no traceback", "status", [ST / "ak02_feb"], 0,
+     [r"ليس تاريخاً صحيحاً"], [r"Traceback"]),
+    ("AK-06 status: a passed deadline is said plainly, never a negative count", "status", [ST / "ak06_past"], 0,
+     [r"مضى قبل \d+ يوماً"], [r"بقي -", r"Traceback"]),
+    ("AK-05 status: --save into a folder that cannot be written gives a STOP", "status", [ST / "ak05_ro", "--save"], "fail",
+     [r"STOP: تعذّر حفظ"], [r"Traceback"]),
+    ("AK-R9 status: the stage-4 sentence asks for steps and says not to attach the original file", "status", [ST / "s4_nodata"], 0,
+     [r"«اشرح لي خطوات نزع الهوية من ملف Excel قبل التحليل»", r"لا ترفع الملف الأصلي"], [r"ساعدني في نزع الهوية"]),
+    ("AK-03 stats: --docx into a missing folder stops BEFORE the analysis", "stats",
+     [D / "main.csv", "describe", "--cols", "قبلي", "--docx", TMP / "nope" / "x.docx"], "fail",
+     [r"STOP: the folder for --docx does not exist"], [r"== Descriptive", r"Traceback"]),
+    ("AK-03 stats: --docx naming a folder stops BEFORE the analysis", "stats",
+     [D / "main.csv", "describe", "--cols", "قبلي", "--docx", TMP / "akdir.docx"], "fail",
+     [r"STOP: --docx .* is a folder"], [r"== Descriptive", r"Traceback"]),
+    ("AK-07/AK-08 docx: item names like «س1» stay whole; line breaks in labels are flattened", "docx-chunks", [], 0,
+     [r"OK   AK-07 «س1»", r"OK   AK-08 a line break"], [r"FAIL"]),
+    ("status: no profile → stage 1, set up the profile (phd-scoping)", "status", [ST / "s1_noprofile"], 0,
+     [r"المرحلة 1 من 8: ملف التعريف والموضوع", r"thesis-profile\.md غير موجود", r"phd-scoping", r"«ساعدني في إعداد ملف تعريف أطروحتي»"], []),
+    ("status: the empty template → stage 1, title and questions missing", "status", [ST / "s1_template"], 0,
+     [r"المرحلة 1 من 8", r"عنوان الأطروحة أو التخصص فارغ", r"لا أسئلة بحث"], []),
+    ("status: profile filled, no dossier → stage 2 (phd-literature)", "status", [ST / "s2_nodossier"], 0,
+     [r"المرحلة 2 من 8: الدراسات السابقة", r"لا ملف أدبيات", r"phd-literature", r"«أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية»"], []),
+    ("status: dossier NOT READY → stage 2, its first failing criteria listed", "status", [ST / "s2_notready"], 0,
+     [r"المرحلة 2 من 8", r"NOT READY", r"C4 ", r"C6 "], []),
+    ("status: dossier READY → stage 3 (phd-design)", "status", [ST / "s3_ready"], 0,
+     [r"المرحلة 3 من 8: المنهجية والأخلاقيات", r"— READY", r"phd-design", r"قسم التصميم في ملف التعريف فارغ"], []),
+    ("status: literature chapter done without a dossier → stage 3", "status", [ST / "s3_litdone"], 0, [r"المرحلة 3 من 8", r"فصل المنهجية غير منجز"], []),
+    ("status: methodology done, no data file → stage 4, collect data in the field", "status", [ST / "s4_nodata"], 0,
+     [r"المرحلة 4 من 8: جمع البيانات", r"اجمع البيانات في الميدان"], []),
+    ("status: a data file not marked de-identified → stage 4, de-identify first; the file is named, never opened (R9)", "status", [ST / "s4_notdeid"], 0,
+     [r"المرحلة 4 من 8", r"data/responses\.sav", r"لم تُفتح", r"data_deidentified = unknown", r"ethics_ai_processing = unknown", r"«اشرح لي خطوات نزع الهوية من ملف Excel قبل التحليل»"], [r"synthetic placeholder"]),
+    ("status: de-identified data, results not written → stage 5 (phd-analysis)", "status", [ST / "s5_deid"], 0,
+     [r"المرحلة 5 من 8: التحليل", r"phd-analysis", r"«حلّل البيانات وفق أسئلة البحث»"], []),
+    ("status: results done → stage 6 (phd-writing)", "status", [ST / "s6_results"], 0,
+     [r"المرحلة 6 من 8: الصياغة", r"phd-writing", r"فصل المناقشة غير منجز"], []),
+    ("status: all chapters done → stage 7 (phd-review), the AI-use log is asked for", "status", [ST / "s7_alldone"], 0,
+     [r"المرحلة 7 من 8: النقد والتدقيق", r"«فحص ما قبل التسليم»", r"ai-use-log\.md غير موجود", r"phd-language"], []),
+    ("status: chapters submitted → stage 8 (phd-dissemination)", "status", [ST / "s8_submitted"], 0,
+     [r"المرحلة 8 من 8: المناقشة والنشر", r"«جهّزني للمناقشة»"], []),
+    ("status: a finished results chapter with no literature chapter → cannot tell, one question", "status", [ST / "conflict"], 0,
+     [r"لا أستطيع تحديد المرحلة من الملفات", r"سؤال واحد: .*«النتائج» منجز وفصل «الأدبيات» لم يبدأ"], [r"المرحلة \d من 8"]),
+    ("status: no chapter table → cannot tell, asks which chapters are finished", "status", [ST / "nochapters"], 0,
+     [r"لا أستطيع تحديد المرحلة", r"أيّ الفصول أنجزتَ"], [r"المرحلة \d من 8"]),
+    ("status: --lang en", "status", [ST / "s6_results", "--lang", "en"], 0,
+     [r"Stage 6 of 8: Writing", r"Copy into Claude:", r"\"write my discussion chapter from these results\""], [r"المرحلة"]),
+    ("status: writes nothing by default; --save writes thesis-status.md", "status", [TMP / "st_save", "--save"], 0,
+     [r"حُفظ في .*thesis-status\.md"], []),
+    ("status: a missing folder is a clean STOP", "status", [TMP / "no_such_thesis"], "fail", [r"STOP: المجلد غير موجود"], [r"Traceback"]),
     # ---------------- 1.7.0 fifth check (AI-xx), inputs in tests/fixtures/meta/ai/
     ("AI-01 meta: REML refinement is scale-free (ah_hugevar ×1e-5 gives the same z and I² as scale 1)", "meta",
      ["--in", MA / "ai" / "ai_hugevar_1e-5.csv", "--effect", "yi", "--var", "vi"], 0,
@@ -1003,6 +1165,8 @@ def main():
         env = dict(os.environ)
         if script.endswith("-nocamel"):
             env["PHDKIT_DISABLE_CAMEL"] = "1"
+        if script.endswith("-nodocx"):
+            env["PHDKIT_DISABLE_DOCX"] = "1"
         cmd = [sys.executable, "-I", str(S[script])] + [str(x) for x in args]
         p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=TMP, env=env)
         out = p.stdout + p.stderr
@@ -1025,6 +1189,7 @@ def main():
             print(f"PASS  {name}")
     print(f"\n{passed} passed, {failed} failed" + (f", {skipped} skipped (optional module not installed)" if skipped else ""))
     shutil.rmtree(TMP, ignore_errors=True)
+    shutil.rmtree(ST.parent, ignore_errors=True)
     sys.exit(1 if failed else 0)
 
 

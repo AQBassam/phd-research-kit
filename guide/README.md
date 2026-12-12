@@ -9,7 +9,7 @@ The Arabic operating guide ships in two built forms, attached to each GitHub rel
 |---|---|
 | `index.html`, `style.css` | Print source (Paged.js, A4, RTL, Tajawal) |
 | `render.py` | `python render.py index.html out.pdf` (Playwright + Chromium) |
-| `build_web.py`, `web.css`, `web.js` | `python build_web.py` → `guide-web.html` (offline page; asserts 13 chapters) |
+| `build_web.py`, `web.css`, `web.js` | `python build_web.py` → `guide-web.html` (offline page; asserts 2 parts and 15 chapters) |
 | `test_web.py` | Opens the offline page with the network disabled: fonts, search, mobile overflow, errors |
 | `paged.polyfill.js` | Paged.js 0.4.3 (MIT) |
 | `fonts/` | Tajawal and JetBrains Mono woff2 (SIL Open Font License 1.1) |

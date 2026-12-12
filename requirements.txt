@@ -3,4 +3,5 @@ numpy>=1.24
 scipy>=1.11      # stats.tukey_hsd, studentized_range, confidence_interval on t tests
 pandas>=2.0
 openpyxl>=3.1    # .xlsx input (apa_stats), Gantt (thesis_plan), dossier workbook (lit_dossier)
+python-docx>=1.1 # apa_stats.py --docx (APA tables in Word); MIT; brings lxml and typing_extensions
 # lit_search.py and effect_sizes.py use the standard library only

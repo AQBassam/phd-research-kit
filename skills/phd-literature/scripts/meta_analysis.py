@@ -38,7 +38,7 @@ for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and
     except (AttributeError, ValueError):
         pass
 
-VERSION = "1.7.0"
+VERSION = "1.8.0"
 try:
     from scipy import stats as _st, optimize as _opt
 except ImportError:  # scipy is in requirements.txt

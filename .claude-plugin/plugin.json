@@ -1,7 +1,7 @@
 {
   "name": "phd-research-kit",
-  "version": "1.7.0",
-  "description": "Bilingual (Arabic/English) research toolkit for PhD and graduate students: 9 skills covering scoping, literature, design, analysis, writing, language, review, planning and dissemination, with a shared research-integrity core. حزمة ثنائية اللغة لطلبة الدراسات العليا تغطي دورة البحث العلمي كاملة.",
+  "version": "1.8.0",
+  "description": "حزمة الباحث لطلبة الماجستير والدكتوراه: 9 مهارات بالعربية والإنجليزية ترافقك في مراحل الرسالة الثماني، من الموضوع والدراسات السابقة إلى التحليل والكتابة والمراجعة والمناقشة، بضوابط نزاهة بحثية وحماية لبيانات المشاركين. Bilingual (Arabic/English) toolkit for master's and PhD students: 9 skills across the eight thesis stages, with a shared research-integrity core.",
   "author": {
     "name": "بسام بن عبدالله أبو قصيدة",
     "url": "https://bassamailab.xyz"
@@ -24,6 +24,8 @@
     "academic-integrity",
     "reference-verification",
     "asreview",
-    "refi-qda"
+    "refi-qda",
+    "apa-tables",
+    "thesis-stage"
   ]
 }

@@ -21,8 +21,8 @@
 @page {
   size: A4;
   margin: 22mm 18mm 20mm 18mm;
-  @top-right { content: string(chapter); font: 500 8.5pt "Tajawal"; color: var(--muted); }
-  @top-left { content: "دليل تشغيل حزمة الباحث · 1.7.0"; font: 400 8.5pt "Tajawal"; color: var(--muted); }
+  @top-right { content: string(part) " · " string(chapter); font: 500 8.5pt "Tajawal"; color: var(--muted); }
+  @top-left { content: "دليل تشغيل حزمة الباحث · 1.8.0"; font: 400 8.5pt "Tajawal"; color: var(--muted); }
   @bottom-center { content: counter(page); font: 700 9pt "Tajawal"; color: var(--teal-dark); }
 }
 @page cover { margin: 0; @top-right { content: none; } @top-left { content: none; } @bottom-center { content: none; } }
@@ -174,3 +174,36 @@ td.ok { background: var(--green-50) !important; } td.mid { background: var(--amb
 .back .foot { position: absolute; right: 22mm; left: 22mm; bottom: 18mm; font-size: 9pt; color: var(--teal-100); }
 .pill { display: inline-block; padding: 0.2mm 2.6mm; border-radius: 3mm; color: #fff; font-size: 8.5pt; font-weight: 800; }
 .pill.r { background: var(--red); } .pill.g { background: var(--green); }
+
+/* ---------- 1.8.0: two parts ---------- */
+@page part { margin: 0; @top-right { content: none; } @top-left { content: none; } @bottom-center { content: none; } }
+section.part { page: part; break-before: page; height: 297mm; width: 210mm; position: relative; overflow: hidden; color: #fff;
+        background: linear-gradient(150deg, var(--teal-deep) 0%, var(--teal-dark) 60%, var(--teal) 100%); }
+section.part .part-inner { position: absolute; right: 22mm; left: 22mm; top: 70mm; }
+section.part .plabel { font-size: 13pt; font-weight: 700; color: var(--teal-100); letter-spacing: .4pt; }
+section.part h1.part-title { string-set: part content(text); font-size: 40pt; font-weight: 900; margin: 4mm 0 5mm; color: #fff; line-height: 1.25; }
+section.part p { color: #DDF2F6; font-size: 14pt; text-align: right; max-width: 150mm; }
+section.part .pitems { list-style: none; padding: 0; margin: 10mm 0 0; counter-reset: pi; }
+section.part .pitems li { font-size: 12.5pt; font-weight: 500; padding: 2.4mm 0; border-top: 0.3mm solid rgba(255,255,255,.25); color: #fff; }
+.toc li.part { margin: 5mm 0 3mm; }
+.toc li.part > a { font-size: 10.5pt; font-weight: 800; color: var(--teal); text-decoration: none; letter-spacing: .3pt; }
+.toc li.part > a .ttl { border-bottom: 0; }
+.cover .parts { margin-top: 7mm; display: flex; gap: 4mm; flex-wrap: wrap; }
+.cover .parts span { border: 0.4mm solid rgba(255,255,255,.55); border-radius: 6mm; padding: 1.6mm 5mm; font-size: 11pt; color: #fff; }
+.cover .parts b { color: var(--teal-100); margin-left: 2mm; }
+.rules { display: grid; gap: 3mm; margin: 2mm 0 4mm; }
+.rule { display: flex; gap: 4mm; align-items: flex-start; background: var(--soft); border: 0.3mm solid var(--line); border-radius: 3mm; padding: 3.6mm 4.4mm; break-inside: avoid; font-size: 10.4pt; }
+.rule .rn { flex: none; width: 9mm; height: 9mm; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 900; display: grid; place-items: center; font-size: 13pt; }
+.steps.big > li { font-size: 11.2pt; margin-bottom: 4.5mm; }
+.url { font-family: "Mono", monospace; font-size: 9.5pt; color: var(--teal-dark); }
+table.stages { font-size: 9pt; }
+table.stages td { padding: 2mm 2.4mm; }
+table.stages td.st b { display: block; color: var(--teal-deep); font-size: 9.8pt; }
+table.stages .sn { display: inline-grid; place-items: center; width: 6mm; height: 6mm; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 800; font-size: 9pt; margin-bottom: 1mm; }
+table.stages .sk { display: block; font-family: "Mono", monospace; font-size: 7.8pt; color: var(--teal-dark); direction: ltr; text-align: right; margin-top: 1mm; }
+table.stages .sk.field { font-family: "Tajawal"; font-size: 8.6pt; direction: rtl; color: var(--muted); }
+.say { display: block; background: #fff; border: 0.3mm solid var(--teal-100); border-radius: 2mm; padding: 0.8mm 2mm; margin: 0 0 1.2mm; color: var(--teal-deep); font-weight: 500; }
+.sample { background: var(--teal-50); border-right: 1.4mm solid var(--teal); border-radius: 2.4mm; padding: 3.6mm 4.4mm; margin: 2mm 0 4mm; font-size: 9.8pt; line-height: 1.9; break-inside: avoid; }
+.sample .muted { color: var(--muted); }
+.card.prob p { margin: 0; font-size: 9.8pt; text-align: right; }
+.toc li.part > a::after, .toc li.part a::after { content: none !important; }
