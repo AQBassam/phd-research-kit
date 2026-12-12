@@ -29,6 +29,8 @@ From the independent validation:
 - **AL-08** (second round) a DOI that works only when shortened is announced on screen and the cited text is kept
   (`doi_read_as`); percent-encoded links are decoded; short real references are not taken for bare links; a
   retracted work behind a wrong DOI is not attributed to the student's reference.
+- **AL-09** (third round: ready) a publisher page address with a tail is not reported as a DOI to correct; a
+  `doi.org/` line without `https://` counts as a bare link.
 - The skill also covers: references without a DOI, publisher errors after the redirect, "no second study" only after
   searching for one, and `--mailto` left out unless given.
 

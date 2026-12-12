@@ -1103,7 +1103,7 @@ CASES = [
      [r"\[1\] UNCONFIRMED", r"only a DOI", r"RETRACTED: reference\(s\) 1"], [r"different work"]),
     ("AL-08 refs exist: a shortened reading is announced on screen and the cited text is kept", "rex",
      ["--fixtures", AL181 / "val", AL181 / "written.txt", "--out", TMP / "y8.csv"], 0,
-     [r"DOI AS WRITTEN DOES NOT WORK: the entry reads «10\.5555/kit_a/full»", r"DOI TO CORRECT: reference\(s\) 3, 4"], []),
+     [r"DOI AS WRITTEN DOES NOT WORK: the entry reads «10\.5555/kit_a/full»", r"DOI TO CORRECT: reference\(s\) 4"], [r"the entry reads «[^»]*\?download"]),
     ("AL-08 refs exist: a percent-encoded DOI link is decoded, not called broken", "rex",
      ["--fixtures", AL181 / "val", AL181 / "encoded.txt", "--out", TMP / "y8e.csv"], 0,
      [r"works — https://doi\.org/10\.5555/kit%3Csici%3E2-%23"], [r"DOES NOT WORK", r"%25"]),
@@ -1113,6 +1113,8 @@ CASES = [
     ("AL-08 refs exist: a retracted work behind a wrong DOI is not attributed to the reference", "rex",
      ["--fixtures", AL181 / "val", AL181 / "wrong.txt", "--out", TMP / "y8w.csv"], 0,
      [r"that work is RETRACTED", r"WRONG DOI POINTS TO A RETRACTED WORK: reference\(s\) 1"], [r"(?m)^RETRACTED: reference"]),
+    ("AL-09 refs exist: a doi.org line without https:// is still a bare link", "rex",
+     ["--fixtures", AL181 / "val", AL181 / "noscheme.txt", "--out", TMP / "y9.csv"], 0, [r"\[1\] UNCONFIRMED", r"only a DOI"], [r"first author cited"]),
     # ---------------- 1.8.0 independent validation (AK-xx)
     ("AK-01 status: «incomplete» and «not done» are not read as done → stage 2", "status", [ST / "ak01_en"], 0,
      [r"المرحلة 2 من 8"], [r"المرحلة 4 من 8", r"الأدبيات: منجز"]),

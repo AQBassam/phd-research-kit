@@ -163,7 +163,7 @@ def title_from_free(ref):
 
 def only_link(ref):
     """An entry that holds nothing but a DOI or a link: no year in parentheses and no word of two letters."""
-    rest = DOI_RX.sub("", re.sub(r"https?://\S+", "", strip_number(ref)))
+    rest = DOI_RX.sub("", re.sub(r"(?:https?://\S+|(?:dx\.|www\.)?doi\.org/\S+)", "", strip_number(ref)))
     rest = re.sub(r"[\u064b-\u0652\u0640]", "", re.sub(r"(?i)\bdoi\b", "", rest))
     return not re.search(r"\(\s*(?:" + ra.YEAR + r")", rest) and not re.search(r"[^\W\d_]{2,}", rest)
 
@@ -242,7 +242,10 @@ def read_entries(path):
         out.append({"ref_no": str(i), "entry": ref[:120], "doi": bt.norm_doi(d) if d else "",
                     "title": title_from_free(ref), "authors": authors_from_free(ref) or ([pr["author"]] if pr["author"] else []),
                     "year": (year_of(pr["year"]) or year_of(re.search(r"\(([^)]*)\)", ref).group(1) if re.search(r"\(([^)]*)\)", ref) else ""))
-                    if not re.search("هـ", pr["year"] or "") else "", "venue": ""})
+                    if not re.search("هـ", pr["year"] or "") else "", "venue": "",
+                    # a publisher page address (not a doi.org link): its tail is not a mistake in the reference
+                    "publisher_url": bool(d) and bool(re.search(
+                        r"https?://(?!(?:dx\.|www\.)?doi\.org/)\S*" + re.escape(d), ref, re.I))})
     return out
 
 
@@ -499,8 +502,10 @@ def check(ref, ck):
     if cited_link == "does not resolve":
         for v in doi_variants(ref["doi"]):
             if ck.doi_link(v) == "works":
-                read_as = v
-                row["doi_read_as"] = v
+                if ref.get("publisher_url"):
+                    row["cited_doi"] = v
+                else:
+                    read_as = row["doi_read_as"] = v
                 ref, cited_link = dict(ref, doi=v), "works"
                 break
         else:
