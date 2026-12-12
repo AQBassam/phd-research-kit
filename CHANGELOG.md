@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.8.1 — not yet released
+## 1.8.1 — 2026-12-12
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
 
