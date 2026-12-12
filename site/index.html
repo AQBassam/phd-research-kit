@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B3C49">
+  <meta name="description" content="حزمة الباحث: تسع مهارات مجانية مفتوحة المصدر تُضاف إلى Claude، ترافق رسالة الماجستير أو الدكتوراه بالعربية والإنجليزية.">
+  <meta property="og:title" content="حزمة الباحث لطلبة الدراسات العليا">
+  <meta property="og:description" content="تسع مهارات تُضاف إلى Claude، من اختيار الموضوع حتى المناقشة والنشر.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bahith.bassamailab.xyz/">
+  <meta property="og:locale" content="ar_OM">
+  <meta property="og:site_name" content="BassamAI Lab">
+  <meta property="og:image" content="https://bahith.bassamailab.xyz/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://bahith.bassamailab.xyz/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <title>حزمة الباحث لطلبة الدراسات العليا — BassamAI Lab</title>
+  <link rel="preload" href="assets/fonts/tajawal-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+  <header class="hero">
+    <div class="wrap">
+      <nav class="nav" aria-label="التنقل الرئيسي">
+        <a class="brand" href="https://bassamailab.xyz" translate="no"><img src="assets/lab.svg" alt="" width="30" height="30">BassamAI Lab</a>
+        <ul>
+          <li><a href="#stages">المراحل</a></li>
+          <li><a href="#limits">الحدود</a></li>
+          <li><a href="#install">التثبيت</a></li>
+        </ul>
+      </nav>
+
+      <div class="split">
+        <div>
+          <h1>حزمة الباحث</h1>
+          <p class="lead">تسع مهارات تُضاف إلى Claude، فترافق رسالة الماجستير أو الدكتوراه من اختيار الموضوع حتى المناقشة والنشر، بالعربية والإنجليزية.</p>
+          <dl class="about-it">
+            <div><dt>لمن</dt><dd>طلبة الدراسات العليا، ومن يشرف عليهم أو يدرّبهم</dd></div>
+            <div><dt>الحالة</dt><dd>منشور، الإصدار 1.8.0، مجاني برخصة <bdi>MIT</bdi></dd></div>
+            <div><dt>تحتاج</dt><dd>حساب Claude يتيح إضافة الإضافات (<bdi lang="en">Plugins</bdi>)</dd></div>
+          </dl>
+          <div class="actions">
+            <a class="btn" href="#install">ثبّت الحزمة</a>
+            <a class="more" href="https://github.com/AQBassam/phd-research-kit/releases/download/v1.8.0/researcher-kit-guide-v1.8.0.pdf">نزّل الدليل (<bdi>PDF</bdi>)</a>
+            <a class="more" href="https://github.com/AQBassam/phd-research-kit">المصدر على <bdi translate="no">GitHub</bdi></a>
+          </div>
+        </div>
+        <figure class="shot">
+          <img src="assets/bahith-preview-800.webp" srcset="assets/bahith-preview-800.webp 800w, assets/bahith-preview.webp 1600w" sizes="(max-width: 960px) 92vw, 680px" width="1600" height="1000" alt="غلاف دليل تشغيل حزمة الباحث، وإلى جانبه فهرس فصوله" fetchpriority="high">
+          <figcaption>من دليل التشغيل، الإصدار 1.8.0</figcaption>
+        </figure>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="band" id="stages">
+      <div class="wrap">
+        <h2>ثماني مراحل، ولكل مرحلة جملة تبدأ بها</h2>
+        <p class="sub">لا تحتاج إلى حفظ أسماء المهارات. اكتب طلبك كما تقوله لزميل، أو انسخ إحدى هذه الجمل، وضع ما يخصك مكان ما بين المعقوفين.</p>
+        <ol class="stages">
+          <li><h3>ملف التعريف والموضوع</h3><q>اقترح موضوعاً للأطروحة في [تخصصك] بفجوة موثّقة</q><p>ملف تعريف، وموضوعات مقترحة لكل منها دليل الفجوة.</p></li>
+          <li><h3>الدراسات السابقة</h3><q>أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية</q><p>ملف أدبيات منظّم، وحكم «جاهز» أو «غير جاهز» مع ما ينقصك.</p></li>
+          <li><h3>المنهجية والأخلاقيات</h3><q>ساعدني في اختيار المنهج وحساب حجم العينة</q><p>حجم العينة بخطوات حسابه، وخطة للأداة وصدقها وثباتها.</p></li>
+          <li><h3>جمع البيانات</h3><q>اشرح لي خطوات نزع الهوية من ملف <bdi>Excel</bdi> قبل التحليل</q><p>الميدان عليك. تنزع الأسماء على جهازك، ولا ترفع الملف الأصلي.</p></li>
+          <li><h3>التحليل</h3><q>أرفقت ملف البيانات منزوع الهوية؛ حلّله وفق أسئلة البحث</q><p>نتائج بأسلوب <bdi>APA</bdi>، وجداول في ملف <bdi>Word</bdi> حين تكون أداة تشغيل الملفات متاحة.</p></li>
+          <li><h3>الصياغة</h3><q>صغ هذا القسم من نقاطي</q><p>نص مبني على مادتك، في حدود سياسة جامعتك، مع تذكير بالإفصاح.</p></li>
+          <li><h3>النقد والتدقيق</h3><q>انقد الفصل الثاني كمحكّم</q><p>ملاحظات مرتبة بالأولوية، وفحص ما قبل التسليم، وتدقيق لغوي.</p></li>
+          <li><h3>المناقشة والنشر</h3><q>جهّزني للمناقشة</q><p>أسئلة متوقعة، ومناقشة تجريبية، وتقييم للمجلات المناسبة.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band where">
+      <div class="wrap split">
+        <div>
+          <h2>لا تعرف أين أنت؟</h2>
+          <p class="sub">أرفق ملف التعريف واسأل: «أين أنا في رسالتي؟». يحدد مرحلتك وما ينقصها، ثم يعطيك جملة واحدة للخطوة التالية. وإن لم تكفِ الملفات سألك ولم يخمّن.</p>
+        </div>
+        <figure class="sample">
+          <figcaption>مثال لما يظهر لك</figcaption>
+          <b>المرحلة 5 من 8: التحليل</b>
+          <p>حالة الفصول: المقدمة: قيد العمل، الأدبيات: منجز، المنهجية: منجز، النتائج: لم يبدأ، المناقشة: لم يبدأ.</p>
+          <p>ما ينقص هذه المرحلة: فصل النتائج غير منجز.</p>
+          <p>الخطوة التالية: انسخ إلى Claude «حلّل البيانات وفق أسئلة البحث».</p>
+          <p class="note">هذا اقتراح من الملفات لا حكم؛ أنت ومشرفك تقرران.</p>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band rules">
+      <div class="wrap">
+        <h2>ثلاثة أمور لا تتنازل عنها</h2>
+        <div class="three">
+          <div><h3>رسالتك من مادتك</h3><p>لا تكتب فصلاً من فراغ. تصوغ من نقاطك ونتائجك ومصادرك، ولا تتحايل على كاشفات الذكاء الاصطناعي ولا تخفي اقتباساً.</p></div>
+          <div><h3>لا شيء مختلق</h3><p>لا مرجع ولا رقم ولا رقم صفحة من عندها. ما لا تعرفه تتركه فارغاً، والمرجع الذي لم تجده تقول عنه «لم يُعثر عليه».</p></div>
+          <div><h3>بيانات المشاركين محمية</h3><p>لا تحلّل ملف بيانات قبل التأكد من أن الموافقة الأخلاقية تغطي معالجته، وأن الأسماء والأرقام المعرِّفة نُزعت منه.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="limits">
+      <div class="wrap split">
+        <div>
+          <h2>ما قِيس، وما لم يُقس</h2>
+          <p class="sub">القرار العلمي يبقى لك ولمشرفك. الحزمة تقترح وتحسب وتراجع، ولا تحكم بدلاً عنكما.</p>
+        </div>
+        <dl class="measured">
+          <div><dt>417</dt><dd>اختباراً آلياً للسكربتات وسلوكها.</dd></div>
+          <div><dt>203 من 216</dt><dd>طلباً وصلت إلى المهارة الصحيحة (94.0%)، مقابل 194 (89.8%) بأوصاف الإصدار 1.7.0. القياس على نموذج <bdi>Sonnet</bdi> وحده، بطلبات كتبها فريق الحزمة دون مرفقات، والفرق صغير. وأضعف الطلبات التدقيق اللغوي.</dd></div>
+          <div><dt>لم يُقس</dt><dd>لم تُجرَّب الحزمة بعد مع طلبة حقيقيين.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="band install" id="install">
+      <div class="wrap">
+        <h2>التثبيت في ثلاث خطوات</h2>
+        <ol class="steps">
+          <li><b>نزّل الملف</b><span><a href="https://github.com/AQBassam/phd-research-kit/releases/download/v1.8.0/phd-research-kit-v1.8.0.plugin"><bdi dir="ltr">phd-research-kit-v1.8.0.plugin</bdi></a></span></li>
+          <li><b>أضفه إلى Claude</b><span>ارفعه في محادثة واضغط زر الإضافة، أو أضفه من الإعدادات في قسم الإضافات. قد لا يتوفر هذا في كل خطة أو تطبيق.</span></li>
+          <li><b>تأكد أنه يعمل</b><span>في محادثة جديدة اكتب: «ساعدني في إعداد ملف تعريف أطروحتي».</span></li>
+        </ol>
+        <p class="downloads">الدليل: <a href="https://github.com/AQBassam/phd-research-kit/releases/download/v1.8.0/researcher-kit-guide-v1.8.0.pdf"><bdi>PDF</bdi></a> أو <a href="https://github.com/AQBassam/phd-research-kit/releases/download/v1.8.0/researcher-kit-guide-v1.8.0.html">صفحة <bdi>HTML</bdi> تعمل دون اتصال</a>. وكل الملفات في <a href="https://github.com/AQBassam/phd-research-kit/releases/tag/v1.8.0">صفحة الإصدار</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>إعداد: بسام بن عبدالله أبو قصيدة · <a href="https://bassamailab.xyz" dir="ltr">bassamailab.xyz</a></span>
+      <a href="#main">العودة إلى الأعلى</a>
+    </div>
+  </footer>
+</body>
+</html>
