@@ -50,6 +50,7 @@ S = {
     "meta": ROOT / "skills/phd-literature/scripts/meta_analysis.py",
     "status": ROOT / "skills/phd-planning/scripts/thesis_status.py",
     "docx": ROOT / "tests/check_docx.py",  # runs apa_stats.py --docx and checks the Word file (1.8.0, F1)
+    "skill-text": ROOT / "tests/check_skill_text.py",  # AL-02..AL-04: rules that live only in instructions
     "docx-chunks": ROOT / "tests/check_docx_chunks.py",  # AK-07/AK-08 text handling in apa_docx.py
     "stats-nodocx": ROOT / "skills/phd-analysis/scripts/apa_stats.py",  # run with PHDKIT_DISABLE_DOCX=1
     "lint-nocamel": ROOT / "skills/phd-language/scripts/text_lint.py",  # run with PHDKIT_DISABLE_CAMEL=1
@@ -61,6 +62,7 @@ NS = FX / "natural"
 OFF = ["--fixtures", LF]  # offline replay of synthetic OpenAlex/Crossref responses
 LR, LL = TMP / "lit_records.csv", TMP / "lit_log.csv"
 V6, RX = FX / "v160", FX / "refx"
+AL181 = FX / "al181"
 # stateful dossier fixtures (asreview-import / paperqa-import write into the folder): work on copies
 for _src, _dst in ((V6 / "asr_base", "asr_real"), (V6 / "asr_base", "asr1"), (V6 / "asr_rule", "asr2"), (V6 / "asr_base", "asr3"),
                    (FX / "dossier_ready", "pqa"), (V6 / "asr_base", "aa_dup"), (V6 / "asr_base", "aa_ft"),
@@ -1061,6 +1063,58 @@ CASES = [
     ("stats: without --docx the text output is unchanged (no Word line)", "stats",
      [D / "main.csv", "ttest", "--dv", "بعدي", "--group", "الجنس"], 0,
      [r"t\(57\.91\) = -3\.19", r"أنثى: n = 27, M = 52\.59, SD = 6\.91"], [r"Word:", r"\.docx"]),
+    # ---------------- 1.8.1: a live conversation of 2026-12-12 (AL-xx)
+    ("AL-01 refs exist: an indexed work whose printed DOI is not registered is VERIFIED, and the link is reported broken", "rex",
+     ["--fixtures", AL181 / "live", AL181 / "refs.txt", "--out", TMP / "y1.csv"], 0,
+     [r"\[1\] VERIFIED — Semantic Scholar \(DOI\)", r"DOI link \(cited DOI\): DOES NOT WORK — https://doi\.org/10\.14686/buefad\.559990",
+      r"BROKEN DOI LINK: reference\(s\) 1", r"DOI link \(cited DOI\): works — https://doi\.org/10\.1177/001316446002000104"],
+     [r"BROKEN DOI LINK: reference\(s\) 1, 2"]),
+    ("AL-01 refs exist: the index DOI of a title match is checked too", "rex",
+     ["--fixtures", AL181 / "syn", AL181 / "syn.txt", "--out", TMP / "y1s.csv"], 0,
+     [r"\[2\] VERIFIED", r"DOI link \(index DOI\): DOES NOT WORK — https://doi\.org/10\.5555/kit\.dead", r"BROKEN DOI LINK: reference\(s\) 2"], []),
+    ("AL-01 refs exist: doi.org unreachable → 'not checked', never 'works' or 'broken', verdict kept", "rex",
+     ["--fixtures", AL181 / "down", AL181 / "down.txt", "--out", TMP / "y1d.csv"], 0,
+     [r"\[1\] VERIFIED", r"not checked \(no usable answer from doi\.org", r"DOI LINK NOT CHECKED: reference\(s\) 1"],
+     [r"DOES NOT WORK", r": works —"]),
+    ("AL-02 refs exist: a Crossref correction notice is reported", "rex",
+     ["--fixtures", AL181 / "syn", AL181 / "syn.txt", "--out", TMP / "y2.csv"], 0,
+     [r"CORRECTION / NOTICE in Crossref: correction: 10\.5555/kit\.corr\.erratum"], []),
+    ("AL-02 literature: a reference is checked before it is offered (link, what was read, correction)", "skill-text",
+     ["literature"], 0, [r"AL-02 OK"], [r"FAIL"]),
+    ("AL-03 haste: caveats, second source and no «copy as is»", "skill-text", ["haste"], 0, [r"AL-03 OK"], [r"FAIL"]),
+    ("AL-04 Arabic address: no form that reads as feminine in the kit's instructions", "skill-text", ["address"], 0,
+     [r"AL-04 OK"], [r"FAIL"]),
+    ("AL-05 refs exist: a DOI written as LaTeX, Markdown, [doi] or a publisher URL is not called broken", "rex",
+     ["--fixtures", AL181 / "val", AL181 / "written.txt", "--out", TMP / "y5.csv"], 0,
+     [r"(?s)(DOI link \(cited DOI\): works — https://doi\.org/10\.5555/kit_a\b.*){4}", r"VERIFIED 4"],
+     [r"\): DOES NOT WORK", r"BROKEN DOI LINK"]),
+    ("AL-05 refs exist: the same in a .bib entry (escaped underscore)", "rex",
+     ["--fixtures", AL181 / "val", AL181 / "written.bib", "--out", TMP / "y5b.csv"], 0,
+     [r"works — https://doi\.org/10\.5555/kit_a\b"], [r"DOES NOT WORK"]),
+    ("AL-05 refs exist: a DOI split by a line wrap is 'could not read', not broken; printed links are encoded", "rex",
+     ["--fixtures", AL181 / "val", AL181 / "cut.txt", "--out", TMP / "y5c.csv"], 0,
+     [r"\[1\][\s\S]*could not read the DOI", r"https://doi\.org/10\.5555/kit%3Csici%3E2-%23"], [r"BROKEN DOI LINK"]),
+    ("AL-06 refs exist: unchecked corrections and retraction are printed, not silent", "rex",
+     ["--fixtures", AL181 / "live", AL181 / "refs.txt", "--out", TMP / "y6.csv"], 0,
+     [r"Corrections: not checked \(the record is from Semantic Scholar\)", r"Retraction: not checked",
+      r"Corrections: none recorded in Crossref"], []),
+    ("AL-07 refs exist: an entry that is only a DOI is UNCONFIRMED and a retraction stays flagged", "rex",
+     ["--fixtures", AL181 / "val", AL181 / "bare.txt", "--out", TMP / "y7.csv"], 0,
+     [r"\[1\] UNCONFIRMED", r"only a DOI", r"RETRACTED: reference\(s\) 1"], [r"different work"]),
+    ("AL-08 refs exist: a shortened reading is announced on screen and the cited text is kept", "rex",
+     ["--fixtures", AL181 / "val", AL181 / "written.txt", "--out", TMP / "y8.csv"], 0,
+     [r"DOI AS WRITTEN DOES NOT WORK: the entry reads «10\.5555/kit_a/full»", r"DOI TO CORRECT: reference\(s\) 4"], [r"the entry reads «[^»]*\?download"]),
+    ("AL-08 refs exist: a percent-encoded DOI link is decoded, not called broken", "rex",
+     ["--fixtures", AL181 / "val", AL181 / "encoded.txt", "--out", TMP / "y8e.csv"], 0,
+     [r"works — https://doi\.org/10\.5555/kit%3Csici%3E2-%23"], [r"DOES NOT WORK", r"%25"]),
+    ("AL-08 refs exist: a two-letter title is not taken for a bare link", "rex",
+     ["--fixtures", AL181 / "val", AL181 / "short.txt", "--out", TMP / "y8s.csv"], 0,
+     [r"\[1\] METADATA_MISMATCH"], [r"only a DOI"]),
+    ("AL-08 refs exist: a retracted work behind a wrong DOI is not attributed to the reference", "rex",
+     ["--fixtures", AL181 / "val", AL181 / "wrong.txt", "--out", TMP / "y8w.csv"], 0,
+     [r"that work is RETRACTED", r"WRONG DOI POINTS TO A RETRACTED WORK: reference\(s\) 1"], [r"(?m)^RETRACTED: reference"]),
+    ("AL-09 refs exist: a doi.org line without https:// is still a bare link", "rex",
+     ["--fixtures", AL181 / "val", AL181 / "noscheme.txt", "--out", TMP / "y9.csv"], 0, [r"\[1\] UNCONFIRMED", r"only a DOI"], [r"first author cited"]),
     # ---------------- 1.8.0 independent validation (AK-xx)
     ("AK-01 status: «incomplete» and «not done» are not read as done → stage 2", "status", [ST / "ak01_en"], 0,
      [r"المرحلة 2 من 8"], [r"المرحلة 4 من 8", r"الأدبيات: منجز"]),

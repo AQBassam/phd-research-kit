@@ -1,0 +1,8 @@
+{
+ "https://doi.org/api/handles/10.14686/buefad.559990": null,
+ "https://api.crossref.org/works/10.14686/buefad.559990": null,
+ "https://api.openalex.org/works/doi:10.14686/buefad.559990?select=id,doi,display_name,publication_year,authorships,primary_location,is_retracted": null,
+ "https://api.semanticscholar.org/graph/v1/paper/DOI:10.14686/buefad.559990?fields=title,year,authors,venue,externalIds": "r0001.json",
+ "https://doi.org/api/handles/10.1177/001316446002000104": "r0002.json",
+ "https://api.crossref.org/works/10.1177/001316446002000104": "r0003.json"
+}

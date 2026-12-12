@@ -1,0 +1,5 @@
+References
+Alpha, A. (2021). Synthetic study of feedback in rural classrooms. Journal of Synthetic Studies, 1(1), 1–9. [https://doi.org/10.5555/kit_a](https://doi.org/10.5555/kit_a)
+Alpha, A. (2021). Synthetic study of feedback in rural classrooms. Journal of Synthetic Studies, 1(1), 1–9. **https://doi.org/10.5555/kit_a**
+Alpha, A. (2021). Synthetic study of feedback in rural classrooms. Journal of Synthetic Studies, 1(1), 1–9. https://journals.example.org/doi/10.5555/kit_a?download=true
+Alpha, A. (2021). Synthetic study of feedback in rural classrooms. Journal of Synthetic Studies, 1(1), 1–9. doi: 10.5555/kit_a/full

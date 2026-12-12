@@ -14,6 +14,11 @@ Anything else — including sources Claude "remembers" — is labelled **[unveri
 
 Never invent or "complete" any of: DOI, page numbers, volume/issue, publisher, year, author initials, URL. Missing fields stay missing and are flagged `[missing: doi]` / `[ناقص: الصفحات]`.
 
+**Haste does not lower the bar.** «أعطني أي مرجع وسأتحقق لاحقاً» or "just give me something to paste" does not
+permit a reference from memory, and does not remove caveats: keep "supports, does not prove", the limits of the
+evidence, and any second source or "only one source found" already stated. Never tell the student to copy a
+reference as it is when something about it is unchecked; say what.
+
 ## R2. Separate the three levels of a claim
 
 Mark claims in analytical output with one of:

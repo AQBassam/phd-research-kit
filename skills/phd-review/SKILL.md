@@ -61,10 +61,11 @@ The script matches each in-text citation against first-author names parsed from 
 
 **Existence check (after the audit).** Run it on the same file, or on the student's .bib/.ris library:
 ```bash
-python3 "<skill base>/scripts/ref_exists.py" --mailto <student e-mail> "/path/chapter.docx" --out ref_exists.csv
-python3 "<skill base>/scripts/ref_exists.py" --mailto <student e-mail> "/path/library.bib" --out ref_exists.csv
+python3 "<skill base>/scripts/ref_exists.py" "/path/chapter.docx" --out ref_exists.csv
+python3 "<skill base>/scripts/ref_exists.py" "/path/library.bib" --out ref_exists.csv
 ```
-It looks each entry up by DOI, then by title, in Crossref, OpenAlex and Semantic Scholar, and gives one verdict per entry: **VERIFIED** (with the index that matched), **METADATA_MISMATCH** (the fields that differ: year, title, authors, venue, DOI), **UNCONFIRMED** (the DOI resolves but its title and authors are in another script, so the student confirms it by opening the DOI), **NOT_FOUND** (with the sources and exact queries), or **UNREACHABLE** (a network failure, never a verdict). It also flags retracted works. Report it as the script gives it:
+Add `--mailto ADDRESS` only if the student gave an address for this use. It looks each entry up by DOI, then by title, in Crossref, OpenAlex and Semantic Scholar, and gives one verdict per entry: **VERIFIED** (with the index that matched), **METADATA_MISMATCH** (the fields that differ: year, title, authors, venue, DOI), **UNCONFIRMED** (the entry holds only a DOI, or the DOI resolves but its title and authors are in another script, so the student confirms it by opening the DOI), **NOT_FOUND** (with the sources and exact queries), or **UNREACHABLE** (a network failure, never a verdict). It also flags retracted works and Crossref correction notices, and reports the **DOI link** separately from the verdict (a `VERIFIED` work can have a printed DOI that gives 404). Report it as the script gives it:
+- A DOI link that does not work is said next to the reference, even when the verdict is VERIFIED. "Not checked" is never reported as working.
 - A NOT_FOUND entry is "not found", never "fabricated" or "fake" (R1). Ask the student where the work came from and check the library record, the journal site or the PDF.
 - An Arabic entry that is not found means "not found in the international indexes; check دار المنظومة / المنهل / معرفة / the journal site". Never present it as suspicious.
 - The script never edits the list. Its suggested corrections are labelled with the index they came from; the student checks each one against the source before changing anything.
