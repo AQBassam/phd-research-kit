@@ -41,7 +41,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lit_search as ls  # noqa: E402
 
-VERSION = "1.8.1"
+VERSION = "1.9.0"
 
 TEMPLATES = OrderedDict([
     ("protocol.csv", (["item", "value"], [
