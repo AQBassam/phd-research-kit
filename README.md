@@ -7,9 +7,11 @@
 > one research-integrity core (`shared/integrity-rules.md`): no fabricated references or data, participant data
 > protected, writing for quality and the student's own voice rather than for detector evasion.
 >
-> - **Install:** download `phd-research-kit-vX.Y.Z.plugin` from the
->   [Releases](https://github.com/AQBassam/phd-research-kit/releases) page and upload it in
->   Claude's plugin settings, or load it in Claude Code with `claude --plugin-dir <unzipped folder>`.
+> - **Install:** in Claude Code, `/plugin marketplace add AQBassam/phd-research-kit` then
+>   `/plugin install phd-research-kit@bahith` (update later with `/plugin marketplace update bahith`); in Cowork,
+>   Plugins → Add marketplace → `AQBassam/phd-research-kit`. Or download
+>   [`phd-research-kit-latest.plugin`](https://github.com/AQBassam/phd-research-kit/releases/latest/download/phd-research-kit-latest.plugin)
+>   and upload it in Claude's plugin settings.
 > - **Scripts:** Python 3.10+ with `pip install -r requirements.txt`. 1.8.1 checks a reference before offering it (does
 >   the DOI link work, what was read, any correction). 1.8.0 was about ease of use for researchers who
 >   do not read technical English: Arabic-first skill descriptions that name the thesis stage, a guide in two parts
@@ -25,7 +27,7 @@ A bilingual (Arabic/English) toolkit of 9 skills covering the research cycle, wi
 
 **الإصدار 1.8.1** · إعداد: **بسام بن عبدالله أبو قصيدة** · [bassamailab.xyz](https://bassamailab.xyz)
 
-**ابدأ من دليل التشغيل** (ملف PDF وصفحة HTML تعمل دون اتصال، في صفحة كل إصدار): جزؤه الأول «ابدأ من هنا» سبع صفحات بلا برمجة، فيه جدول المراحل الثماني وعبارات جاهزة تنسخها إلى Claude.
+**ابدأ من [دليل التشغيل](https://bahith.bassamailab.xyz/guide/)** (صفحة على الموقع تحفظها PDF من زر الطباعة فيها، ونسخة HTML تعمل دون اتصال في صفحة كل إصدار): جزؤه الأول «ابدأ من هنا» سبع صفحات بلا برمجة، فيه جدول المراحل الثماني وعبارات جاهزة تنسخها إلى Claude.
 
 سجل التغييرات في `CHANGELOG.md`، وتقارير المراجعات المستقلة في `docs/validation/`، والاختبارات في `tests/`.
 
@@ -81,8 +83,17 @@ A bilingual (Arabic/English) toolkit of 9 skills covering the research cycle, wi
 
 ## التثبيت
 
+**في Claude Code (مرة واحدة، ثم التحديث بأمر واحد):**
+
+```
+/plugin marketplace add AQBassam/phd-research-kit
+/plugin install phd-research-kit@bahith
+```
+
+وللتحديث عند صدور إصدار جديد: `/plugin marketplace update bahith`. ومن الطرفية: `claude plugin marketplace add AQBassam/phd-research-kit` ثم `claude plugin install phd-research-kit@bahith`. وفي Cowork: الإضافات ← إضافة سوق (Add marketplace) ← `AQBassam/phd-research-kit`، ثم زر التحديث (Update) عند كل إصدار.
+
 **في Claude (claude.ai / Claude Desktop):**
-1. نزّل `phd-research-kit-vX.Y.Z.plugin` من صفحة الإصدارات، وأضفه من بطاقة الملف إن كانت إعدادات مؤسستك تسمح بإضافة الحِزم. أو ارفعه من إعدادات الحِزم في التطبيق.
+1. نزّل [`phd-research-kit-latest.plugin`](https://github.com/AQBassam/phd-research-kit/releases/latest/download/phd-research-kit-latest.plugin) (الرابط ثابت ويعطي آخر إصدار)، وأضفه من بطاقة الملف إن كانت إعدادات مؤسستك تسمح بإضافة الحِزم. أو ارفعه من إعدادات الحِزم في التطبيق.
 2. تعمل المهارات تلقائياً حين يطابق طلبك وصف إحداها، ولا يلزم أي إعداد آخر لاستخدامها في المحادثة.
 3. تُشغَّل السكربتات داخل بيئة Claude حين تكون متاحة في جلستك. وإن لم تكن متاحة، أو كانت البيانات حساسة، فاتّبع المسار المحلي.
 

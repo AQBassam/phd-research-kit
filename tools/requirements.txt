@@ -1,0 +1,3 @@
+# Build tools only (docs, site, release files); the kit itself does not need them.
+markdown>=3.5    # docs/guide/*.md and CHANGELOG.md to HTML
+pyyaml>=6.0      # front matter of docs/guide/*.md

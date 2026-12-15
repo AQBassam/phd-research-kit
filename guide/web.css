@@ -191,13 +191,32 @@ td.ok { background: var(--green-50) !important; } td.mid { background: var(--amb
 }
 @media (min-width: 1001px) and (max-width: 1250px) { .grid3 { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 
-/* ---------- print ---------- */
+/* ---------- save as PDF / print (the button calls the browser's own print, "Save as PDF" included) ---------- */
+.printbtn { display: inline-flex; align-items: center; gap: 8px; margin: 6px 10px 0 0; font: 700 14px "Tajawal", system-ui, sans-serif;
+            color: #fff; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.45); border-radius: 30px;
+            padding: 5px 16px; cursor: pointer; vertical-align: middle; }
+.printbtn:hover { background: rgba(255,255,255,.28); }
+.printbtn svg, .iconbtn svg { width: 20px; height: 20px; }
+@page { size: A4; margin: 14mm 12mm 16mm; }
 @media print {
-  .topbar, .nav, .progress, .totop, .scrim, .copy { display: none !important; }
-  main { margin: 0; padding: 0; }
-  section.chapter { break-before: page; border: 0; }
-  body { background: #fff; }
-  pre { white-space: pre-wrap; }
+  :root, [data-theme="dark"] {
+    --teal-50: #E8F6F9; --teal-100: #CDEDF3; --teal-deep: #0B3C49; --teal-dark: #00687A;
+    --ink: #1F2A33; --muted: #5B6B76; --line: #DCE5EA; --bg: #FFFFFF; --paper: #FFFFFF; --soft: #F5F8FA;
+    --green: #2E8B57; --green-50: #E7F4EC; --amber: #B7791F; --amber-50: #FBF1DE; --red: #B83A32; --red-50: #FBEAE8;
+    --code-bg: #F5F8FA; --code-ink: #1F2A33;
+  }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .topbar, .nav, .progress, .totop, .scrim, .copy, .printbtn, .results { display: none !important; }
+  html { scroll-padding-top: 0; }
+  body { background: #fff; font-size: 11pt; line-height: 1.7; }
+  main { margin: 0 !important; padding: 0 !important; }
+  .wrap { max-width: none; }
+  section.chapter, section.part { break-before: page; border: 0; box-shadow: none; }
+  .chapter-head, .hero, section.part { break-inside: avoid; }
+  h2, h3, h4 { break-after: avoid; }
+  .callout, .card, .rule, .skill, .sample, .figure, tr, pre { break-inside: avoid; }
+  .tbl { overflow: visible !important; }
+  pre { white-space: pre-wrap; padding-top: 12px; border: 1px solid var(--line); border-right: 4px solid #009BB7; }
 }
 
 /* ---------- 1.8.0: two parts ---------- */

@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+**One source for the docs and the version; updates in one command.** Phase 1 of the roadmap (no change to the skills):
+
+- **The guide is written in Markdown** in `docs/guide/` (one file per chapter). `tools/build_docs.py` builds
+  `guide/index.html` (print, PDF) from it, and the site's guide, `llms.txt` and `llms-full.txt` come from the same
+  files. The old guide said "1.8.0" in two places after 1.8.1 shipped; the version is now filled in at build time.
+- **The version is typed once**, in `.claude-plugin/plugin.json`. `tools/version.py sync` copies it into the scripts,
+  the README, the landing page and the print header; `tools/version.py check` fails CI when a copy differs.
+- **Plugin marketplace.** `.claude-plugin/marketplace.json` (marketplace `bahith`): `/plugin marketplace add
+  AQBassam/phd-research-kit`, `/plugin install phd-research-kit@bahith`, then `/plugin marketplace update bahith`
+  for each new version. Cowork: Plugins → Add marketplace. The `.plugin` file stays, now also as
+  `phd-research-kit-latest.plugin` with a link that never changes.
+- **Release workflow.** Publishing a GitHub Release checks the version everywhere and stops on a mismatch, builds the
+  `.plugin` files, the offline guide and the site (`version.json`, `/guide/`, `/changelog/`, `llms.txt`), attaches
+  them to the release, and deploys the site when deployment is switched on.
+- **Print or save as PDF** from a button in the web guide, with a print stylesheet (A4, light colours, no menus,
+  no split boxes). The release no longer attaches a PDF of the guide: readers save their own from the button.
+
 ## 1.8.1 — 2026-12-12
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz

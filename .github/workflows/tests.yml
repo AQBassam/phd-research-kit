@@ -52,6 +52,33 @@ jobs:
         run: npm install -g @anthropic-ai/claude-code
       - name: Validate the plugin manifest and skills (no account needed)
         run: claude plugin validate .claude-plugin/plugin.json
+      - name: Validate the marketplace (.claude-plugin/marketplace.json)
+        run: claude plugin validate .claude-plugin/marketplace.json --strict
+
+  docs-site:
+    name: version, docs and site build
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the build tools
+        run: python -m pip install -r tools/requirements.txt
+      - name: The version in plugin.json matches every copy (tools/version.py check)
+        run: python tools/version.py check
+      - name: Build the .plugin, the site and the offline guide
+        run: |
+          python tools/build_plugin.py --out dist
+          python tools/build_site.py --out dist
+          cd guide && python build_web.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-preview
+          path: dist/site/
+          retention-days: 7
 
   latex-arabic:
     name: Arabic LaTeX template with biblatex (XeLaTeX + biber)

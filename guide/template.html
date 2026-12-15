@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>دليل تشغيل حزمة الباحث لطلبة الدراسات العليا — الإصدار {{VERSION}}</title>
+<link rel="stylesheet" href="style.css">
+<script>window.PagedConfig = { auto: true, after: () => { window.__pagedDone = true; } };</script>
+<script src="paged.polyfill.js"></script>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<section class="cover">
+  <svg class="art" viewBox="0 0 210 297" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="20" cy="250" r="95" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="18"/>
+    <circle cx="20" cy="250" r="55" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="10"/>
+    <circle cx="205" cy="10" r="40" fill="rgba(255,255,255,.05)"/>
+    <g stroke="rgba(255,255,255,.13)" stroke-width=".5">
+      <line x1="20" y1="150" x2="190" y2="150"/><line x1="20" y1="154" x2="150" y2="154"/>
+    </g>
+    <g fill="rgba(255,255,255,.18)">
+      <circle cx="190" cy="150" r="1.6"/><circle cx="168" cy="150" r="1.6"/><circle cx="146" cy="150" r="1.6"/>
+      <circle cx="124" cy="150" r="1.6"/><circle cx="102" cy="150" r="1.6"/><circle cx="80" cy="150" r="1.6"/>
+      <circle cx="58" cy="150" r="1.6"/><circle cx="36" cy="150" r="2.6" fill="#fff"/>
+    </g>
+  </svg>
+  <div class="inner">
+    <div class="eyebrow">دليل التشغيل · لطلبة الماجستير والدكتوراه</div>
+    <h1>حزمة الباحث<br>لطلبة الدراسات العليا</h1>
+    <div class="sub">مهارات Claude التي ترافقك من اختيار الموضوع حتى المناقشة والنشر، بالعربية والإنجليزية، بضوابط نزاهة بحثية وحماية لبيانات المشاركين.</div>
+    <div class="ver">الإصدار {{VERSION}}</div>
+    <div class="parts"><span><b>الجزء الأول</b> ابدأ من هنا</span><span><b>الجزء الثاني</b> المرجع الكامل</span></div>
+  </div>
+  <div class="stats">
+{{STATS}}
+  </div>
+  <div class="foot"><span>إعداد: بسام بن عبدالله أبو قصيدة · <span dir="ltr">bassamailab.xyz</span></span><span>{{DATE}}</span></div>
+</section>
+
+<!-- ================= TOC ================= -->
+<section class="toc">
+  <h1>المحتويات</h1>
+  <ol>
+{{TOC}}
+  </ol>
+  <div class="intro"><b>لمن هذا الدليل:</b> للطالب الذي سيستخدم الحزمة، وللمشرف أو المدرّب الذي سيقدّمها لطلابه. <b>الجزء الأول</b> (الفصول 1–5) يكفيك للعمل، ولا برمجة فيه. و<b>الجزء الثاني</b> مرجع تعود إليه حين تصل إلى مرحلته في رسالتك أو حين تحتاج تفصيلاً. يصف الدليل الإصدار {{VERSION}} كما هو.</div>
+</section>
+
+{{CONTENT}}
+
+<!-- ================= BACK ================= -->
+<section class="back">
+  <div class="inner">
+    <h2>اكتب رسالتك أنت، بأدوات تحترم نزاهتها</h2>
+    <p>حزمة الباحث تساعدك على أن تبحث بمنهجية، وتحلّل بدقة، وتكتب من مادتك، وتتحقق قبل أن تعتمد. والقرار العلمي يبقى لك ولمشرفك.</p>
+    <p style="margin-top:8mm">ابدأ الآن: «ساعدني في إعداد ملف تعريف أطروحتي»، ثم «أين أنا في رسالتي؟».</p>
+  </div>
+  <div class="foot">حزمة الباحث لطلبة الدراسات العليا · الإصدار {{VERSION}} · {{MONTH_YEAR}} · ترخيص MIT<br>إعداد: بسام بن عبدالله أبو قصيدة · <span dir="ltr">https://bassamailab.xyz</span></div>
+</section>
+
+</body>
+</html>
