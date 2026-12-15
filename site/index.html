@@ -160,11 +160,13 @@
         </details>
 
         <details class="path">
-          <summary>أستخدم <bdi translate="no">Claude Code</bdi> <small>أمران في الطرفية، ثم تحديث بأمر واحد</small></summary>
+          <summary>أستخدم <bdi translate="no">Claude Code</bdi> <small>أمران للتثبيت، ثم تحديث تلقائي</small></summary>
           <p class="market">اكتب الأمرين التاليين في <bdi translate="no">Claude Code</bdi>، كلاً في سطر:</p>
           <pre class="cmd" dir="ltr" translate="no">/plugin marketplace add AQBassam/phd-research-kit
 /plugin install phd-research-kit@bahith</pre>
-          <p class="market">وعند كل إصدار جديد: <bdi class="cmdline" dir="ltr" translate="no">/plugin marketplace update bahith</bdi></p>
+          <p class="market">ولتصلك الإصدارات الجديدة تلقائياً، فعّل التحديث التلقائي مرة واحدة: اكتب <bdi class="cmdline" dir="ltr" translate="no">/plugin</bdi>، ثم تبويب <bdi lang="en">Marketplaces</bdi>، ثم <bdi dir="ltr" translate="no">bahith</bdi>، ثم التحديث التلقائي. أو حدّث يدوياً من الطرفية بأمرين، ثم ابدأ جلسة جديدة:</p>
+          <pre class="cmd" dir="ltr" translate="no">claude plugin marketplace update bahith
+claude plugin update phd-research-kit@bahith</pre>
         </details>
 
         <details class="path">

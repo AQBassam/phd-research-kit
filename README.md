@@ -8,7 +8,8 @@
 > protected, writing for quality and the student's own voice rather than for detector evasion.
 >
 > - **Install:** in Claude Code, `/plugin marketplace add AQBassam/phd-research-kit` then
->   `/plugin install phd-research-kit@bahith` (update later with `/plugin marketplace update bahith`); in Cowork,
+>   `/plugin install phd-research-kit@bahith`. To update: turn on auto-update for `bahith` once (`/plugin` → Marketplaces),
+>   or run `claude plugin marketplace update bahith` and `claude plugin update phd-research-kit@bahith`; in Cowork,
 >   Plugins → Add marketplace → `AQBassam/phd-research-kit`. Or download
 >   [`phd-research-kit-latest.plugin`](https://github.com/AQBassam/phd-research-kit/releases/latest/download/phd-research-kit-latest.plugin)
 >   and upload it in Claude's plugin settings.
@@ -90,7 +91,7 @@ A bilingual (Arabic/English) toolkit of 9 skills covering the research cycle, wi
 /plugin install phd-research-kit@bahith
 ```
 
-وللتحديث عند صدور إصدار جديد: `/plugin marketplace update bahith`. ومن الطرفية: `claude plugin marketplace add AQBassam/phd-research-kit` ثم `claude plugin install phd-research-kit@bahith`. وفي Cowork: الإضافات ← إضافة سوق (Add marketplace) ← `AQBassam/phd-research-kit`، ثم زر التحديث (Update) عند كل إصدار.
+وللتحديث: فعّل التحديث التلقائي لسوق `bahith` مرة واحدة (`/plugin` ← تبويب Marketplaces ← bahith)، أو نفّذ في الطرفية `claude plugin marketplace update bahith` ثم `claude plugin update phd-research-kit@bahith` وابدأ جلسة جديدة. الأمر الأول وحده يحدّث قائمة السوق ولا يحدّث الحزمة المثبتة. ومن الطرفية: `claude plugin marketplace add AQBassam/phd-research-kit` ثم `claude plugin install phd-research-kit@bahith`. وفي Cowork: الإضافات ← إضافة سوق (Add marketplace) ← `AQBassam/phd-research-kit`، ثم زر التحديث (Update) عند كل إصدار.
 
 **في Claude (claude.ai / Claude Desktop):**
 1. نزّل [`phd-research-kit-latest.plugin`](https://github.com/AQBassam/phd-research-kit/releases/latest/download/phd-research-kit-latest.plugin) (الرابط ثابت ويعطي آخر إصدار)، وأضفه من بطاقة الملف إن كانت إعدادات مؤسستك تسمح بإضافة الحِزم. أو ارفعه من إعدادات الحِزم في التطبيق.

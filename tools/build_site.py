@@ -61,7 +61,10 @@ def version_json(ver, date):
             "name": MARKET,
             "add": f"/plugin marketplace add {REPO}",
             "install": f"/plugin install phd-research-kit@{MARKET}",
-            "update": f"/plugin marketplace update {MARKET}",
+            # "marketplace update" alone refreshes the listing and leaves the installed plugin as it is
+            # (Claude Code docs, "Keep plugins updated"); the plugin update is a second command.
+            "update": f"claude plugin marketplace update {MARKET}",
+            "update_plugin": f"claude plugin update phd-research-kit@{MARKET}",
         },
     }
 
