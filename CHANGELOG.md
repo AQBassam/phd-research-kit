@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Proofreading requests reach phd-language more often (aimed at, not yet measured).** In the 1.8.0 routing eval
+  the weakest group was language: 8 of 18 runs loaded phd-language; in every miss Claude edited or answered
+  directly without loading any skill. The description now opens with when to use the skill: any request to
+  proofread, edit or translate thesis text, even one paragraph or before the text is pasted, because the skill keeps
+  every citation, number and claim strength. When the text is missing, the skill now asks for it instead of giving
+  general tips. The eval prompts behind the 1.8.0 figures are unchanged. New: six language prompts (`lh-*`) written
+  after the description and two everyday requests that must load no skill (`nh-*`), and
+  `tests/routing_eval/compare_language.py`, which runs the same prompts with main's and this branch's descriptions.
+
 ## 1.9.0 — 2026-12-15
 
 **One source for the docs and the version; updates in one command.** Phase 1 of the roadmap (no change to the skills):

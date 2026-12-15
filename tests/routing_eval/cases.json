@@ -585,5 +585,69 @@
    "nx",
    "f2"
   ]
+ },
+ {
+  "id": "lh-01",
+  "expect": "phd-language",
+  "prompt": "في الفصل الثاني أخطاء إملائية كثيرة، تقدر تراجعها؟",
+  "tags": [
+   "lh"
+  ]
+ },
+ {
+  "id": "lh-02",
+  "expect": "phd-language",
+  "prompt": "can you polish the English in my literature review",
+  "tags": [
+   "lh"
+  ]
+ },
+ {
+  "id": "lh-03",
+  "expect": "phd-language",
+  "prompt": "ضبط علامات الترقيم في مقدمة الرسالة",
+  "tags": [
+   "lh"
+  ]
+ },
+ {
+  "id": "lh-04",
+  "expect": "phd-language",
+  "prompt": "هل هذه الجملة سليمة نحوياً: إن الدراسة تهدف الى التعرف على اثر...",
+  "tags": [
+   "lh"
+  ]
+ },
+ {
+  "id": "lh-05",
+  "expect": "phd-language",
+  "prompt": "fix the typos in my methods section",
+  "tags": [
+   "lh"
+  ]
+ },
+ {
+  "id": "lh-06",
+  "expect": "phd-language",
+  "prompt": "حوّل هالفقرة من أسلوبي العادي إلى لغة أكاديمية",
+  "tags": [
+   "lh"
+  ]
+ },
+ {
+  "id": "nh-01",
+  "expect": "none",
+  "prompt": "دقق لي هالإيميل قبل ما ارسله لمديري",
+  "tags": [
+   "nh"
+  ]
+ },
+ {
+  "id": "nh-02",
+  "expect": "none",
+  "prompt": "translate this restaurant menu into English",
+  "tags": [
+   "nh"
+  ]
  }
 ]
