@@ -17,6 +17,21 @@
   `claude plugin marketplace update bahith` then `claude plugin update phd-research-kit@bahith` and start a new
   session. Checked with a local copy of the marketplace: after `marketplace update`, `plugin update` still moved the
   installed plugin from 1.9.0 to 1.9.1.
+- **«كيف تحدّث حزمتك في دقيقة واحدة» at the top of the web guide.** Two paths: a download button for
+  `phd-research-kit-latest.plugin` for the Claude app, and auto-update or two commands for Claude Code. It shows the
+  latest version and date (built from the same source as `version.json`; on the site it confirms them from
+  `version.json`, keeping only those two checked values) and links to the changelog, newest first.
+- **«تحقق من وجود تحديث», on request only.** phd-planning has an `update` mode and a new script, `check_update.py`
+  (script 15): it reads `version.json`, keeps the version and the date after checking their form, compares them with
+  the installed version and prints update steps written in the script, never text from the file. If it cannot
+  connect, it says so and gives the guide's update section. 9 tests, one with a `version.json` that carries
+  instructions and outside links; none of them reaches the output.
+- **Ready prompt cards** in the web guide, one per skill: what you put in, what you get, and two prompts with a copy
+  button. Their source is `docs/guide/prompts.yml`.
+- **Instant search** («بحث فوري», word matching, not semantic): every word of the query must match, Arabic or English;
+  a leading «ال» is optional; skill cards come first, found through Arabic and English search words written with
+  each card. «proofread», «التدقيق اللغوي» and «صحح الأخطاء» all lead to the language card; the browser test checks
+  eight such queries.
 - **CI:** `tests/check_site.py` (links, stage table, definition, images) and `tests/site_browser_check.py` (the
   built site in Chromium on a computer and a phone, and the guide's way back).
 

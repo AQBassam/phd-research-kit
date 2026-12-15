@@ -20,21 +20,36 @@
   document.querySelector(".scrim").addEventListener("click", closeMenu);
   document.querySelectorAll(".nav a").forEach(function (a) { a.addEventListener("click", closeMenu); });
 
-  // ---- copy buttons on code blocks
+  // ---- copy: code blocks, and the ready prompt cards (their text is in data-copy, written at build time)
+  function copyText(text, b) {
+    function done() { b.textContent = "تم النسخ"; b.classList.add("done"); setTimeout(function () { b.textContent = "نسخ"; b.classList.remove("done"); }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, fallback); } else { fallback(); }
+  }
   document.querySelectorAll("pre").forEach(function (pre) {
     var b = document.createElement("button");
     b.className = "copy"; b.type = "button"; b.textContent = "نسخ";
-    b.addEventListener("click", function () {
-      var text = pre.innerText.replace(/^نسخ\s*|^تم النسخ\s*/, "");
-      function done() { b.textContent = "تم النسخ"; setTimeout(function () { b.textContent = "نسخ"; }, 1500); }
-      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, fallback); } else { fallback(); }
-      function fallback() {
-        var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-        document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(ta);
-      }
-    });
+    b.addEventListener("click", function () { copyText(pre.innerText.replace(/^نسخ\s*|^تم النسخ\s*/, ""), b); });
     pre.insertBefore(b, pre.firstChild);
   });
+  document.querySelectorAll(".pcopy").forEach(function (b) {
+    b.setAttribute("aria-label", "نسخ الطلب");
+    b.addEventListener("click", function () { copyText(b.getAttribute("data-copy"), b); });
+  });
+
+  // ---- the upgrade hub: on the site, confirm the latest version from version.json (only two checked values are used)
+  var live = document.querySelector("[data-live]");
+  if (live && window.fetch && location.protocol.indexOf("http") === 0) {
+    fetch(live.getAttribute("data-live"), { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) return;
+      var v = live.querySelector('[data-v="version"]'), d = live.querySelector('[data-v="date_ar"]');
+      if (typeof j.version === "string" && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(j.version)) v.textContent = j.version;
+      if (typeof j.date_ar === "string" && /^[\u0600-\u06FF0-9 ]{4,30}$/.test(j.date_ar)) d.textContent = j.date_ar;
+    }).catch(function () {});
+  }
 
   // ---- scroll progress, back-to-top, active chapter
   var prog = document.querySelector(".progress"), top = document.querySelector(".totop");
@@ -51,12 +66,27 @@
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
   top.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
 
-  // ---- search (Arabic-aware: ignores diacritics and alef/ya/ta-marbuta variants)
+  // ---- instant search (فوري, not semantic): every word of the query must appear; Arabic-aware (no diacritics,
+  // alef/ya/ta-marbuta variants, a leading «ال» or «وال» on a word is optional); English is case-insensitive.
+  // Skill cards come first: their search words (Arabic and English) were written with them in prompts.yml.
   function norm(s) {
-    return s.toLowerCase().replace(/[ً-ٰٟـ]/g, "").replace(/[إأآٱ]/g, "ا")
+    return s.toLowerCase().replace(/[\u064B-\u0670\u065F\u0640]/g, "").replace(/[إأآٱ]/g, "ا")
             .replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); });
   }
+  function words(q) {
+    return norm(q).split(/[\s،,؛;:.?؟!«»"()\[\]\/\-]+/).filter(function (w) { return w.length > 1; }).map(function (w) {
+      return w.length > 4 ? w.replace(/^(وال|بال|فال|لل|ال)/, "") : w;
+    });
+  }
   var index = [];
+  document.querySelectorAll(".pcard").forEach(function (c) {
+    var title = c.querySelector("h3").textContent, text = c.innerText.replace(/نسخ/g, " ");
+    index.push({ el: c, card: true, title: title, text: c.querySelector(".pskill").textContent + " · " + c.querySelector(".flow").innerText.replace(/\s+/g, " "),
+                 n: norm(text + " " + c.getAttribute("data-keys")) });
+  });
+  var hub = document.getElementById("update");
+  if (hub) index.push({ el: hub, card: true, title: "حدّث حزمتك", text: hub.querySelector("h2").textContent,
+                        n: norm(hub.innerText + " update upgrade version تحديث حدث اصدار نسخه جديده") });
   chapters.forEach(function (c) {
     var title = c.querySelector(".chapter-head h1").textContent;
     c.querySelectorAll("p, li, td, h2, h3, h4, .callout, pre, .gate div").forEach(function (el) {
@@ -69,15 +99,20 @@
   var input = document.getElementById("q"), res = document.querySelector(".results");
   function esc(s) { return s.replace(/[&<>]/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m]; }); }
   function clearHits() { document.querySelectorAll("mark.hit").forEach(function (m) { m.outerHTML = m.innerHTML; }); }
-  input.addEventListener("input", function () {
-    var q = norm(input.value.trim());
+  var timer = null;
+  input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 60); });
+  function run() {
+    var ws = words(input.value.trim());
     clearHits();
-    if (q.length < 2) { res.classList.remove("on"); res.innerHTML = ""; return; }
-    var found = index.filter(function (x) { return x.n.indexOf(q) !== -1; });
-    var html = '<div class="count">' + (found.length ? found.length + " نتيجة" : "لا نتائج") + "</div>";
+    if (!ws.length) { res.classList.remove("on"); res.innerHTML = ""; return; }
+    var found = index.filter(function (x) { return ws.every(function (w) { return x.n.indexOf(w) !== -1; }); });
+    var cards = found.filter(function (x) { return x.card; }), rest = found.filter(function (x) { return !x.card; });
+    found = cards.concat(rest);
+    var html = '<div class="count">' + (found.length ? found.length + " نتيجة" : "لا نتائج. جرّب كلمة أقصر، أو اسم المهارة بالإنجليزية") + "</div>";
     found.slice(0, 30).forEach(function (x, i) {
-      var pos = x.n.indexOf(q), start = Math.max(0, pos - 40);
-      var snip = x.text.slice(start, pos + q.length + 60);
+      if (x.card) { html += '<a class="hitcard" href="#' + x.el.id + '" data-i="' + i + '"><b>' + esc(x.title) + "</b>" + esc(x.text.slice(0, 120)) + "</a>"; return; }
+      var pos = x.n.indexOf(ws[0]), start = Math.max(0, pos - 40);
+      var snip = x.text.slice(start, pos + ws[0].length + 60);
       html += '<a href="#' + x.chapter + '" data-i="' + i + '"><b>' + esc(x.title) + "</b>" + (start > 0 ? "…" : "") + esc(snip) + "…</a>";
     });
     res.innerHTML = html; res.classList.add("on");
@@ -86,11 +121,10 @@
         ev.preventDefault(); closeMenu();
         var el = found[+a.getAttribute("data-i")].el;
         el.scrollIntoView({ behavior: "smooth", block: "center" });
-        el.style.transition = "background .3s"; var old = el.style.background;
-        el.style.background = "#FFE58A55"; setTimeout(function () { el.style.background = old; }, 1600);
+        el.classList.add("flash"); setTimeout(function () { el.classList.remove("flash"); }, 1600);
       });
     });
-  });
+  }
   document.addEventListener("keydown", function (e) {
     if (e.key === "/" && document.activeElement !== input) { e.preventDefault(); input.focus(); }
     if (e.key === "Escape") { input.value = ""; input.dispatchEvent(new Event("input")); closeMenu(); }

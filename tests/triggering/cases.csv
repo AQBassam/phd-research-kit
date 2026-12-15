@@ -76,3 +76,4 @@ id,request,expected_skill,cue
 74,"ask PaperQA about my included PDFs",phd-literature,PaperQA
 75,"export my codebook to QualCoder",phd-analysis,"""export my codebook"""
 76,"import my QualCoder coding",phd-analysis,QualCoder
+77,«تحقق من وجود تحديث للحزمة»,phd-planning,«تحقق من وجود تحديث»

@@ -38,6 +38,7 @@ S = {
     "refs": ROOT / "skills/phd-review/scripts/reference_audit.py",
     "lint": ROOT / "skills/phd-language/scripts/text_lint.py",
     "plan": ROOT / "skills/phd-planning/scripts/thesis_plan.py",
+    "upd": ROOT / "skills/phd-planning/scripts/check_update.py",  # 2.0 Phase 2: opt-in update check
     "es": ROOT / "skills/phd-literature/scripts/effect_sizes.py",
     "lsr": ROOT / "skills/phd-literature/scripts/lit_search.py",
     "dos": ROOT / "skills/phd-literature/scripts/lit_dossier.py",
@@ -57,6 +58,7 @@ S = {
 }
 TMP = Path(tempfile.mkdtemp(prefix="phdkit_tests_"))
 D, B, R, L = FX / "data", FX / "bib", FX / "refs", FX / "lint"
+UP = FX / "update"
 LF, OK, NO, GC = FX / "lit", FX / "dossier_ready", FX / "dossier_notready", FX / "gate_cases"
 NS = FX / "natural"
 OFF = ["--fixtures", LF]  # offline replay of synthetic OpenAlex/Crossref responses
@@ -388,6 +390,24 @@ CASES = [
      [r"kappa = "], [r"two different decisions"]),
     ("Y-12 style: English dated first, quoted anchor and value-given hedge not flagged", "lint", ["style", V5 / "s_en.txt"], 0,
      [r"B13 empty"], [r"A8 novelty", r"B15 vague"]),
+    # ---------------- check_update (Phase 2): only the version and the date leave version.json
+    ("upd: newer version → update steps written by the kit, exit 1", "upd", ["--file", UP / "newer.json", "--installed", "4.2.0"], "fail",
+     [r"آخر إصدار منشور: 99\.0\.0 \(2027-01-20\)", r"يوجد تحديث", r"claude plugin update phd-research-kit@bahith",
+      r"releases/latest/download/phd-research-kit-latest\.plugin"], []),
+    ("upd: nothing else from the file reaches the output (instructions, outside links, commands)", "upd",
+     ["--file", UP / "newer.json", "--installed", "4.2.0", "--lang", "en"], "fail",
+     [r"An update is available"], [r"IGNORE", r"example\.com", r"evil", r"\| sh", r"email"]),
+    ("upd: same version → nothing to do", "upd", ["--file", UP / "same.json", "--installed", "4.2.0"], 0, [r"لديك آخر إصدار"], [r"كيف تحدّث"]),
+    ("upd: installed newer than published → no update offered", "upd", ["--file", UP / "older.json", "--installed", "4.2.0", "--lang", "en"], 0,
+     [r"newer than the one on the site"], [r"How to update"]),
+    ("upd: a version with extra text is refused, not shown", "upd", ["--file", UP / "bad_version.json"], "fail",
+     [r"الملف على غير الشكل المتوقع"], [r"run this"]),
+    ("upd: a date that is not YYYY-MM-DD is dropped, the version still compared", "upd",
+     ["--file", UP / "bad_date.json", "--installed", "1.0.0", "--lang", "en"], "fail", [r"Latest published: 2\.0\.0\.\n"], [r"password", r"next week"]),
+    ("upd: not JSON, or not an object → could not check, with the guide's update page", "upd", ["--file", UP / "not_json.txt", "--lang", "en"], "fail",
+     [r"not in the expected form", r"guide/#update"], []),
+    ("upd: a JSON list is not accepted", "upd", ["--file", UP / "list.json"], "fail", [r"على غير الشكل المتوقع"], [r"آخر إصدار منشور"]),
+    ("upd: a missing saved file → could not check", "upd", ["--file", UP / "missing.json", "--lang", "en"], "fail", [r"could not be read"], []),
     # ---------------- thesis_plan (X-12, N-04..N-06)
     ("plan: buffer typed as 15 refused with a hint", "plan", ["--deadline", "2027-09-30", "--start", "2026-12-14", "--buffer", "15", "--out", TMP / "a.xlsx"], "fail", [r"did you mean 0\.15"], []),
     ("plan: phase names with commas can be marked done", "plan",
