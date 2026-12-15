@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.0 — 2026-12-15
 
 **One source for the docs and the version; updates in one command.** Phase 1 of the roadmap (no change to the skills):
 
@@ -18,6 +18,8 @@
   them to the release, and deploys the site when deployment is switched on.
 - **Print or save as PDF** from a button in the web guide, with a print stylesheet (A4, light colours, no menus,
   no split boxes). The release no longer attaches a PDF of the guide: readers save their own from the button.
+- **CI opens the web guide in Chromium** on every change: fonts, search, menus, the print button and a printed A4
+  PDF on white paper even in the dark theme.
 
 ## 1.8.1 — 2026-12-12
 
