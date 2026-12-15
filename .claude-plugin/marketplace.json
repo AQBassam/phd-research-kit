@@ -1,0 +1,19 @@
+{
+  "name": "bahith",
+  "owner": {
+    "name": "بسام بن عبدالله أبو قصيدة",
+    "url": "https://bassamailab.xyz"
+  },
+  "metadata": {
+    "description": "سوق حزمة الباحث: أضفه مرة واحدة، وحدّث الحزمة بأمر واحد. Marketplace for the PhD Research Kit."
+  },
+  "plugins": [
+    {
+      "name": "phd-research-kit",
+      "source": "./",
+      "description": "حزمة الباحث لطلبة الماجستير والدكتوراه: 9 مهارات بالعربية والإنجليزية لمراحل الرسالة الثماني. Bilingual toolkit for master's and PhD students.",
+      "homepage": "https://bahith.bassamailab.xyz",
+      "category": "research"
+    }
+  ]
+}

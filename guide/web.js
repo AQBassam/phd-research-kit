@@ -9,6 +9,11 @@
     setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
   });
 
+  // ---- save as PDF / print: the browser's own dialog, which offers "Save as PDF"
+  document.querySelectorAll(".js-print").forEach(function (b) {
+    b.addEventListener("click", function () { body.classList.remove("menu-open"); window.print(); });
+  });
+
   // ---- mobile menu
   function closeMenu() { body.classList.remove("menu-open"); }
   document.getElementById("menuBtn").addEventListener("click", function () { body.classList.toggle("menu-open"); });

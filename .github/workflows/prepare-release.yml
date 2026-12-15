@@ -1,0 +1,49 @@
+name: prepare release
+
+# "Run workflow" with a new version (e.g. 1.9.0). It writes the version into plugin.json and every copy
+# (tools/version.py set), dates the CHANGELOG "Unreleased" section, and opens a pull request from release/v<version>.
+# Review the notes in that pull request, merge it, then publish a GitHub Release with tag v<version>: release.yml
+# does the rest.
+# Needs: Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
+# A pull request opened by this workflow does not start the tests workflow by itself (a GitHub rule for its own
+# token): run "tests" on the release branch from the Actions tab, or close and reopen the pull request.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "New version, X.Y.Z (no v)"
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+      NEW: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set the version
+        run: |
+          [[ "$NEW" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "'$NEW' is not X.Y.Z"; exit 1; }
+          python tools/version.py set "$NEW"
+          python tools/version.py check
+      - name: Commit to release/v${{ inputs.version }} and open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="release/v$NEW"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -am "Release $NEW: version in plugin.json and its copies"
+          git push origin "$BRANCH"
+          gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Release $NEW" -f head="$BRANCH" -f base="${{ github.event.repository.default_branch }}" \
+            -f body="Version $NEW written into plugin.json and every copy (tools/version.py set). Before merging: read the CHANGELOG section for $NEW. After merging: publish a GitHub Release with tag v$NEW."

@@ -1,0 +1,7 @@
+# Cover figures of the operating guide. Update them in the same commit as the change they count.
+# (The version and the date are not here: they come from .claude-plugin/plugin.json and CHANGELOG.md.)
+stats:
+  - {value: "9", label: "مهارات متخصصة"}
+  - {value: "14", label: "سكربت Python مختبراً"}
+  - {value: "8", label: "مراحل للرسالة، لكل منها عبارات جاهزة"}
+  - {value: "434", label: "اختباراً آلياً"}

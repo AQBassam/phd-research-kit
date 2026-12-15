@@ -99,6 +99,10 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 footer a { display: inline-block; min-height: 44px; padding-block: 10px; }
 .downloads a { display: inline-block; padding-block: 9px; }
 .steps .file { font-size: .85rem; }
+.market { margin-top: 36px; color: var(--teal-100); max-width: 70ch; }
+.market + .cmd + .market { margin-top: 12px; }
+.cmd { margin: 12px 0 0; padding: 14px 18px; background: rgb(0 0 0 / .22); border: 1px solid rgb(255 255 255 / .16); border-radius: 8px; color: #fff; font: .92rem/1.7 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; text-align: left; overflow-x: auto; white-space: pre; }
+.cmdline { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .9em; color: #fff; }
 .chapters { list-style: none; margin: 10px 0 14px; padding: 0; }
 .chapters li { display: flex; justify-content: space-between; gap: 16px; padding-block: 4px; border-bottom: 1px solid var(--line); font-size: .95rem; }
 .chapters span { color: var(--muted); }

@@ -46,7 +46,7 @@
           </dl>
           <div class="actions">
             <a class="btn" href="#install">ثبّت الحزمة</a>
-            <a class="more" href="https://github.com/AQBassam/phd-research-kit/releases/download/v1.8.1/researcher-kit-guide-v1.8.1.pdf">نزّل الدليل (<bdi>PDF</bdi>)</a>
+            <a class="more" href="guide/">اقرأ الدليل</a>
             <a class="more" href="https://github.com/AQBassam/phd-research-kit">المصدر على <bdi translate="no">GitHub</bdi></a>
           </div>
         </div>
@@ -138,11 +138,15 @@
       <div class="wrap">
         <h2>التثبيت في ثلاث خطوات</h2>
         <ol class="steps">
-          <li><b>نزّل الملف</b><span><a class="btn" href="https://github.com/AQBassam/phd-research-kit/releases/download/v1.8.1/phd-research-kit-v1.8.1.plugin">نزّل ملف الحزمة</a></span><span class="file"><bdi dir="ltr">phd-research-kit-v1.8.1.plugin</bdi></span></li>
+          <li><b>نزّل الملف</b><span><a class="btn" href="https://github.com/AQBassam/phd-research-kit/releases/latest/download/phd-research-kit-latest.plugin">نزّل ملف الحزمة</a></span><span class="file"><bdi dir="ltr">phd-research-kit-latest.plugin</bdi> · آخر إصدار دائماً</span></li>
           <li><b>أضفه إلى Claude</b><span>ارفعه في محادثة واضغط زر الإضافة، أو أضفه من الإعدادات في قسم الإضافات. قد لا يتوفر هذا في كل خطة أو تطبيق.</span></li>
           <li><b>تأكد أنه يعمل</b><span>في محادثة جديدة اكتب: «ساعدني في إعداد ملف تعريف أطروحتي».</span></li>
         </ol>
-        <p class="downloads">الدليل: <a href="https://github.com/AQBassam/phd-research-kit/releases/download/v1.8.1/researcher-kit-guide-v1.8.1.pdf"><bdi>PDF</bdi></a> أو <a href="https://github.com/AQBassam/phd-research-kit/releases/download/v1.8.1/researcher-kit-guide-v1.8.1.html">صفحة <bdi>HTML</bdi> تعمل دون اتصال</a>. وكل الملفات في <a href="https://github.com/AQBassam/phd-research-kit/releases/tag/v1.8.1">صفحة الإصدار</a>.</p>
+        <p class="market">تستخدم <bdi translate="no">Claude Code</bdi>؟ أضف سوق الحزمة مرة واحدة، فتصلك الإصدارات الجديدة بأمر واحد دون تنزيل ملف:</p>
+        <pre class="cmd" dir="ltr" translate="no">/plugin marketplace add AQBassam/phd-research-kit
+/plugin install phd-research-kit@bahith</pre>
+        <p class="market">وللتحديث لاحقاً: <bdi class="cmdline" dir="ltr" translate="no">/plugin marketplace update bahith</bdi>. في <bdi translate="no">Cowork</bdi>: الإضافات ← إضافة سوق، واكتب <bdi class="cmdline" dir="ltr" translate="no">AQBassam/phd-research-kit</bdi>، ثم زر التحديث عند كل إصدار. التفاصيل في <a href="guide/#ch2">الفصل الثاني من الدليل</a>.</p>
+        <p class="downloads">الدليل: <a href="guide/">صفحة على الموقع</a> يمكنك حفظها <bdi>PDF</bdi> من زر الطباعة فيها، أو <a href="https://github.com/AQBassam/phd-research-kit/releases/latest/download/researcher-kit-guide-latest.html">نسخة <bdi>HTML</bdi> تعمل دون اتصال</a>. وما تغيّر في كل إصدار في <a href="changelog/">سجل الإصدارات</a>، وكل الملفات في <a href="https://github.com/AQBassam/phd-research-kit/releases/latest">صفحة آخر إصدار</a>.</p>
       </div>
     </section>
   </main>
@@ -150,6 +154,7 @@
   <footer>
     <div class="wrap">
       <span>إعداد: بسام بن عبدالله أبو قصيدة · <a href="https://bassamailab.xyz" dir="ltr">bassamailab.xyz</a></span>
+      <span><a href="changelog/">سجل الإصدارات</a> · <a href="llms.txt" dir="ltr">llms.txt</a></span>
       <a href="#main">العودة إلى الأعلى</a>
     </div>
   </footer>

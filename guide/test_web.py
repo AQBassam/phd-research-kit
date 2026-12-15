@@ -33,8 +33,16 @@ async def main():
         chaps = await pg.evaluate("document.querySelectorAll('section.chapter').length")
         tocp = await pg.evaluate("document.querySelectorAll('.toc li.part').length")
         print("parts:", parts, "chapters:", chaps, "toc part headings:", tocp)
+        # 1.9.0: "حفظ كـ PDF / طباعة" calls window.print() and the print stylesheet hides the menus
+        await pg.evaluate("window.__printed = 0; window.print = () => { window.__printed++ }")
+        prints = await pg.evaluate("document.querySelectorAll('.js-print').length")
+        await pg.click("#printBtn"); printed = await pg.evaluate("window.__printed")
+        await pg.emulate_media(media="print")
+        hidden = await pg.evaluate("['.topbar', '.nav', '.printbtn'].every(s => [...document.querySelectorAll(s)].every(e => getComputedStyle(e).display == 'none'))")
+        print("print buttons:", prints, "window.print calls:", printed, "menus hidden in print:", hidden)
         await b.close()
         # 1.8.0: the two-part structure, and the checks above as assertions
         assert (parts, chaps, tocp) == (2, 15, 2), (parts, chaps, tocp)
         assert not errs and not reqs and ow <= 0, (errs, reqs, ow)
+        assert (prints, printed, hidden) == (2, 1, True), (prints, printed, hidden)
 asyncio.run(main())
