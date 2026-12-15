@@ -7,13 +7,25 @@ shows its column names on a computer and a label in every cell on a phone; the g
 back to the landing page.
 """
 import asyncio
+import functools
+import http.server
 import sys
+import threading
 from pathlib import Path
 
 from playwright.async_api import async_playwright
 
 SITE = Path(sys.argv[1] if len(sys.argv) > 1 else "dist/site").resolve()
 OUT = SITE.parent
+
+# Served over http on this machine, as nginx serves it: file:// pages cannot load fonts (CORS) and a folder link such
+# as the guide's "../" would open the browser's own file listing instead of index.html.
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+SERVER = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(SITE)))
+threading.Thread(target=SERVER.serve_forever, daemon=True).start()
+BASE = f"http://127.0.0.1:{SERVER.server_address[1]}/"
 
 
 async def main():
@@ -22,14 +34,20 @@ async def main():
         b = await p.chromium.launch()
 
         async def page(**ctx):
-            c = await b.new_context(offline=True, **ctx)
+            c = await b.new_context(**ctx)
+
+            async def only_local(route):  # anything outside the site is recorded and refused
+                if route.request.url.startswith(BASE):
+                    await route.continue_()
+                else:
+                    reqs.append(route.request.url); await route.abort()
+            await c.route("**/*", only_local)
             pg = await c.new_page()
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.on("console", lambda m: m.type == "error" and errs.append(m.text))
-            pg.on("request", lambda r: (not r.url.startswith(("file:", "data:"))) and reqs.append(r.url))
             return pg
 
-        home = (SITE / "index.html").as_uri()
+        home = BASE
         pc = await page(viewport={"width": 1366, "height": 900})
         await pc.goto(home); await pc.wait_for_timeout(500)
         # the install drawings load lazily; ask for them now and wait, so "broken" means broken, not "not yet needed"
@@ -40,7 +58,7 @@ async def main():
         await pc.click("#install details.path:nth-of-type(2) summary"); await pc.wait_for_timeout(200)
         await pc.locator("#install").screenshot(path=str(OUT / "site-install.png"))
         # the guide: the way back to the landing page
-        await pc.goto((SITE / "guide" / "index.html").as_uri()); await pc.wait_for_timeout(400)
+        await pc.goto(BASE + "guide/"); await pc.wait_for_timeout(400)
         await pc.click("#homeLink"); await pc.wait_for_timeout(400)
         back = pc.url
 
@@ -57,8 +75,9 @@ async def main():
     print("errors:", errs, "| outside requests:", reqs)
     assert len(heads) == 3 and all(heads), heads
     assert not broken and ow <= 0 and labels == 24, (broken, ow, labels)
-    assert back.rstrip("/").endswith(("site/index.html", "site")), back
+    assert back in (BASE, BASE + "index.html"), back
     assert not errs and not reqs, (errs, reqs)
 
 
 asyncio.run(main())
+SERVER.shutdown()
