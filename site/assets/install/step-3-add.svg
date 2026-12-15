@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="t"><title id="t">رسم توضيحي: بطاقة الحزمة وفيها زر الإضافة</title>
+<rect width="320" height="200" rx="16" fill="#E8F6F9"/>
+<rect x="40" y="30" width="240" height="140" rx="14" fill="#fff" stroke="#00687A" stroke-width="3"/>
+<rect x="216" y="48" width="44" height="44" rx="10" fill="#0B3C49"/>
+<path d="M230 62h6a4 4 0 0 1 8 0h6v6a4 4 0 0 1 0 8v6h-20z" fill="#7FD3E2"/>
+<rect x="88" y="54" width="116" height="12" rx="6" fill="#0B3C49"/>
+<rect x="120" y="74" width="84" height="10" rx="5" fill="#CDEDF3"/>
+<rect x="60" y="108" width="200" height="8" rx="4" fill="#E8F6F9"/>
+<rect x="60" y="124" width="104" height="30" rx="15" fill="#009BB7"/>
+<path d="M112 131v16M104 139h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<path d="M150 146l0 32 8-8 6 13 6-3-6-12 11-1z" fill="#fff" stroke="#0B3C49" stroke-width="2.4" stroke-linejoin="round"/>
+</svg>

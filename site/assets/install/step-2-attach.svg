@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="t"><title id="t">رسم توضيحي: الملف مرفق في خانة الكتابة في محادثة Claude</title>
+<rect width="320" height="200" rx="16" fill="#E8F6F9"/>
+<rect x="28" y="30" width="170" height="14" rx="7" fill="#CDEDF3"/>
+<rect x="28" y="52" width="120" height="14" rx="7" fill="#CDEDF3"/>
+<rect x="24" y="92" width="272" height="84" rx="14" fill="#fff" stroke="#00687A" stroke-width="3"/>
+<g transform="translate(150 104)">
+<rect width="132" height="34" rx="8" fill="#E8F6F9" stroke="#009BB7" stroke-width="2"/>
+<path d="M104 8h12l6 6v12a2 2 0 0 1-2 2h-16a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" fill="#fff" stroke="#00687A" stroke-width="2"/>
+<text x="50" y="22" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10.5" font-weight="700" fill="#0B3C49">….plugin</text>
+</g>
+<g transform="translate(250 146)" fill="none" stroke="#00687A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M18 6l-9.5 9.5a4.5 4.5 0 0 0 6.4 6.4L24.5 12.3a7.5 7.5 0 0 0-10.6-10.6L4.4 11.2"/>
+</g>
+<circle cx="52" cy="154" r="14" fill="#009BB7"/>
+<path d="M52 161v-14M46 152l6-6 6 6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
