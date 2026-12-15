@@ -6,6 +6,9 @@ on the same prompts, then print the results side by side. Needs Claude Code sign
     python tests/routing_eval/compare_language.py --tags la lh    # fewer prompts, cheaper
     python tests/routing_eval/compare_language.py --report-only routing-results   # print an earlier run again
 
+Without Claude Code credit, the same run can go on GitHub Actions with an API key: see
+.github/workflows/routing-eval.yml (it runs only when someone starts it).
+
 Why these tags: la = the language prompts behind the 1.8.0 figures; lh = new language prompts written for 1.10.0
 and not used while the description was rewritten; nh + no = requests that must NOT load any skill (a wider
 description must not catch an ordinary email or menu); wr + re = the skills next to phd-language, which a wider
@@ -23,10 +26,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def run(target, out, tags, runs, model):
+def run(target, out, tags, runs, model, max_cost=None, jobs=None):
     cmd = ["claude", "plugin", "eval", str(target), "--eval-dir", "tests/routing_eval/suite", "--ablation", "none",
            "--runs", str(runs), "--model", model, "--no-publish", "--trust-plugin", "--threshold", "0",
            "--json", str(out), "--tag", *tags]
+    if max_cost:
+        cmd += ["--max-cost-usd", str(max_cost)]
+    if jobs:
+        cmd += ["--concurrency", str(jobs)]
     print("+", " ".join(cmd), flush=True)
     subprocess.run(cmd, check=False)
     if not out.exists():
@@ -72,6 +79,8 @@ def main():
     ap.add_argument("--model", default="sonnet")
     ap.add_argument("--out", default="routing-results")
     ap.add_argument("--report-only", metavar="DIR")
+    ap.add_argument("--max-cost-usd", type=float, help="cost ceiling for EACH of the two runs (before and after)")
+    ap.add_argument("-j", "--concurrency", type=int, help="agent runs at once, 1-8 (default: Claude Code's own)")
     a = ap.parse_args()
     if a.report_only:
         report(Path(a.report_only) / "before.json", Path(a.report_only) / "after.json")
@@ -81,11 +90,11 @@ def main():
     try:
         subprocess.run(["git", "-C", str(ROOT), "worktree", "add", "--detach", "-q", str(tmp / "kit"), "HEAD"], check=True)
         subprocess.run(["git", "-C", str(tmp / "kit"), "checkout", "-q", a.base, "--", "skills"], check=True)
-        run(tmp / "kit", out / "before.json", a.tags, a.runs, a.model)
+        run(tmp / "kit", out / "before.json", a.tags, a.runs, a.model, a.max_cost_usd, a.concurrency)
     finally:
         subprocess.run(["git", "-C", str(ROOT), "worktree", "remove", "--force", str(tmp / "kit")], check=False)
         shutil.rmtree(tmp, ignore_errors=True)
-    run(ROOT, out / "after.json", a.tags, a.runs, a.model)
+    run(ROOT, out / "after.json", a.tags, a.runs, a.model, a.max_cost_usd, a.concurrency)
     report(out / "before.json", out / "after.json")
 
 
