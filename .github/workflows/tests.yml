@@ -74,6 +74,19 @@ jobs:
           python tools/build_plugin.py --out dist
           python tools/build_site.py --out dist
           cd guide && python build_web.py
+      - name: Open the web guide in Chromium (fonts, search, menus, print button, offline)
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          cd guide && python test_web.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guide-browser-check
+          path: |
+            guide/*.png
+            guide/print-test.pdf
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: site-preview

@@ -13,6 +13,7 @@ guide/*.pdf
 synergy_cache.sqlite
 guide/m?.png
 guide/w?.png
+guide/print-test.pdf
 tests/routing_eval/suite/results/
 # built from docs/ and the version in plugin.json (tools/build_docs.py, build_site.py, build_plugin.py)
 guide/index.html

@@ -39,6 +39,7 @@ async def main():
         await pg.click("#printBtn"); printed = await pg.evaluate("window.__printed")
         await pg.emulate_media(media="print")
         hidden = await pg.evaluate("['.topbar', '.nav', '.printbtn'].every(s => [...document.querySelectorAll(s)].every(e => getComputedStyle(e).display == 'none'))")
+        await pg.pdf(path="print-test.pdf", format="A4", print_background=True)  # what "Save as PDF" gives
         print("print buttons:", prints, "window.print calls:", printed, "menus hidden in print:", hidden)
         await b.close()
         # 1.8.0: the two-part structure, and the checks above as assertions
