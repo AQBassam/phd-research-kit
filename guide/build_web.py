@@ -48,6 +48,30 @@ ICON = {
  "home": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
  "up": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
 }
+# ---- Phase 2: the upgrade hub and the ready prompt cards, at the top of the web guide (not in the print guide)
+import html as _html
+import yaml  # tools/requirements.txt
+SITE = "https://bahith.bassamailab.xyz"
+LATEST = "https://github.com/AQBassam/phd-research-kit/releases/latest/download/phd-research-kit-latest.plugin"
+CARDS = yaml.safe_load(Path("../docs/guide/prompts.yml").read_text(encoding="utf-8"))["cards"]
+assert len(CARDS) == 9 and len({c["skill"] for c in CARDS}) == 9, "prompts.yml: one card for each of the 9 skills"
+E = _html.escape
+def prompt_html(t):  # [ ] marks what the student fills in
+    return re.sub(r"\[([^\]]+)\]", r'<span class="fill">[\1]</span>', E(t, quote=False))
+ARABIC = re.compile("[\u0600-\u06FF]")
+def one_prompt(t):
+    ltr = "" if ARABIC.search(t) else ' dir="ltr"'
+    return (f'<div class="prompt"{ltr}><p>{prompt_html(t)}</p>'
+            f'<button class="pcopy" type="button" data-copy="{E(t)}">نسخ</button></div>')
+def one_card(c):
+    keys = E(c["skill"] + " " + c["title"] + " " + c["keys"])
+    return (f'<article class="pcard" id="p-{c["skill"]}" data-keys="{keys}">'
+            f'<header><span class="pstage">{E(c["stage"])}</span><h3>{E(c["title"])}</h3>'
+            f'<bdi class="pskill" dir="ltr" translate="no">{c["skill"]}</bdi></header>'
+            f'<div class="flow"><div><b>تضع</b>{E(c["put"])}</div><span class="arrow" aria-hidden="true">←</span>'
+            f'<div><b>تحصل على</b>{E(c["get"])}</div></div>'
+            + "".join(one_prompt(t) for t in c["prompts"]) + '</article>')
+cards_html = "\n".join(one_card(c) for c in CARDS)
 if ARGS.hosted:
     HEAD = ('<meta name="description" content="دليل تشغيل حزمة الباحث لطلبة الدراسات العليا: التثبيت والتحديث، وما تفعله كل مهارة، وحدود الحزمة.">\n'
             '<link rel="canonical" href="https://bahith.bassamailab.xyz/guide/">\n'
@@ -55,12 +79,18 @@ if ARGS.hosted:
             '<link rel="stylesheet" href="guide.css">')
     SCRIPT = '<script src="guide.js"></script>'
     HOME = '../'
+    CHANGELOG = "../changelog/"
+    HUBVER = (f'<p class="hubver" data-live="../version.json">آخر إصدار: <b data-v="version">{VERSION}</b> · '
+              f'<span data-v="date_ar">{DATE}</span> · <a href="{CHANGELOG}">ما الجديد فيه؟ سجل التغييرات، الأحدث أولاً</a></p>')
     NAVNOTE = ('أحدث نسخة من الدليل دائماً. لحفظها PDF أو طباعتها اضغط زر الطباعة في الشريط العلوي.<br>'
                '<a href="../">صفحة الحزمة</a> · <a href="../changelog/">سجل التغييرات</a>')
 else:
     HEAD = f"<style>{css}</style>"
     SCRIPT = f"<script>{js}</script>"
     HOME = "https://bahith.bassamailab.xyz/"
+    CHANGELOG = f"{SITE}/changelog/"
+    HUBVER = (f'<p class="hubver">هذه النسخة من الدليل للإصدار <b>{VERSION}</b> ({DATE}). لمعرفة آخر إصدار افتح '
+              f'<a href="{SITE}/guide/#update">صفحة التحديث على الموقع</a>، أو <a href="{CHANGELOG}">سجل التغييرات</a> (الأحدث أولاً).</p>')
     NAVNOTE = "يعمل هذا الدليل دون اتصال بالإنترنت: الخطوط والتنسيق والبرمجة كلها داخل هذا الملف."
 html = f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="light">
@@ -81,9 +111,10 @@ html = f'''<!DOCTYPE html>
 </header>
 <div class="progress"></div>
 <nav class="nav" aria-label="المحتويات">
-  <div class="search">{ICON["search"]}<input id="q" type="search" placeholder="ابحث في الدليل…  ( / )" autocomplete="off"></div>
+  <div class="search">{ICON["search"]}<input id="q" type="search" placeholder="بحث فوري: مهارة أو كلمة، بالعربية أو الإنجليزية  ( / )" aria-label="بحث فوري في الدليل" autocomplete="off"></div>
   <div class="results"></div>
-  <ol class="toc">{nav}</ol>
+  <ol class="toc"><li class="ch top"><a href="#update"><span class="n">↻</span><span>حدّث حزمتك</span></a></li><li class="ch top"><a href="#prompts"><span class="n">❝</span><span>بطاقات جاهزة للنسخ</span></a></li>
+{nav}</ol>
   <div class="navfoot">{NAVNOTE}<br>الإصدار {VERSION} · {DATE}<br>إعداد: بسام بن عبدالله أبو قصيدة<br><a href="https://bassamailab.xyz">bassamailab.xyz</a></div>
 </nav>
 <div class="scrim"></div>
@@ -99,6 +130,28 @@ html = f'''<!DOCTYPE html>
   </div>
   <div class="meta">إعداد: بسام بن عبدالله أبو قصيدة · <a href="https://bassamailab.xyz" style="color:#fff">bassamailab.xyz</a> · {DATE} · لمن هذا الدليل: للطالب الذي سيستخدم الحزمة، وللمشرف أو المدرّب الذي سيقدّمها لطلابه. <b>الجزء الأول</b> (الفصول 1–5) يكفيك للعمل، و<b>الجزء الثاني</b> مرجع كامل.</div>
 </header>
+<section class="hub" id="update" aria-labelledby="update-h">
+  <h2 id="update-h">كيف تحدّث حزمتك في دقيقة واحدة</h2>
+  {HUBVER}
+  <div class="hubpaths">
+    <div class="hubpath"><h3>تستخدم تطبيق Claude في المتصفح أو على الحاسوب</h3>
+      <ol><li><a class="hubbtn" href="{LATEST}">نزّل آخر إصدار</a><br><span class="muted">يُحفظ باسم <bdi dir="ltr" translate="no">phd-research-kit-latest.plugin</bdi>، وهو آخر إصدار دائماً.</span></li>
+        <li>أضفه إلى Claude كما أضفت الحزمة أول مرة (<a href="#ch2">الفصل 2</a>).</li><li>ابدأ محادثة جديدة.</li></ol></div>
+    <div class="hubpath"><h3>تستخدم <bdi translate="no">Claude Code</bdi></h3>
+      <p>مرة واحدة تكفي: اكتب <code>/plugin</code>، ثم تبويب <bdi lang="en">Marketplaces</bdi>، ثم <code>bahith</code>، ثم فعّل التحديث التلقائي. أو حدّث يدوياً من الطرفية:</p>
+      <pre>claude plugin marketplace update bahith
+claude plugin update phd-research-kit@bahith</pre>
+      <p>ثم ابدأ جلسة جديدة. الأمر الأول وحده يحدّث قائمة السوق فقط ولا يحدّث الحزمة.</p></div>
+  </div>
+  <p class="hubcheck">لا تعرف إصدارك؟ اكتب لـ Claude: <q>تحقق من وجود تحديث للحزمة</q>. لا يجري هذا الفحص إلا حين تطلبه، ولا يأخذ من الموقع إلا رقم الإصدار وتاريخه.</p>
+</section>
+<section class="prompts" id="prompts" aria-labelledby="prompts-h">
+  <h2 id="prompts-h">بطاقات جاهزة للنسخ</h2>
+  <p>لكل مهارة بطاقة: ما تضعه، وما تحصل عليه، وجملتان تنسخهما إلى Claude. ضع مادتك مكان ما بين القوسين <span class="fill">[ ]</span>. للتفاصيل <a href="#ch6">الفصل 6</a>.</p>
+  <div class="pgrid">
+{cards_html}
+  </div>
+</section>
 {body}
 <div class="closing"><b>اكتب رسالتك أنت، بأدوات تحترم نزاهتها</b>حزمة الباحث لطلبة الدراسات العليا · الإصدار {VERSION} · ترخيص MIT<br>إعداد: بسام بن عبدالله أبو قصيدة · <a href="https://bassamailab.xyz">bassamailab.xyz</a></div>
 </div></main>
@@ -111,8 +164,9 @@ html = f'''<!DOCTYPE html>
 def new_tab(m):
     tag = m.group(0)
     return tag if "target=" in tag else tag[:-1] + ' target="_blank" rel="noopener">'
-html = re.sub(r'<a\s[^>]*href="https?://[^"]*"[^>]*>', new_tab, html)
-assert not re.search(r'<a\s(?![^>]*target=)[^>]*href="https?://', html), "an outside link would open in the same tab"
+# (a download link stays in the same tab, as on the landing page: a new tab would only flash open and close)
+html = re.sub(r'<a\s[^>]*href="https?://(?![^"]*/download/)[^"]*"[^>]*>', new_tab, html)
+assert not re.search(r'<a\s(?![^>]*target=)[^>]*href="https?://(?![^"]*/download/)', html), "an outside link would open in the same tab"
 if ARGS.hosted:
     out_dir = Path(ARGS.hosted); (out_dir / "fonts").mkdir(parents=True, exist_ok=True)
     (out_dir / "index.html").write_text(html, encoding="utf-8")

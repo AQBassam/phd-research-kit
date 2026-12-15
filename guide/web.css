@@ -264,3 +264,54 @@ table.stages .sk.field { font-family: inherit; direction: rtl; color: var(--mute
   table.stages td:nth-child(4)::before { content: "ما تتحقق منه أنت"; }
   table.stages td:not(.st)::before { display: block; font-weight: 800; color: var(--teal-dark); font-size: 13px; margin-bottom: 3px; }
 }
+
+/* ---------- Phase 2: upgrade hub, ready prompt cards, instant search ---------- */
+.hub, .prompts { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 26px 28px; margin: 0 0 30px; }
+.hub { border-top: 6px solid var(--teal); }
+.hub h2, .prompts h2 { margin: 0 0 8px; font-size: 26px; font-weight: 900; color: var(--teal-deep); }
+.hubver { color: var(--muted); }
+.hubver b { color: var(--teal-deep); font-size: 1.1em; }
+.hubpaths { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin: 14px 0; }
+.hubpath { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.hubpath h3 { margin: 0 0 8px; font-size: 17px; color: var(--teal-dark); }
+.hubpath ol { margin-bottom: 0; }
+.hubpath pre { margin: 8px 0 10px; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+.hubbtn { display: inline-block; background: #009BB7; color: #fff !important; font-weight: 800; text-decoration: none; border-radius: 30px; padding: 6px 18px; }
+.hubbtn:hover { background: #00687A; }
+.muted { color: var(--muted); font-size: .9em; }
+.hubcheck { margin: 0; background: var(--teal-50); border-radius: 12px; padding: 10px 14px; }
+.hubcheck q, .prompt p { color: var(--teal-deep); font-weight: 700; }
+.pgrid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: 14px; }
+.pcard { display: flex; flex-direction: column; gap: 10px; background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+.pcard header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.pcard h3 { margin: 0; font-size: 18px; font-weight: 900; color: var(--teal-deep); flex: 1 1 auto; }
+.pstage { order: -1; flex-basis: 100%; font-size: 12.5px; font-weight: 700; color: var(--teal); }
+.pskill { font-family: "Mono", monospace; font-size: 11.5px; color: var(--muted); }
+.flow { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: stretch; font-size: 13.5px; line-height: 1.6; }
+.flow > div { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px; }
+.flow b { display: block; font-size: 12px; color: var(--teal-dark); }
+.flow .arrow { align-self: center; color: var(--teal); font-weight: 900; }
+.prompt { position: relative; background: var(--paper); border: 1px dashed var(--teal); border-radius: 10px; padding: 8px 10px 8px 62px; }
+.prompt[dir="ltr"] { padding: 8px 62px 8px 10px; text-align: left; }
+.prompt p { margin: 0; font-size: 14.5px; line-height: 1.7; }
+.fill { color: var(--amber); font-weight: 700; }
+.pcopy { position: absolute; top: 8px; left: 8px; font: 700 12px "Tajawal"; color: #fff; background: #009BB7; border: 0; border-radius: 7px;
+         padding: 3px 10px; cursor: pointer; direction: rtl; }
+.prompt[dir="ltr"] .pcopy { left: auto; right: 8px; }
+.pcopy:hover { background: #00687A; }
+.pcopy.done, .copy.done { background: var(--green); color: #fff; }
+.toc li.top a { font-weight: 700; color: var(--teal-deep); }
+.toc li.top a .n { background: #009BB7; color: #fff; }
+.results a.hitcard { background: var(--teal-50); border-right: 4px solid #009BB7; }
+.flash { outline: 3px solid #FFE58A; outline-offset: 3px; transition: outline-color .3s; }
+@media (max-width: 1250px) { .pgrid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 760px) {
+  .hub, .prompts { padding: 20px 16px; }
+  .hubpaths, .pgrid { grid-template-columns: 1fr; }
+}
+@media print {
+  .pcopy { display: none !important; }
+  .prompt { padding: 8px 10px; }
+  .hub, .prompts { break-inside: avoid-page; }
+  .pcard { break-inside: avoid; }
+}

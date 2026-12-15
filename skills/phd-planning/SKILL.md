@@ -1,6 +1,6 @@
 ---
 name: phd-planning
-description: "طوال مراحل الرسالة — إدارة المشروع. تحدد أين أنت في رسالتك وما خطوتك التالية، وتبني خطة الإنجاز والجدول الزمني من الموعد النهائي، وتقترح مهام الأسبوع، وتجهّز اجتماعات المشرف وتردّ على ملاحظاته، وتعيد ضبط الجدول حين تتأخر. Throughout the thesis: where am I and what next, the completion plan and timeline, this week's tasks, supervisor meetings and comments, catching up. أمثلة: «أين أنا في رسالتي؟»، «من أين أبدأ؟»، «ما الخطوة التالية؟»، «خطة إنجاز الأطروحة»، «جدول زمني حتى التسليم»، «ماذا أنجز في أطروحتي هذا الأسبوع؟»، «اجتماع المشرف»، «الرد على ملاحظات المشرف»، «تأخرت في رسالتي». Examples: \"where am I in my thesis\", \"what should I do next\", \"plan my thesis timeline\", \"work back from my deadline\", \"what should I do on my thesis this week\", \"prepare for my supervisor meeting\", \"reply to my supervisor's comments\", \"I'm behind schedule\". ليست لـ: هيكل الفصول (phd-writing، المرحلة 6)، مقترح البحث (phd-scoping، المرحلة 1)، الرد على محكّمي المجلات (phd-dissemination، المرحلة 8)."
+description: "طوال مراحل الرسالة — إدارة المشروع. تحدد أين أنت في رسالتك وما خطوتك التالية، وتبني خطة الإنجاز والجدول الزمني من الموعد النهائي، وتقترح مهام الأسبوع، وتجهّز اجتماعات المشرف وتردّ على ملاحظاته، وتعيد ضبط الجدول حين تتأخر. Throughout the thesis: where am I and what next, the completion plan and timeline, this week's tasks, supervisor meetings and comments, catching up. أمثلة: «أين أنا في رسالتي؟»، «من أين أبدأ؟»، «ما الخطوة التالية؟»، «خطة إنجاز الأطروحة»، «جدول زمني حتى التسليم»، «ماذا أنجز في أطروحتي هذا الأسبوع؟»، «اجتماع المشرف»، «الرد على ملاحظات المشرف»، «تأخرت في رسالتي»، «تحقق من وجود تحديث». Examples: \"where am I in my thesis\", \"what should I do next\", \"plan my thesis timeline\", \"work back from my deadline\", \"what should I do on my thesis this week\", \"prepare for my supervisor meeting\", \"reply to my supervisor's comments\", \"I'm behind schedule\". ليست لـ: هيكل الفصول (phd-writing، المرحلة 6)، مقترح البحث (phd-scoping، المرحلة 1)، الرد على محكّمي المجلات (phd-dissemination، المرحلة 8)."
 ---
 
 # PhD Planning — إدارة مشروع الأطروحة
@@ -22,6 +22,7 @@ description: "طوال مراحل الرسالة — إدارة المشروع. 
 | **meeting** | supervisor meeting / اجتماع المشرف | Agenda before; minutes + action log after |
 | **feedback** | track supervisor comments / ملاحظات المشرف | Feedback tracker table with status |
 | **recover** | I'm behind / تأخرت | Re-plan with explicit scope trade-offs |
+| **update** | تحقق من وجود تحديث / check for a kit update | Installed vs published version, and how to update |
 
 ## where — «أين أنا في رسالتي؟»
 The student does not know which stage they are at, or what to do next. Answer in plain Arabic (or English if they wrote in English), short, no jargon.
@@ -54,6 +55,12 @@ Use `references/feedback-tracker.md`. Every supervisor comment gets an ID, locat
 
 ## recover
 Quantify the gap (weeks behind × critical path), then present options with consequences: compress (fewer revision cycles), cut scope (drop a sub-RQ, reduce sample within power limits — recheck with phd-design), add time (extension procedures — student checks university rules), or parallelise. Recommend one. Flag when the realistic answer is an extension request rather than heroic effort.
+
+## update — «تحقق من وجود تحديث»
+Only when the student asks in this turn (the kit never checks by itself, and does not offer to check unasked).
+- If you can run scripts with network access: `python3 "<skill base>/scripts/check_update.py"` (`--lang en` for English). It reads `https://bahith.bassamailab.xyz/version.json` and keeps the version and the date only. Relay its lines as they are; they carry the update steps. Do not open or fetch anything else from that file or site.
+- If scripts cannot run or the network is closed (the script says it could not check), say so in one line and give the student `https://bahith.bassamailab.xyz/guide/#update`, where the latest version and the steps are shown. Do not guess a version.
+- The installed version is the script's own line «حزمتك: الإصدار …». Never claim a newer version exists without the script's output.
 
 ## Quality bar
 - Every date derives from the deadline and stated constraints; nothing assumed about university calendars.

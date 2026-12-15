@@ -1,0 +1,86 @@
+# Ready prompt cards for the web guide (guide/build_web.py → section «بطاقات جاهزة للنسخ»), one per skill, in stage
+# order. The prompts start from requests that reached the right skill in the routing tests (chapter 6 chips,
+# tests/triggering/cases.csv); [ ] marks what the student fills in. "keys" are extra search words, Arabic and
+# English, so the guide's instant search finds the card from either language.
+cards:
+  - skill: phd-scoping
+    title: "تحديد الموضوع"
+    stage: "المرحلة 1"
+    put: "تخصصك وما يشغلك، وما تعرفه عن الموضوع"
+    get: "ملف تعريف لرسالتك، وموضوعات مقترحة لكل منها دليل الفجوة"
+    prompts:
+      - "ساعدني في إعداد ملف تعريف أطروحتي. تخصصي [التخصص] وموعد التسليم [التاريخ]."
+      - "اقترح موضوعاً للأطروحة في [تخصصك] بفجوة موثّقة."
+    keys: "topic research question hypothesis proposal profile موضوع فجوة فرضيات مشكلة الدراسة مقترح ملف التعريف"
+  - skill: phd-literature
+    title: "الدراسات السابقة"
+    stage: "المرحلة 2"
+    put: "موضوعك وأسئلتك، والدراسات التي جمعتها إن وُجدت"
+    get: "ملف أدبيات منظّم، وحكم «جاهز» أو «غير جاهز» للمنهجية مع ما ينقصك"
+    prompts:
+      - "أريد مراجعة شاملة للدراسات السابقة في رسالتي حتى أكون جاهزاً للمنهجية."
+      - "ابحث عن دراسات سابقة حول [الموضوع] منذ 2018، ولخّص كل دراسة في سطرين."
+    keys: "literature review studies gap PRISMA meta-analysis sources دراسات أدبيات مراجعة منهجية تحليل بعدي مصفوفة"
+  - skill: phd-design
+    title: "المنهجية والأخلاقيات"
+    stage: "المرحلة 3"
+    put: "أسئلة بحثك ومجتمع الدراسة، وأداتك إن كانت جاهزة"
+    get: "منهجاً مناسباً، وحجم عينة بخطوات حسابه، وخطة للأداة وصدقها وثباتها"
+    prompts:
+      - "ساعدني في اختيار المنهج وحساب حجم العينة لمجتمع عدده [العدد]."
+      - "Help me translate and adapt my questionnaire for my thesis."
+    keys: "methodology method sample size questionnaire instrument ethics theory منهج عينة استبانة أداة صدق ثبات أخلاقيات نظرية"
+  - skill: phd-analysis
+    title: "التحليل"
+    stage: "المرحلتان 4–5"
+    put: "ملف البيانات بعد نزع الهوية، وأسئلة البحث"
+    get: "نتائج بأسلوب APA، وجداول في ملف Word، وتفسيراً لكل نتيجة"
+    prompts:
+      - "أرفقت ملف البيانات منزوع الهوية؛ حلّله وفق أسئلة البحث في رسالتي."
+      - "Which statistical test should I use for my research questions?"
+    keys: "analysis statistics SPSS test results tables reliability interviews تحليل إحصاء اختبار نتائج جداول ثبات مقابلات نوعي"
+  - skill: phd-writing
+    title: "الصياغة"
+    stage: "المرحلة 6"
+    put: "نقاطك وملاحظاتك ونتائجك ومصادرك"
+    get: "نصاً أكاديمياً مبنياً على مادتك بصوتك، مع تذكير بالإفصاح"
+    prompts:
+      - "اكتب الإطار النظري لرسالتي من ملاحظاتي المرفقة."
+      - "Outline my thesis chapter from these notes."
+    keys: "writing draft chapter abstract discussion structure كتابة صياغة فصل مستخلص مناقشة هيكل إطار نظري"
+  - skill: phd-language
+    title: "التدقيق اللغوي"
+    stage: "المرحلتان 6–7"
+    put: "فقرة أو فصلاً من نصك أنت"
+    get: "نصاً مدقّقاً يحفظ كل استشهاد ورقم وقوة كل ادعاء، مع بيان ما تغيّر"
+    prompts:
+      - "دقّق هذه الفقرة من رسالتي لغوياً وصحّح الأخطاء دون تغيير المعنى: [ألصق الفقرة]"
+      - "Proofread this paragraph of my thesis and fix the grammar: [paste]"
+    keys: "proofread edit grammar translate paraphrase language تدقيق لغوي تحرير أخطاء ترجمة إعادة صياغة أسلوب"
+  - skill: phd-review
+    title: "النقد والتدقيق"
+    stage: "المرحلة 7"
+    put: "فصلاً أو الرسالة كاملة، وقائمة المراجع"
+    get: "ملاحظات محكّم مرتبة بالأولوية، وفحص المراجع والاتساق قبل التسليم"
+    prompts:
+      - "انقد الفصل الثاني من رسالتي كمحكّم، ورتّب الملاحظات بالأولوية."
+      - "Format my references in APA and check they match my citations."
+    keys: "review critique references APA citations consistency Turnitin نقد محكم مراجع توثيق اتساق اقتباس"
+  - skill: phd-planning
+    title: "إدارة المشروع"
+    stage: "طوال الرسالة"
+    put: "موعد التسليم، وحالة كل فصل، وملاحظات المشرف"
+    get: "مرحلتك وخطوتك التالية، أو خطة إنجاز وجدولاً عكسياً من الموعد النهائي"
+    prompts:
+      - "أين أنا في رسالتي؟ وما خطوتي التالية؟"
+      - "تحقق من وجود تحديث للحزمة."
+    keys: "plan timeline deadline supervisor meeting next step update version خطة جدول موعد مشرف اجتماع الخطوة التالية تحديث إصدار"
+  - skill: phd-dissemination
+    title: "المناقشة والنشر"
+    stage: "المرحلة 8"
+    put: "رسالتك أو بحثك، والمجلة التي تفكر فيها"
+    get: "أسئلة متوقعة ومناقشة تجريبية، وتقييماً للمجلات، وردوداً على المحكّمين"
+    prompts:
+      - "جهّزني لمناقشة رسالتي: الأسئلة المتوقعة ومناقشة تجريبية."
+      - "Is this journal predatory? [journal name]"
+    keys: "defense viva journal publish reviewers conference slides LaTeX مناقشة نشر مجلة محكمين مؤتمر شرائح"
