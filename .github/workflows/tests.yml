@@ -79,6 +79,7 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
           cd guide && python test_web.py
+          sudo apt-get install -y -qq poppler-utils > /dev/null
           pdfinfo print-test.pdf | grep -E "Pages|Page size"
           pdftotext -f 1 -l 1 print-test.pdf - | head -15
       - uses: actions/upload-artifact@v4
