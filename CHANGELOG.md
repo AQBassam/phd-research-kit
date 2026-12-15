@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+**Phase 2 of the roadmap: the site is easier for a first-time user.**
+
+- **Landing page, from Bassam's review (2026-12-15).** Installation is now three paths the reader picks from
+  (Claude in the browser or desktop app, Claude Code, Cowork); the first, open by default, has four illustrated steps.
+  The drawings are labelled as simplified illustrations, not screenshots. The stage list is a table with column
+  names (stage, what to write, what you get), and on a phone every cell shows its column name. «ملف التعريف» is
+  defined where it first appears. Links to other sites open in a new tab, on the landing page, in the guide and on
+  the changelog page. The web guide has a «صفحة الحزمة» button that leads back to the landing page.
+- **CI:** `tests/check_site.py` (links, stage table, definition, images) and `tests/site_browser_check.py` (the
+  built site in Chromium on a computer and a phone, and the guide's way back).
+
 ## 1.9.0 — 2026-12-15
 
 **One source for the docs and the version; updates in one command.** Phase 1 of the roadmap (no change to the skills):

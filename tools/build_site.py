@@ -72,6 +72,8 @@ def changelog_page(ver, date):
     body = render(log)
     if re.search(r"<(script|style)\b|\sstyle=|\son\w+=", body, re.I):
         raise SystemExit("build_site: CHANGELOG.md renders to inline style or script, which the site's CSP blocks")
+    # links to other sites open in a new tab, as on the landing page and in the guide
+    body = re.sub(r'<a href="(https?://[^"]+)"', r'<a href="\1" target="_blank" rel="noopener"', body)
     now = f'آخر إصدار: <b dir="ltr">{ver}</b>' + (f"، {arabic_date(date)}" if date else "")
     return f"""<!doctype html>
 <html lang="ar" dir="rtl">
@@ -91,7 +93,7 @@ def changelog_page(ver, date):
   <header class="cl-top">
     <div class="wrap">
       <a class="brand" href="../" translate="no"><img src="../assets/lab.svg" alt="" width="30" height="30">BassamAI Lab</a>
-      <nav aria-label="روابط"><a href="../">حزمة الباحث</a><a href="../guide/">الدليل</a><a href="{RELEASES}/latest">آخر إصدار على <bdi translate="no">GitHub</bdi></a></nav>
+      <nav aria-label="روابط"><a href="../">حزمة الباحث</a><a href="../guide/">الدليل</a><a href="{RELEASES}/latest" target="_blank" rel="noopener">آخر إصدار على <bdi translate="no">GitHub</bdi></a></nav>
     </div>
   </header>
   <main id="main">

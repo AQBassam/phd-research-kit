@@ -45,6 +45,7 @@ ICON = {
  "theme": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
  "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
  "print": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><path d="M6 14h12v7H6z"/></svg>',
+ "home": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
  "up": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
 }
 if ARGS.hosted:
@@ -53,11 +54,13 @@ if ARGS.hosted:
             '<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">\n'
             '<link rel="stylesheet" href="guide.css">')
     SCRIPT = '<script src="guide.js"></script>'
+    HOME = '../'
     NAVNOTE = ('أحدث نسخة من الدليل دائماً. لحفظها PDF أو طباعتها اضغط زر الطباعة في الشريط العلوي.<br>'
                '<a href="../">صفحة الحزمة</a> · <a href="../changelog/">سجل التغييرات</a>')
 else:
     HEAD = f"<style>{css}</style>"
     SCRIPT = f"<script>{js}</script>"
+    HOME = "https://bahith.bassamailab.xyz/"
     NAVNOTE = "يعمل هذا الدليل دون اتصال بالإنترنت: الخطوط والتنسيق والبرمجة كلها داخل هذا الملف."
 html = f'''<!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="light">
@@ -71,6 +74,7 @@ html = f'''<!DOCTYPE html>
 <body>
 <header class="topbar">
   <button class="iconbtn" id="menuBtn" type="button" aria-label="المحتويات">{ICON["menu"]}</button>
+  <a class="homebtn" id="homeLink" href="{HOME}" title="العودة إلى صفحة حزمة الباحث">{ICON["home"]}<span>صفحة الحزمة</span></a>
   <div class="brand">دليل تشغيل حزمة الباحث<small>الإصدار {VERSION}</small></div>
   <button class="iconbtn js-print" id="printBtn" type="button" aria-label="حفظ كـ PDF أو طباعة" title="حفظ كـ PDF / طباعة">{ICON["print"]}</button>
   <button class="iconbtn" id="themeBtn" type="button" aria-label="الوضع الليلي">{ICON["theme"]}</button>
@@ -102,6 +106,13 @@ html = f'''<!DOCTYPE html>
 {SCRIPT}
 </body>
 </html>'''
+# Links to other sites open in a new tab, so the guide stays open behind them (the offline copy also sends the
+# "صفحة الحزمة" link to the site, since there is no page beside it).
+def new_tab(m):
+    tag = m.group(0)
+    return tag if "target=" in tag else tag[:-1] + ' target="_blank" rel="noopener">'
+html = re.sub(r'<a\s[^>]*href="https?://[^"]*"[^>]*>', new_tab, html)
+assert not re.search(r'<a\s(?![^>]*target=)[^>]*href="https?://', html), "an outside link would open in the same tab"
 if ARGS.hosted:
     out_dir = Path(ARGS.hosted); (out_dir / "fonts").mkdir(parents=True, exist_ok=True)
     (out_dir / "index.html").write_text(html, encoding="utf-8")

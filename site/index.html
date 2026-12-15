@@ -27,11 +27,12 @@
   <header class="hero">
     <div class="wrap">
       <nav class="nav" aria-label="التنقل الرئيسي">
-        <a class="brand" href="https://bassamailab.xyz" translate="no"><img src="assets/lab.svg" alt="" width="30" height="30">BassamAI Lab</a>
+        <a class="brand" href="https://bassamailab.xyz" target="_blank" rel="noopener" translate="no"><img src="assets/lab.svg" alt="" width="30" height="30">BassamAI Lab</a>
         <ul>
           <li><a href="#stages">المراحل</a></li>
           <li><a href="#limits">ما جُرّب</a></li>
           <li><a href="#install">التثبيت</a></li>
+          <li><a href="guide/">الدليل</a></li>
         </ul>
       </nav>
 
@@ -47,7 +48,7 @@
           <div class="actions">
             <a class="btn" href="#install">ثبّت الحزمة</a>
             <a class="more" href="guide/">اقرأ الدليل</a>
-            <a class="more" href="https://github.com/AQBassam/phd-research-kit">المصدر على <bdi translate="no">GitHub</bdi></a>
+            <a class="more" href="https://github.com/AQBassam/phd-research-kit" target="_blank" rel="noopener">المصدر على <bdi translate="no">GitHub</bdi></a>
           </div>
         </div>
         <figure class="chat">
@@ -78,17 +79,24 @@
     <section class="band" id="stages">
       <div class="wrap">
         <h2>ثماني مراحل، ولكل مرحلة جملة تبدأ بها</h2>
-        <p class="sub">لا تحتاج إلى حفظ أسماء المهارات. اكتب طلبك كما تقوله لزميل، أو اضغط على إحدى هذه الجمل لتحديدها ثم انسخها، واستبدل بما بين المعقوفين ما يخصك.</p>
-        <ol class="stages">
-          <li><h3>ملف التعريف والموضوع</h3><q>اقترح موضوعاً للأطروحة في [تخصصك] بفجوة موثّقة</q><p>ملف تعريف، وموضوعات مقترحة لكل منها دليل الفجوة.</p></li>
-          <li><h3>الدراسات السابقة</h3><q>أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية</q><p>ملف أدبيات منظّم، وحكم «جاهز» أو «غير جاهز» مع ما ينقصك.</p></li>
-          <li><h3>المنهجية والأخلاقيات</h3><q>ساعدني في اختيار المنهج وحساب حجم العينة</q><p>حجم العينة بخطوات حسابه، وخطة للأداة وصدقها وثباتها.</p></li>
-          <li><h3>جمع البيانات</h3><q>اشرح لي خطوات نزع الهوية من ملف <bdi>Excel</bdi> قبل التحليل</q><p>الجمع الميداني مهمتك. انزع الأسماء على جهازك، ولا ترفع الملف الأصلي.</p></li>
-          <li><h3>التحليل</h3><q>أرفقت ملف البيانات منزوع الهوية؛ حلّله وفق أسئلة البحث</q><p>نتائج بأسلوب <bdi>APA</bdi>، وجداول في ملف <bdi>Word</bdi> حين تكون أداة تشغيل الملفات متاحة.</p></li>
-          <li><h3>الصياغة</h3><q>صغ هذا القسم من نقاطي</q><p>نص مبني على مادتك، في حدود سياسة جامعتك، مع تذكير بالإفصاح.</p></li>
-          <li><h3>النقد والتدقيق</h3><q>انقد الفصل الثاني كمحكّم</q><p>ملاحظات مرتبة بالأولوية، وفحص ما قبل التسليم، وتدقيق لغوي.</p></li>
-          <li><h3>المناقشة والنشر</h3><q>جهّزني للمناقشة</q><p>أسئلة متوقعة، ومناقشة تجريبية، وتقييم للمجلات المناسبة.</p></li>
-        </ol>
+        <p class="sub">لا تحتاج إلى حفظ أسماء المهارات. اكتب طلبك كما تقوله لزميل، أو اضغط على إحدى جمل العمود الأوسط لتحديدها ثم انسخها، واستبدل بما بين المعقوفين ما يخصك.</p>
+        <p class="define" id="profile"><dfn>ملف التعريف</dfn> ملف نصي صغير اسمه <bdi dir="ltr" translate="no">thesis-profile.md</bdi>، تكتبه الحزمة معك في المرحلة الأولى من إجاباتك: عنوان الرسالة وتخصصها وجامعتها، وأسئلة البحث ومنهجه، والموعد النهائي، وحالة كل فصل. تحفظه في مجلد رسالتك وترفقه في أي محادثة، فتقرؤه المهارات كلها ولا تعيد شرح بحثك في كل مرة. <a href="guide/#ch3">كيف تعدّه؟</a></p>
+        <div class="stages-wrap">
+          <table class="stages">
+            <caption class="vh">المراحل الثماني: لكل مرحلة جملة تكتبها لـ Claude، وما تحصل عليه</caption>
+            <thead><tr><th scope="col">المرحلة</th><th scope="col">اكتب لـ Claude <small>(جملة تبدأ بها)</small></th><th scope="col">ما تحصل عليه</th></tr></thead>
+            <tbody>
+            <tr><th scope="row" data-n="1"><span class="lbl">المرحلة</span>ملف التعريف والموضوع</th><td><span class="lbl">اكتب لـ Claude</span><q>اقترح موضوعاً للأطروحة في [تخصصك] بفجوة موثّقة</q></td><td><span class="lbl">ما تحصل عليه</span>ملف تعريف لرسالتك، وموضوعات مقترحة لكل منها دليل الفجوة.</td></tr>
+            <tr><th scope="row" data-n="2"><span class="lbl">المرحلة</span>الدراسات السابقة</th><td><span class="lbl">اكتب لـ Claude</span><q>أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية</q></td><td><span class="lbl">ما تحصل عليه</span>ملف أدبيات منظّم، وحكم «جاهز» أو «غير جاهز» مع ما ينقصك.</td></tr>
+            <tr><th scope="row" data-n="3"><span class="lbl">المرحلة</span>المنهجية والأخلاقيات</th><td><span class="lbl">اكتب لـ Claude</span><q>ساعدني في اختيار المنهج وحساب حجم العينة</q></td><td><span class="lbl">ما تحصل عليه</span>حجم العينة بخطوات حسابه، وخطة للأداة وصدقها وثباتها.</td></tr>
+            <tr><th scope="row" data-n="4"><span class="lbl">المرحلة</span>جمع البيانات</th><td><span class="lbl">اكتب لـ Claude</span><q>اشرح لي خطوات نزع الهوية من ملف <bdi>Excel</bdi> قبل التحليل</q></td><td><span class="lbl">ما تحصل عليه</span>الجمع الميداني مهمتك. انزع الأسماء على جهازك، ولا ترفع الملف الأصلي.</td></tr>
+            <tr><th scope="row" data-n="5"><span class="lbl">المرحلة</span>التحليل</th><td><span class="lbl">اكتب لـ Claude</span><q>أرفقت ملف البيانات منزوع الهوية؛ حلّله وفق أسئلة البحث</q></td><td><span class="lbl">ما تحصل عليه</span>نتائج بأسلوب <bdi>APA</bdi>، وجداول في ملف <bdi>Word</bdi> حين تكون أداة تشغيل الملفات متاحة.</td></tr>
+            <tr><th scope="row" data-n="6"><span class="lbl">المرحلة</span>الصياغة</th><td><span class="lbl">اكتب لـ Claude</span><q>صغ هذا القسم من نقاطي</q></td><td><span class="lbl">ما تحصل عليه</span>نص مبني على مادتك، في حدود سياسة جامعتك، مع تذكير بالإفصاح.</td></tr>
+            <tr><th scope="row" data-n="7"><span class="lbl">المرحلة</span>النقد والتدقيق</th><td><span class="lbl">اكتب لـ Claude</span><q>انقد الفصل الثاني كمحكّم</q></td><td><span class="lbl">ما تحصل عليه</span>ملاحظات مرتبة بالأولوية، وفحص ما قبل التسليم، وتدقيق لغوي.</td></tr>
+            <tr><th scope="row" data-n="8"><span class="lbl">المرحلة</span>المناقشة والنشر</th><td><span class="lbl">اكتب لـ Claude</span><q>جهّزني للمناقشة</q></td><td><span class="lbl">ما تحصل عليه</span>أسئلة متوقعة، ومناقشة تجريبية، وتقييم للمجلات المناسبة.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -96,7 +104,7 @@
       <div class="wrap split">
         <div>
           <h2>لا تعرف أين أنت في رسالتك؟</h2>
-          <p class="sub">أرفق ملف التعريف واسأل: «أين أنا في رسالتي؟». يحدد مرحلتك وما ينقصها، ثم يعطيك جملة واحدة للخطوة التالية. وإن لم تكفِ الملفات سألك ولم يخمّن. هذه مهارة التخطيط، وهي التاسعة، وتعمل طوال المراحل.</p>
+          <p class="sub">أرفق <a href="#profile">ملف التعريف</a> واسأل: «أين أنا في رسالتي؟». يحدد مرحلتك وما ينقصها، ثم يعطيك جملة واحدة للخطوة التالية. وإن لم تكفِ الملفات سألك ولم يخمّن. هذه مهارة التخطيط، وهي التاسعة، وتعمل طوال المراحل.</p>
         </div>
         <figure class="sample">
           <figcaption>مثال لما يظهر لك</figcaption>
@@ -136,24 +144,46 @@
 
     <section class="band install" id="install">
       <div class="wrap">
-        <h2>التثبيت في ثلاث خطوات</h2>
-        <ol class="steps">
-          <li><b>نزّل الملف</b><span><a class="btn" href="https://github.com/AQBassam/phd-research-kit/releases/latest/download/phd-research-kit-latest.plugin">نزّل ملف الحزمة</a></span><span class="file"><bdi dir="ltr">phd-research-kit-latest.plugin</bdi> · آخر إصدار دائماً</span></li>
-          <li><b>أضفه إلى Claude</b><span>ارفعه في محادثة واضغط زر الإضافة، أو أضفه من الإعدادات في قسم الإضافات. قد لا يتوفر هذا في كل خطة أو تطبيق.</span></li>
-          <li><b>تأكد أنه يعمل</b><span>في محادثة جديدة اكتب: «ساعدني في إعداد ملف تعريف أطروحتي».</span></li>
-        </ol>
-        <p class="market">تستخدم <bdi translate="no">Claude Code</bdi>؟ أضف سوق الحزمة مرة واحدة، فتصلك الإصدارات الجديدة بأمر واحد دون تنزيل ملف:</p>
-        <pre class="cmd" dir="ltr" translate="no">/plugin marketplace add AQBassam/phd-research-kit
+        <h2>كيف تثبّت الحزمة؟</h2>
+        <p class="sub">اختر ما يناسب التطبيق الذي تستخدمه. الطريقة الأولى لا تحتاج إلى أي خبرة تقنية، وتكفي فيها أربع خطوات.</p>
+
+        <details class="path" open>
+          <summary>أستخدم Claude في المتصفح أو تطبيق الحاسوب <small>أول مرة؟ ابدأ من هنا</small></summary>
+          <ol class="steps">
+            <li><figure><img src="assets/install/step-1-download.svg" alt="رسم: سهم ينزّل ملف الحزمة إلى جهازك" width="320" height="200" loading="lazy"></figure><b>نزّل ملف الحزمة</b><span><a class="btn" href="https://github.com/AQBassam/phd-research-kit/releases/latest/download/phd-research-kit-latest.plugin">نزّل ملف الحزمة</a><span class="file">يُحفظ في مجلد التنزيلات باسم <bdi dir="ltr">phd-research-kit-latest.plugin</bdi>، وهو آخر إصدار دائماً.</span></span></li>
+            <li><figure><img src="assets/install/step-2-attach.svg" alt="رسم: الملف مرفق في خانة الكتابة" width="320" height="200" loading="lazy"></figure><b>أرفقه في محادثة مع Claude</b><span>افتح Claude في المتصفح أو تطبيق الحاسوب، وابدأ محادثة جديدة، ثم أرفق الملف كما ترفق أي صورة أو مستند: بزر المرفقات في خانة الكتابة، أو بسحب الملف إليها.</span></li>
+            <li><figure><img src="assets/install/step-3-add.svg" alt="رسم: بطاقة الحزمة وزر الإضافة" width="320" height="200" loading="lazy"></figure><b>اضغط زر الإضافة</b><span>تظهر للملف بطاقة باسم الحزمة وفيها زر لإضافتها، فاضغطه. وإن لم تظهر البطاقة، فأضف الملف من الإعدادات، من قسم الإضافات (<bdi lang="en">Plugins</bdi>).</span></li>
+            <li><figure><img src="assets/install/step-4-test.svg" alt="رسم: طلب في محادثة جديدة، وفوق الرد اسم المهارة" width="320" height="200" loading="lazy"></figure><b>جرّبها في محادثة جديدة</b><span>اكتب: «ساعدني في إعداد ملف تعريف أطروحتي». إن سألك Claude عن عنوان رسالتك وتخصصك، فالحزمة تعمل. وقد ترى فوق ردّه اسم المهارة <bdi dir="ltr">phd-scoping</bdi>.</span></li>
+          </ol>
+          <p class="note">الرسوم توضيحية مبسّطة وليست صوراً من التطبيق؛ قد تختلف أسماء الأزرار وأماكنها بين المتصفح وتطبيق الحاسوب ومن إصدار لآخر. وإن لم تجد خيار الإضافة أصلاً، فقد لا يكون متاحاً في خطتك أو تطبيقك، أو تكون جامعتك أو جهتك قد أوقفته إن كان حسابك تابعاً لها.</p>
+          <p class="note">عند صدور إصدار جديد: نزّل الملف من الزر نفسه وأضفه من جديد.</p>
+        </details>
+
+        <details class="path">
+          <summary>أستخدم <bdi translate="no">Claude Code</bdi> <small>أمران في الطرفية، ثم تحديث بأمر واحد</small></summary>
+          <p class="market">اكتب الأمرين التاليين في <bdi translate="no">Claude Code</bdi>، كلاً في سطر:</p>
+          <pre class="cmd" dir="ltr" translate="no">/plugin marketplace add AQBassam/phd-research-kit
 /plugin install phd-research-kit@bahith</pre>
-        <p class="market">وللتحديث لاحقاً: <bdi class="cmdline" dir="ltr" translate="no">/plugin marketplace update bahith</bdi>. في <bdi translate="no">Cowork</bdi>: الإضافات ← إضافة سوق، واكتب <bdi class="cmdline" dir="ltr" translate="no">AQBassam/phd-research-kit</bdi>، ثم زر التحديث عند كل إصدار. التفاصيل في <a href="guide/#ch2">الفصل الثاني من الدليل</a>.</p>
-        <p class="downloads">الدليل: <a href="guide/">صفحة على الموقع</a> يمكنك حفظها <bdi>PDF</bdi> من زر الطباعة فيها، أو <a href="https://github.com/AQBassam/phd-research-kit/releases/latest/download/researcher-kit-guide-latest.html">نسخة <bdi>HTML</bdi> تعمل دون اتصال</a>. وما تغيّر في كل إصدار في <a href="changelog/">سجل الإصدارات</a>، وكل الملفات في <a href="https://github.com/AQBassam/phd-research-kit/releases/latest">صفحة آخر إصدار</a>.</p>
+          <p class="market">وعند كل إصدار جديد: <bdi class="cmdline" dir="ltr" translate="no">/plugin marketplace update bahith</bdi></p>
+        </details>
+
+        <details class="path">
+          <summary>أستخدم <bdi translate="no">Cowork</bdi> <small>إضافة السوق مرة واحدة من الإعدادات</small></summary>
+          <ol class="plain">
+            <li>افتح الإضافات (<bdi lang="en">Plugins</bdi>) واختر إضافة سوق (<bdi lang="en">Add marketplace</bdi>).</li>
+            <li>اكتب <bdi class="cmdline" dir="ltr" translate="no">AQBassam/phd-research-kit</bdi>، ثم ثبّت الحزمة من السوق.</li>
+            <li>عند كل إصدار جديد اضغط زر التحديث (<bdi lang="en">Update</bdi>).</li>
+          </ol>
+        </details>
+
+        <p class="downloads">لم تنجح؟ الحلول في <a href="guide/#ch5">فصل «إذا تعثّرت»</a>، والتفاصيل في <a href="guide/#ch2">الفصل الثاني من الدليل</a>. والدليل كاملاً: <a href="guide/">صفحة على الموقع</a> يمكنك حفظها <bdi>PDF</bdi> من زر الطباعة فيها، أو <a href="https://github.com/AQBassam/phd-research-kit/releases/latest/download/researcher-kit-guide-latest.html">نسخة <bdi>HTML</bdi> تعمل دون اتصال</a>. وما تغيّر في كل إصدار في <a href="changelog/">سجل الإصدارات</a>، وكل الملفات في <a href="https://github.com/AQBassam/phd-research-kit/releases/latest" target="_blank" rel="noopener">صفحة آخر إصدار</a>.</p>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <span>إعداد: بسام بن عبدالله أبو قصيدة · <a href="https://bassamailab.xyz" dir="ltr">bassamailab.xyz</a></span>
+      <span>إعداد: بسام بن عبدالله أبو قصيدة · <a href="https://bassamailab.xyz" target="_blank" rel="noopener" dir="ltr">bassamailab.xyz</a></span>
       <span><a href="changelog/">سجل الإصدارات</a> · <a href="llms.txt" dir="ltr">llms.txt</a></span>
       <a href="#main">العودة إلى الأعلى</a>
     </div>
