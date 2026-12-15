@@ -20,6 +20,19 @@ async def main():
         await pg.fill("#q", "الاستبانه"); await pg.wait_for_timeout(300)
         print("search:", await pg.inner_text(".results .count"))
         await pg.screenshot(path="w3.png")
+        # Phase 2: the upgrade hub, the prompt cards and the instant search (skill cards first, every word must match)
+        async def first_hit(q):
+            await pg.fill("#q", q); await pg.wait_for_timeout(250)
+            return await pg.evaluate("(document.querySelector('.results a') || {}).getAttribute ? document.querySelector('.results a').getAttribute('href') : null")
+        hits = {q: await first_hit(q) for q in ("proofread", "التدقيق اللغوي", "صحح الأخطاء", "حجم العينة", "sample size", "update", "تحديث الحزمة", "predatory journal")}
+        await pg.fill("#q", "zzqx كلمةلاتوجد"); await pg.wait_for_timeout(250); nothing = await pg.inner_text(".results .count")
+        print("instant search, first result:", hits, "| no match:", nothing)
+        await pg.fill("#q", "")
+        hub = await pg.evaluate("[!!document.getElementById('update'), document.querySelectorAll('.pcard').length, document.querySelectorAll('.pcopy').length, document.querySelectorAll('.toc li.top').length]")
+        await pg.click("#p-phd-language .pcopy"); await pg.wait_for_timeout(200)
+        copied = await pg.inner_text("#p-phd-language .pcopy")
+        await pg.locator("#update").screenshot(path="w5-hub.png"); await pg.locator("#prompts").screenshot(path="w6-prompts.png")
+        print("hub, cards, copy buttons, top contents entries:", hub, "| copy button after click:", copied)
         await pg.click("#themeBtn"); await pg.fill("#q", ""); await pg.click('a[href="#ch7"]'); await pg.wait_for_timeout(900); await pg.screenshot(path="w4.png")
         m = await b.new_context(offline=True, viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
         mp = await m.new_page(); mp.on("pageerror", lambda e: errs.append(str(e)))
@@ -49,5 +62,10 @@ async def main():
         assert (parts, chaps, tocp) == (2, 15, 2), (parts, chaps, tocp)
         assert not errs and not reqs and ow <= 0, (errs, reqs, ow)
         assert (prints, printed, hidden) == (2, 1, True), (prints, printed, hidden)
+        assert hits == {"proofread": "#p-phd-language", "التدقيق اللغوي": "#p-phd-language", "صحح الأخطاء": "#p-phd-language",
+                        "حجم العينة": "#p-phd-design", "sample size": "#p-phd-design", "update": "#p-phd-planning",
+                        "تحديث الحزمة": "#p-phd-planning", "predatory journal": "#p-phd-dissemination"}, hits
+        assert nothing.startswith("لا نتائج"), nothing
+        assert hub == [True, 9, 18, 2] and copied == "تم النسخ", (hub, copied)
         assert paper[0] in ("rgb(255, 255, 255)", "rgba(0, 0, 0, 0)") and paper[1] != "rgb(255, 255, 255)", paper
 asyncio.run(main())

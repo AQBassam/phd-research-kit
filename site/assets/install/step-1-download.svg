@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-labelledby="t"><title id="t">رسم توضيحي: ملف الحزمة يُنزَّل إلى جهازك</title>
+<rect width="320" height="200" rx="16" fill="#E8F6F9"/>
+<rect x="40" y="150" width="240" height="22" rx="11" fill="#CDEDF3"/>
+<path d="M160 28v58" stroke="#009BB7" stroke-width="10" stroke-linecap="round"/>
+<path d="M134 64l26 26 26-26" fill="none" stroke="#009BB7" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(118 96)">
+<path d="M0 8a8 8 0 0 1 8-8h50l26 26v60a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z" fill="#fff" stroke="#00687A" stroke-width="3"/>
+<path d="M58 0v18a8 8 0 0 0 8 8h18" fill="#CDEDF3" stroke="#00687A" stroke-width="3" stroke-linejoin="round"/>
+<rect x="12" y="44" width="60" height="20" rx="5" fill="#0B3C49"/>
+<text x="42" y="58.5" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" font-weight="700" fill="#fff">.plugin</text>
+</g>
+</svg>
