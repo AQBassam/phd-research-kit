@@ -32,6 +32,8 @@ async def main():
         home = (SITE / "index.html").as_uri()
         pc = await page(viewport={"width": 1366, "height": 900})
         await pc.goto(home); await pc.wait_for_timeout(500)
+        # the install drawings load lazily; ask for them now and wait, so "broken" means broken, not "not yet needed"
+        await pc.evaluate("Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => null); }))")
         await pc.screenshot(path=str(OUT / "site-desktop.png"), full_page=True)
         heads = await pc.evaluate("[...document.querySelectorAll('table.stages thead th')].map(t => t.offsetHeight > 0 && t.innerText.trim())")
         broken = await pc.evaluate("[...document.images].filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.src)")
