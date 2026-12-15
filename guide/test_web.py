@@ -34,15 +34,20 @@ async def main():
         tocp = await pg.evaluate("document.querySelectorAll('.toc li.part').length")
         print("parts:", parts, "chapters:", chaps, "toc part headings:", tocp)
         # 1.9.0: "حفظ كـ PDF / طباعة" calls window.print() and the print stylesheet hides the menus
-        await pg.evaluate("window.__printed = 0; window.print = () => { window.__printed++ }")
+        await pg.evaluate("window.__printed = 0; window.print = () => { window.__printed++ }; null")  # a bare function would be called by evaluate
         prints = await pg.evaluate("document.querySelectorAll('.js-print').length")
         await pg.click("#printBtn"); printed = await pg.evaluate("window.__printed")
         await pg.emulate_media(media="print")
         hidden = await pg.evaluate("['.topbar', '.nav', '.printbtn'].every(s => [...document.querySelectorAll(s)].every(e => getComputedStyle(e).display == 'none'))")
+        # the theme was switched to dark above: print must still come out on white paper with dark text
+        paper = await pg.evaluate("[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).color, document.documentElement.getAttribute('data-theme')]")
+        print("print colours (background, text, theme):", paper)
+        await pg.pdf(path="print-test.pdf", format="A4", print_background=True)  # what "Save as PDF" gives
         print("print buttons:", prints, "window.print calls:", printed, "menus hidden in print:", hidden)
         await b.close()
         # 1.8.0: the two-part structure, and the checks above as assertions
         assert (parts, chaps, tocp) == (2, 15, 2), (parts, chaps, tocp)
         assert not errs and not reqs and ow <= 0, (errs, reqs, ow)
         assert (prints, printed, hidden) == (2, 1, True), (prints, printed, hidden)
+        assert paper[0] in ("rgb(255, 255, 255)", "rgba(0, 0, 0, 0)") and paper[1] != "rgb(255, 255, 255)", paper
 asyncio.run(main())
