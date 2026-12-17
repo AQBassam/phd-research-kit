@@ -42,7 +42,8 @@
   `tests/routing_eval/compare_language.py`, which runs the same prompts with main's and this branch's descriptions.
   Measured on 2026-12-17 (Sonnet, Claude Code 2.1.351, 34 prompts × 2 runs, main's descriptions vs the new ones):
   language prompts 7/24 → 16/24; prompts that must load no skill 20/20 → 20/20; writing and review 23/24 → 23/24.
-  Runs that errored (6 before, 3 after) count as failures. Still missed: la-04, la-05, lh-04, lh-05. Details in
+  No run failed to start (the tool's "errors" were all the expected 2-turn limit). Still missed: la-04, la-05,
+  lh-04, lh-05. Details in
   `tests/routing_eval/RESULTS.md`. GitHub Actions can run the same comparison with an API key
   (`.github/workflows/routing-eval.yml`), only when started by hand.
 - **CI:** `tests/check_site.py` (links, stage table, definition, images) and `tests/site_browser_check.py` (the
