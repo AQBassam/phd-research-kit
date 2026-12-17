@@ -27,7 +27,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def run(target, out, tags, runs, model, max_cost=None, jobs=None):
-    cmd = ["claude", "plugin", "eval", str(target), "--eval-dir", "tests/routing_eval/suite", "--ablation", "none",
+    # shutil.which finds claude.cmd / claude.exe on Windows too; a bare "claude" would miss claude.cmd.
+    exe = shutil.which("claude") or sys.exit("claude not found on PATH: install Claude Code and sign in first")
+    cmd = [exe, "plugin", "eval", str(target), "--eval-dir", "tests/routing_eval/suite", "--ablation", "none",
            "--runs", str(runs), "--model", model, "--no-publish", "--trust-plugin", "--threshold", "0",
            "--json", str(out), "--tag", *tags]
     if max_cost:
