@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.0 — 2026-12-17
 
 **Phase 2 of the roadmap: the site is easier for a first-time user.**
 
