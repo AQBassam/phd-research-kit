@@ -54,8 +54,9 @@ cards:
     put: "فقرة أو فصلاً من نصك أنت"
     get: "نصاً مدقّقاً يحفظ كل استشهاد ورقم وقوة كل ادعاء، مع بيان ما تغيّر"
     prompts:
-      - "دقّق هذه الفقرة من رسالتي لغوياً وصحّح الأخطاء دون تغيير المعنى: [ألصق الفقرة]"
-      - "Proofread this paragraph of my thesis and fix the grammar: [paste]"
+      - "استخدم مهارة التدقيق اللغوي: دقّق هذه الفقرة من رسالتي وصحّح الأخطاء دون تغيير المعنى: [ألصق الفقرة]"
+      - "Use the phd-language skill: proofread this paragraph of my thesis and fix the grammar: [paste]"
+    tip: "ابدأ بذكر المهارة كما في الطلبين: طلبات التدقيق القصيرة قد يجيب عنها Claude بنفسه دون المهارة، فيفوتك حفظ الاستشهادات والأرقام وبيان ما تغيّر."
     keys: "proofread edit grammar translate paraphrase language تدقيق لغوي تحرير أخطاء ترجمة إعادة صياغة أسلوب"
   - skill: phd-review
     title: "النقد والتدقيق"

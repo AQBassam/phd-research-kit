@@ -299,6 +299,7 @@ table.stages .sk.field { font-family: inherit; direction: rtl; color: var(--mute
          padding: 3px 10px; cursor: pointer; direction: rtl; }
 .prompt[dir="ltr"] .pcopy { left: auto; right: 8px; }
 .pcopy:hover { background: #00687A; }
+.ptip { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--muted); border-right: 3px solid #009BB7; padding-right: 8px; }
 .pcopy.done, .copy.done { background: var(--green); color: #fff; }
 .toc li.top a { font-weight: 700; color: var(--teal-deep); }
 .toc li.top a .n { background: #009BB7; color: #fff; }

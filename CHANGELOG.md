@@ -46,6 +46,9 @@
   lh-04, lh-05. Details in
   `tests/routing_eval/RESULTS.md`. GitHub Actions can run the same comparison with an API key
   (`.github/workflows/routing-eval.yml`), only when started by hand.
+  Because a short proofreading request can still be answered without the skill, the language prompt card, the
+  guide's stage table and the landing page now start the request with «استخدم مهارة التدقيق اللغوي» and say why
+  (not measured separately).
 - **CI:** `tests/check_site.py` (links, stage table, definition, images) and `tests/site_browser_check.py` (the
   built site in Chromium on a computer and a phone, and the guide's way back).
 
