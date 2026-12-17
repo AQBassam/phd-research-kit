@@ -32,6 +32,23 @@
   a leading «ال» is optional; skill cards come first, found through Arabic and English search words written with
   each card. «proofread», «التدقيق اللغوي» and «صحح الأخطاء» all lead to the language card; the browser test checks
   eight such queries.
+- **Proofreading requests reach phd-language more often (measured: 7 → 16 of 24 runs).** In the 1.8.0 routing eval
+  the weakest group was language: 8 of 18 runs loaded phd-language; in every miss Claude edited or answered
+  directly without loading any skill. The description now opens with when to use the skill: any request to
+  proofread, edit or translate thesis text, even one paragraph or before the text is pasted, because the skill keeps
+  every citation, number and claim strength. When the text is missing, the skill now asks for it instead of giving
+  general tips. The eval prompts behind the 1.8.0 figures are unchanged. New: six language prompts (`lh-*`) written
+  after the description and two everyday requests that must load no skill (`nh-*`), and
+  `tests/routing_eval/compare_language.py`, which runs the same prompts with main's and this branch's descriptions.
+  Measured on 2026-12-17 (Sonnet, Claude Code 2.1.351, 34 prompts × 2 runs, main's descriptions vs the new ones):
+  language prompts 7/24 → 16/24; prompts that must load no skill 20/20 → 20/20; writing and review 23/24 → 23/24.
+  No run failed to start (the tool's "errors" were all the expected 2-turn limit). Still missed: la-04, la-05,
+  lh-04, lh-05. Details in
+  `tests/routing_eval/RESULTS.md`. GitHub Actions can run the same comparison with an API key
+  (`.github/workflows/routing-eval.yml`), only when started by hand.
+  Because a short proofreading request can still be answered without the skill, the language prompt card, the
+  guide's stage table and the landing page now start the request with «استخدم مهارة التدقيق اللغوي» and say why
+  (not measured separately).
 - **CI:** `tests/check_site.py` (links, stage table, definition, images) and `tests/site_browser_check.py` (the
   built site in Chromium on a computer and a phone, and the guide's way back).
 

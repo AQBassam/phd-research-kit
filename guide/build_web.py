@@ -70,7 +70,8 @@ def one_card(c):
             f'<bdi class="pskill" dir="ltr" translate="no">{c["skill"]}</bdi></header>'
             f'<div class="flow"><div><b>تضع</b>{E(c["put"])}</div><span class="arrow" aria-hidden="true">←</span>'
             f'<div><b>تحصل على</b>{E(c["get"])}</div></div>'
-            + "".join(one_prompt(t) for t in c["prompts"]) + '</article>')
+            + "".join(one_prompt(t) for t in c["prompts"])
+            + (f'<p class="ptip">{E(c["tip"])}</p>' if c.get("tip") else "") + '</article>')
 cards_html = "\n".join(one_card(c) for c in CARDS)
 if ARGS.hosted:
     HEAD = ('<meta name="description" content="دليل تشغيل حزمة الباحث لطلبة الدراسات العليا: التثبيت والتحديث، وما تفعله كل مهارة، وحدود الحزمة.">\n'

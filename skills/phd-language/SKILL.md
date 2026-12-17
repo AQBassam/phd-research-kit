@@ -1,6 +1,6 @@
 ---
 name: phd-language
-description: "المرحلتان 6–7 من 8 — التدقيق اللغوي. تحرّر نصك الأكاديمي أنت بالعربية أو الإنجليزية: تدقيق لغوي، وتحسين الصياغة والترابط، وجعل النص طبيعياً بلا حشو ولا أنماط آلية مع حفظ كل استشهاد ورقم، وإعادة الصياغة، والترجمة الأكاديمية، وتوحيد المصطلحات، وفحص قوة الادعاءات (claim-strength) وترقيم الجداول والأشكال. Stages 6–7: edit your own text: proofread, improve flow, natural style, paraphrase, academic translation, terminology. أمثلة: «دقّق لغوياً»، «حسّن الصياغة»، «الأسلوب ركيك»، «اجعل النص طبيعياً»، «أقل آلية»، «أعد الصياغة»، «ارفع المستوى الأكاديمي»، «ترجم المستخلص»، «توحيد المصطلحات». Examples: \"proofread\", \"edit this\", \"improve flow\", \"make my chapter read naturally\", \"make my chapter sound less like AI\", \"humanize my own thesis text\", \"paraphrase\", \"translate my abstract\". ليست لـ: تقارير Turnitin وكاشفات الذكاء الاصطناعي ونقد المحتوى (phd-review، المرحلة 7)، ترجمة الاستبانة (phd-design، المرحلة 3)، كتابة محتوى جديد (phd-writing، المرحلة 6)."
+description: "المرحلتان 6–7 من 8 — التدقيق اللغوي. استخدمها لأي طلب تدقيق أو تحرير أو ترجمة لنص أكاديمي، ولو فقرة واحدة أو قبل أن يُلصق النص، فهي تحفظ كل استشهاد ورقم وقوة كل ادعاء. تحرّر نصك أنت بالعربية أو الإنجليزية: تدقيق إملائي ونحوي، وتحسين الصياغة والترابط، وجعل النص طبيعياً بلا أنماط آلية، وإعادة الصياغة، والترجمة الأكاديمية، وتوحيد المصطلحات، وفحص قوة الادعاءات (claim-strength) وترقيم الجداول والأشكال. Use for ANY request to proofread, edit or translate thesis text, even one paragraph or before it is pasted. أمثلة: «دقّق لغوياً»، «صحّح الأخطاء»، «حسّن الصياغة»، «الأسلوب ركيك»، «أقل آلية»، «أعد الصياغة»، «ترجم المستخلص». Examples: \"proofread\", \"fix the grammar\", \"improve flow\", \"make my chapter read naturally\", \"make my chapter sound less like AI\", \"humanize my own thesis text\", \"paraphrase\", \"translate my abstract\". ليست لـ: تقارير Turnitin وكاشفات الذكاء الاصطناعي ونقد المحتوى (phd-review، المرحلة 7)، ترجمة الاستبانة (phd-design، المرحلة 3)، كتابة محتوى جديد (phd-writing، المرحلة 6)."
 ---
 
 # PhD Language — التحرير اللغوي والترجمة
@@ -32,6 +32,8 @@ description: "المرحلتان 6–7 من 8 — التدقيق اللغوي. �
 | **terms** | term consistency / توحيد المصطلحات / style check / claim strength / check table and figure numbering / ترقيم الجداول والأشكال | None (diagnostic) | Report from `scripts/text_lint.py` |
 
 When the student says only "improve this", use **edit**; propose **revise** if structure is the real problem.
+
+When the request comes without the text ("proofread my introduction", «دقّق الفصل الأول»), ask for it in one line: paste it, or attach the file for a whole chapter. Name the mode you will use. Do not answer with general language tips instead of editing.
 
 ## Disclosure in every wording-changing mode
 **edit, revise, academic, natural, paraphrase, translate** all end with one line reminding the student to review the text as their own and to disclose AI assistance per their policy (R5, R6). **proofread** adds it when the policy is `editing-only` or stricter.

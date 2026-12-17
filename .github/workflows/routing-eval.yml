@@ -1,0 +1,91 @@
+name: routing-eval
+
+# Runs the routing eval (tests/routing_eval/compare_language.py) with an Anthropic API key, for when Claude Code
+# credit is not available. It spends API credit, so it NEVER runs on push or on an ordinary pull request:
+#   - add the label "routing-eval" to a pull request (runs on that pull request's code), or
+#   - Actions > routing-eval > Run workflow (once this file is on main).
+# Needs the repository secret ANTHROPIC_API_KEY (Settings > Secrets and variables > Actions).
+
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "runs per prompt (each prompt runs twice: before and after)"
+        default: "2"
+      tags:
+        description: "case tags, space separated"
+        default: "la lh nh no wr re"
+      base:
+        description: "branch or tag whose skills make the 'before' run"
+        default: "origin/main"
+      max_cost_usd:
+        description: "cost ceiling in USD for EACH of the two runs"
+        default: "10"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: routing-eval-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    # Labeled event: only for the routing-eval label, and only from this repository (forks get no secrets).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'routing-eval' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONUTF8: "1"
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      RUNS: ${{ inputs.runs || '2' }}
+      TAGS: ${{ inputs.tags || 'la lh nh no wr re' }}
+      BASE: ${{ inputs.base || 'origin/main' }}
+      MAX_COST: ${{ inputs.max_cost_usd || '10' }}
+    steps:
+      - name: Check the API key secret
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add the repository secret ANTHROPIC_API_KEY (Settings > Secrets and variables > Actions) and run again."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Claude Code
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.347
+          claude --version
+      - name: Run the routing eval (before and after)
+        run: |
+          python tests/routing_eval/compare_language.py --base "$BASE" --runs "$RUNS" --tags $TAGS \
+            --max-cost-usd "$MAX_COST" --out routing-results 2>&1 | tee routing-results.log
+      - name: Report
+        if: always()
+        run: |
+          if [ -f routing-results/after.json ]; then
+            { echo '```'; python tests/routing_eval/compare_language.py --report-only routing-results; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No results were written; see routing-results.log in the artifact." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: routing-results
+          path: |
+            routing-results/
+            routing-results.log
+          if-no-files-found: warn
+          retention-days: 30
