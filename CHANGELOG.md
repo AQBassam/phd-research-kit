@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.1 — 2026-12-18
+
+- **Share preview.** The image that WhatsApp, LinkedIn and X show for the landing page was a screenshot of the
+  guide's first screen at 1.8.1, so a shared link showed the guide and an old version. It is now a card drawn for
+  the landing page, `site/assets/share-card.jpg` (1200×630, 82 KB), with no version number, so it stays true from
+  release to release; `tools/make_share_image.py` redraws it from the site's own Tajawal fonts. The new file name
+  makes the apps fetch it again instead of their cached copy. The page also declares the image's type, its
+  alternative text and `twitter:image`.
+
 ## 1.10.0 — 2026-12-17
 
 **Phase 2 of the roadmap: the site is easier for a first-time user.**
