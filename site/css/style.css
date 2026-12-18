@@ -68,7 +68,7 @@ h1 { font-size: clamp(3rem, 6.4vw, 5rem); font-weight: 900; }
 .stages .lbl { display: none; }
 
 .where { background: var(--teal-50); }
-.sample { margin: 0; background: #fff; border-radius: 14px; padding: clamp(22px, 3vw, 32px); box-shadow: 0 24px 48px -30px rgb(11 60 73 / .45); border: 1px solid var(--teal-100); }
+.sample { margin: 0; background: #fff; border-radius: 14px; padding: clamp(22px, 3vw, 32px); box-shadow: 0 16px 32px -24px rgb(11 60 73 / .35); border: 1px solid var(--teal-100); }
 .sample figcaption { font-size: .9rem; color: var(--muted); margin-bottom: 10px; }
 .sample b { display: block; color: var(--teal-deep); font-weight: 800; font-size: 1.35rem; margin-bottom: 6px; }
 .sample p { margin-top: 6px; font-size: .95rem; }
