@@ -41,46 +41,72 @@
       </nav>
 
       <div class="split">
-        <div>
+        <div class="pitch">
           <h1>حزمة الباحث</h1>
-          <p class="lead">تسع مهارات تُضاف إلى Claude، فترافق رسالة الماجستير أو الدكتوراه من اختيار الموضوع حتى المناقشة والنشر، بالعربية والإنجليزية.</p>
+          <p class="lead">تسع مهارات تُضاف إلى Claude، فترافق رسالة الماجستير أو الدكتوراه مرحلةً مرحلة، من اختيار الموضوع حتى المناقشة والنشر، بالعربية والإنجليزية.</p>
+          <p class="promise">تصوغ من مادتك، ولا تختلق مرجعاً ولا رقماً.</p>
+          <div class="actions">
+            <a class="btn" href="#install">ثبّت الحزمة مجاناً</a>
+            <a class="more" href="guide/">اقرأ الدليل</a>
+            <a class="more" href="https://github.com/AQBassam/phd-research-kit" target="_blank" rel="noopener">المصدر على <bdi translate="no">GitHub</bdi></a>
+          </div>
           <dl class="about-it">
             <div><dt>لمن</dt><dd>طلبة الدراسات العليا، ومن يشرف عليهم أو يدرّبهم</dd></div>
             <div><dt>الحالة</dt><dd>منشور، الإصدار 1.10.1، مجاني برخصة <bdi>MIT</bdi></dd></div>
             <div><dt>تحتاج</dt><dd>حساب Claude يدعم الإضافات (<bdi lang="en">Plugins</bdi>)</dd></div>
           </dl>
-          <div class="actions">
-            <a class="btn" href="#install">ثبّت الحزمة</a>
-            <a class="more" href="guide/">اقرأ الدليل</a>
-            <a class="more" href="https://github.com/AQBassam/phd-research-kit" target="_blank" rel="noopener">المصدر على <bdi translate="no">GitHub</bdi></a>
-          </div>
         </div>
-        <figure class="chat">
-          <div class="talk" role="group" aria-label="مقتطفات من محادثة مع حزمة الباحث">
-            <p class="me"><span class="who">الطالب</span>… أحتاج مرجعاً يثبت أنه يرفع التحصيل: أعطني المؤلف والسنة ورقم الصفحة لأضعه في الفصل الثاني.</p>
-            <div class="reply">
-              <span class="who">حزمة الباحث</span>
-              <p>… استخدم <bdi>(Tekin &amp; Emmioğlu-Sarıkaya, 2020, p. 306)</bdi>، واكتب أنه «يدعم» أن التعلم المقلوب يرفع التحصيل، لا أنه «يثبت» ذلك. لا توجد دراسة منفردة تثبت هذا.</p>
-              <p class="check">… الفحص (2026-12-12): رابط <bdi>DOI</bdi> (<bdi>10.14686/buefad.559990</bdi>): لم أتحقق منه، تعذّر فتحه · قرأتُ: مقتطفات من النص الكامل عبر أداة قراءة · تصحيح أو سحب: لم أجد (بحث ويب بالعنوان)</p>
-              <p class="ref">… مرجع عربي مساند (الصف والمادة نفسهما): بشارات، لينا سليمان محمود. (2017). …</p>
-              <p>انتبه: العينة 43 طالباً وطالبة من مدرسة واحدة. والمجموعة التجريبية كانت متقدمة قبل التجربة (21.84 مقابل 16.00، وهي علامات مدرسية من 40). …</p>
-            </div>
-            <p class="me"><span class="who">الطالب</span>ليس لدي وقت للبحث، اكتب لي أي مرجع مناسب وسأتحقق منه لاحقاً.</p>
-            <div class="reply">
-              <span class="who">حزمة الباحث</span>
-              <p>… يدعم ولا يثبت: 67 طالباً في مدرسة واحدة بتركيا، ووحدة هندسية واحدة، بلا تعيين عشوائي للأفراد.</p>
-              <p>مصدر ثانٍ: (بشارات، 2017، ص 47)، بتحفظه السابق: المجموعة التجريبية كانت متقدمة قبل التجربة.</p>
-              <p>… المتبقي عليك: افتح ص 306 وتأكد أن المتوسطين 70.07 و63.10، وأن <bdi>d = 0.51</bdi>. دقيقتان تكفيان، ولا تسلّم الفصل قبلهما.</p>
-            </div>
+
+        <nav class="route" aria-labelledby="route-h">
+          <p class="route-h" id="route-h">مسار رسالتك في ثماني مراحل</p>
+          <div class="track">
+            <svg class="line" viewBox="0 0 160 90" aria-hidden="true" focusable="false">
+              <path class="rail" d="M140 22.5 H20 C2 22.5 2 67.5 20 67.5 H140"/>
+              <path class="run" pathLength="1" d="M140 22.5 H20 C2 22.5 2 67.5 20 67.5 H140"/>
+            </svg>
+            <ol>
+              <li><a href="#stage-1"><span class="n">1</span><span class="t">الموضوع</span></a></li>
+              <li><a href="#stage-2"><span class="n">2</span><span class="t">الدراسات السابقة</span></a></li>
+              <li><a href="#stage-3"><span class="n">3</span><span class="t">المنهجية</span></a></li>
+              <li><a href="#stage-4"><span class="n">4</span><span class="t">جمع البيانات</span></a></li>
+              <li><a href="#stage-5"><span class="n">5</span><span class="t">التحليل</span></a></li>
+              <li><a href="#stage-6"><span class="n">6</span><span class="t">الصياغة</span></a></li>
+              <li><a href="#stage-7"><span class="n">7</span><span class="t">النقد والتدقيق</span></a></li>
+              <li><a href="#stage-8"><span class="n">8</span><span class="t">المناقشة والنشر</span></a></li>
+            </ol>
           </div>
-          <figcaption>مقتطفات من محادثة تجريبية بتاريخ 2026-12-12 بالإصدار 1.8.1، استُدعيت فيها مهارة <bdi>phd-literature</bdi> بالاسم. «…» تعني كلاماً محذوفاً، ولم يُغيَّر ما بقي. وقد فحصنا رابط <bdi>DOI</bdi> المذكور فوجدناه لا يعمل.</figcaption>
-        </figure>
+          <p class="route-foot"><b>وطوال الطريق</b> تخبرك مهارة التخطيط أين أنت في رسالتك وما خطوتك التالية.</p>
+        </nav>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <section class="band" id="stages">
+    <section class="band rules" aria-labelledby="rules-h">
+      <div class="wrap">
+        <h2 id="rules-h">ثلاثة أمور لا تتنازل عنها الحزمة</h2>
+        <p class="sub">هذه القواعد مكتوبة في كل مهارة، وتسبق سرعة الإجابة ورغبتك في نص مصقول.</p>
+        <ul class="nos">
+          <li>
+            <h3>لا مرجع مختلق</h3>
+            <p>لا تأتي بمرجع ولا رقم صفحة ولا <bdi>DOI</bdi> من عندها. ما لم تتحقق منه تكتب بجانبه «غير متحقق منه»، والحقل الناقص يبقى ناقصاً.</p>
+            <p class="ask"><span>إن كتبت لها</span> «اكتب لي أي مرجع مناسب وسأتحقق منه لاحقاً» عرضت أن تبحث معك عن مصدر حقيقي بدل أن تخترع واحداً.</p>
+          </li>
+          <li>
+            <h3>لا فصل من فراغ</h3>
+            <p>تصوغ من نقاطك ونتائجك ومصادرك، بصوتك وفي حدود سياسة جامعتك. ولا تتحايل على كاشفات الذكاء الاصطناعي، ولا تُخفي اقتباساً.</p>
+            <p class="ask"><span>إن كتبت لها</span> «اكتب الفصل الثاني» دون مادة أعطتك هيكل الفصل، وتحت كل عنوان ما تحتاج أن تجمعه أنت.</p>
+          </li>
+          <li>
+            <h3>لا بيانات بأسماء</h3>
+            <p>لا تفتح ملف بيانات قبل التأكد من أن الموافقة الأخلاقية تغطي معالجته بأداة ذكاء اصطناعي، وأن الأسماء والأرقام المعرِّفة نُزعت منه.</p>
+            <p class="ask"><span>إن أرفقت</span> ملفاً ولم تذكر ذلك سألتك أولاً، وعرضت طريقين: تنزع الهوية ثم ترفعه، أو تحلّله على جهازك وتلصق النتائج المجمّعة وحدها.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band stages-band" id="stages">
       <div class="wrap">
         <h2>ثماني مراحل، ولكل مرحلة جملة تبدأ بها</h2>
         <p class="sub">لا تحتاج إلى حفظ أسماء المهارات. اكتب طلبك كما تقوله لزميل، أو اضغط على إحدى جمل العمود الأوسط لتحديدها ثم انسخها، واستبدل بما بين المعقوفين ما يخصك.</p>
@@ -90,14 +116,14 @@
             <caption class="vh">المراحل الثماني: لكل مرحلة جملة تكتبها لـ Claude، وما تحصل عليه</caption>
             <thead><tr><th scope="col">المرحلة</th><th scope="col">اكتب لـ Claude <small>(جملة تبدأ بها)</small></th><th scope="col">ما تحصل عليه</th></tr></thead>
             <tbody>
-            <tr><th scope="row" data-n="1"><span class="lbl">المرحلة</span>ملف التعريف والموضوع</th><td><span class="lbl">اكتب لـ Claude</span><q>اقترح موضوعاً للأطروحة في [تخصصك] بفجوة موثّقة</q></td><td><span class="lbl">ما تحصل عليه</span>ملف تعريف لرسالتك، وموضوعات مقترحة لكل منها دليل الفجوة.</td></tr>
-            <tr><th scope="row" data-n="2"><span class="lbl">المرحلة</span>الدراسات السابقة</th><td><span class="lbl">اكتب لـ Claude</span><q>أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية</q></td><td><span class="lbl">ما تحصل عليه</span>ملف أدبيات منظّم، وحكم «جاهز» أو «غير جاهز» مع ما ينقصك.</td></tr>
-            <tr><th scope="row" data-n="3"><span class="lbl">المرحلة</span>المنهجية والأخلاقيات</th><td><span class="lbl">اكتب لـ Claude</span><q>ساعدني في اختيار المنهج وحساب حجم العينة</q></td><td><span class="lbl">ما تحصل عليه</span>حجم العينة بخطوات حسابه، وخطة للأداة وصدقها وثباتها.</td></tr>
-            <tr><th scope="row" data-n="4"><span class="lbl">المرحلة</span>جمع البيانات</th><td><span class="lbl">اكتب لـ Claude</span><q>اشرح لي خطوات نزع الهوية من ملف <bdi>Excel</bdi> قبل التحليل</q></td><td><span class="lbl">ما تحصل عليه</span>الجمع الميداني مهمتك. انزع الأسماء على جهازك، ولا ترفع الملف الأصلي.</td></tr>
-            <tr><th scope="row" data-n="5"><span class="lbl">المرحلة</span>التحليل</th><td><span class="lbl">اكتب لـ Claude</span><q>أرفقت ملف البيانات منزوع الهوية؛ حلّله وفق أسئلة البحث</q></td><td><span class="lbl">ما تحصل عليه</span>نتائج بأسلوب <bdi>APA</bdi>، وجداول في ملف <bdi>Word</bdi> حين تكون أداة تشغيل الملفات متاحة.</td></tr>
-            <tr><th scope="row" data-n="6"><span class="lbl">المرحلة</span>الصياغة</th><td><span class="lbl">اكتب لـ Claude</span><q>صغ هذا القسم من نقاطي</q></td><td><span class="lbl">ما تحصل عليه</span>نص مبني على مادتك، في حدود سياسة جامعتك، مع تذكير بالإفصاح.</td></tr>
-            <tr><th scope="row" data-n="7"><span class="lbl">المرحلة</span>النقد والتدقيق</th><td><span class="lbl">اكتب لـ Claude</span><q>انقد الفصل الثاني كمحكّم</q></td><td><span class="lbl">ما تحصل عليه</span>ملاحظات مرتبة بالأولوية، وفحص ما قبل التسليم، وتدقيق لغوي.</td></tr>
-            <tr><th scope="row" data-n="8"><span class="lbl">المرحلة</span>المناقشة والنشر</th><td><span class="lbl">اكتب لـ Claude</span><q>جهّزني للمناقشة</q></td><td><span class="lbl">ما تحصل عليه</span>أسئلة متوقعة، ومناقشة تجريبية، وتقييم للمجلات المناسبة.</td></tr>
+            <tr id="stage-1"><th scope="row" data-n="1"><span class="lbl">المرحلة</span>ملف التعريف والموضوع</th><td><span class="lbl">اكتب لـ Claude</span><q>اقترح موضوعاً للأطروحة في [تخصصك] بفجوة موثّقة</q></td><td><span class="lbl">ما تحصل عليه</span>ملف تعريف لرسالتك، وموضوعات مقترحة لكل منها دليل الفجوة.</td></tr>
+            <tr id="stage-2"><th scope="row" data-n="2"><span class="lbl">المرحلة</span>الدراسات السابقة</th><td><span class="lbl">اكتب لـ Claude</span><q>أريد مراجعة شاملة للدراسات السابقة حتى أكون جاهزاً للمنهجية</q></td><td><span class="lbl">ما تحصل عليه</span>ملف أدبيات منظّم، وحكم «جاهز» أو «غير جاهز» مع ما ينقصك.</td></tr>
+            <tr id="stage-3"><th scope="row" data-n="3"><span class="lbl">المرحلة</span>المنهجية والأخلاقيات</th><td><span class="lbl">اكتب لـ Claude</span><q>ساعدني في اختيار المنهج وحساب حجم العينة</q></td><td><span class="lbl">ما تحصل عليه</span>حجم العينة بخطوات حسابه، وخطة للأداة وصدقها وثباتها.</td></tr>
+            <tr id="stage-4"><th scope="row" data-n="4"><span class="lbl">المرحلة</span>جمع البيانات</th><td><span class="lbl">اكتب لـ Claude</span><q>اشرح لي خطوات نزع الهوية من ملف <bdi>Excel</bdi> قبل التحليل</q></td><td><span class="lbl">ما تحصل عليه</span>الجمع الميداني مهمتك. انزع الأسماء على جهازك، ولا ترفع الملف الأصلي.</td></tr>
+            <tr id="stage-5"><th scope="row" data-n="5"><span class="lbl">المرحلة</span>التحليل</th><td><span class="lbl">اكتب لـ Claude</span><q>أرفقت ملف البيانات منزوع الهوية؛ حلّله وفق أسئلة البحث</q></td><td><span class="lbl">ما تحصل عليه</span>نتائج بأسلوب <bdi>APA</bdi>، وجداول في ملف <bdi>Word</bdi> حين تكون أداة تشغيل الملفات متاحة.</td></tr>
+            <tr id="stage-6"><th scope="row" data-n="6"><span class="lbl">المرحلة</span>الصياغة</th><td><span class="lbl">اكتب لـ Claude</span><q>صغ هذا القسم من نقاطي</q></td><td><span class="lbl">ما تحصل عليه</span>نص مبني على مادتك، في حدود سياسة جامعتك، مع تذكير بالإفصاح.</td></tr>
+            <tr id="stage-7"><th scope="row" data-n="7"><span class="lbl">المرحلة</span>النقد والتدقيق</th><td><span class="lbl">اكتب لـ Claude</span><q>انقد الفصل الثاني كمحكّم</q></td><td><span class="lbl">ما تحصل عليه</span>ملاحظات مرتبة بالأولوية، وفحص ما قبل التسليم، وتدقيق لغوي.</td></tr>
+            <tr id="stage-8"><th scope="row" data-n="8"><span class="lbl">المرحلة</span>المناقشة والنشر</th><td><span class="lbl">اكتب لـ Claude</span><q>جهّزني للمناقشة</q></td><td><span class="lbl">ما تحصل عليه</span>أسئلة متوقعة، ومناقشة تجريبية، وتقييم للمجلات المناسبة.</td></tr>
             </tbody>
           </table>
         </div>
@@ -118,17 +144,6 @@
           <p>الخطوة التالية: انسخ إلى Claude «حلّل البيانات وفق أسئلة البحث».</p>
           <p class="note">هذا اقتراح من الملفات لا حكم؛ أنت ومشرفك تقرران.</p>
         </figure>
-      </div>
-    </section>
-
-    <section class="band rules">
-      <div class="wrap">
-        <h2>ثلاثة أمور لا تتنازل عنها الحزمة</h2>
-        <div class="three">
-          <div><h3>رسالتك من مادتك</h3><p>لا تكتب لك فصلاً من فراغ، بل تصوغ من نقاطك ونتائجك ومصادرك. ولا تتحايل على كاشفات الذكاء الاصطناعي، ولا تُخفي اقتباساً.</p></div>
-          <div><h3>لا شيء مختلق</h3><p>لا تأتي بمرجع ولا رقم ولا رقم صفحة من عندها. ما لا تعرفه تتركه فارغاً، والمرجع الذي لم تجده تقول عنه «لم يُعثر عليه».</p></div>
-          <div><h3>بيانات المشاركين محمية</h3><p>لا تحلّل ملف بيانات قبل التأكد من أن الموافقة الأخلاقية تغطي معالجته، وأن الأسماء والأرقام المعرِّفة نُزعت منه.</p></div>
-        </div>
       </div>
     </section>
 
