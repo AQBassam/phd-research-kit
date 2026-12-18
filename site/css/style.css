@@ -119,7 +119,11 @@ a[target="_blank"]:not(.btn)::after { content: "\2197"; display: inline-block; m
 /* Hero: the pitch beside the route of the eight stages. The route is the page's one moving moment: on load the line
    draws itself from stage 1 to stage 8 and each station lights as the line reaches it. It is plain HTML (an ordered
    list of links to the stage table) over a decorative SVG line, so it reads in order without CSS and needs no script. */
-.pitch h1 { font-size: clamp(3.4rem, 8.4vw, 6.4rem); line-height: 1.05; letter-spacing: -.01em; }
+.hero { position: relative; isolation: isolate; }
+/* faint ruled lines, as on a thesis notebook page, fading out toward the end of the line */
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(to bottom, transparent 0 47px, rgb(255 255 255 / .06) 47px 48px); -webkit-mask-image: linear-gradient(to left, #000 0%, transparent 75%); mask-image: linear-gradient(to left, #000 0%, transparent 75%); pointer-events: none; }
+@media (min-width: 961px) { .hero .split { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+.pitch h1 { font-size: clamp(3.2rem, 6.6vw, 5.6rem); line-height: 1.1; white-space: nowrap; }
 .promise { margin-top: 18px; font-size: clamp(1.15rem, 1.8vw, 1.45rem); font-weight: 800; color: #fff; padding-inline-start: 16px; border-inline-start: 4px solid var(--amber); max-width: 30ch; line-height: 1.6; }
 .pitch .actions { margin-top: 30px; }
 .pitch .about-it { margin-top: 30px; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / .16); }
@@ -146,7 +150,10 @@ a[target="_blank"]:not(.btn)::after { content: "\2197"; display: inline-block; m
 .track li:nth-child(1) .n { animation-delay: .3s; } .track li:nth-child(2) .n { animation-delay: .5s; }
 .track li:nth-child(3) .n { animation-delay: .7s; } .track li:nth-child(4) .n { animation-delay: .9s; }
 .track li:nth-child(5) .n { animation-delay: 1.5s; } .track li:nth-child(6) .n { animation-delay: 1.7s; }
-.track li:nth-child(7) .n { animation-delay: 1.9s; } .track li:nth-child(8) .n { animation-delay: 2.1s; }
+.track li:nth-child(7) .n { animation-delay: 1.9s; }
+/* the destination: stage 8 turns amber when the line arrives */
+.track li:nth-child(8) .n { animation: station-on .5s var(--ease) 2.1s both, station-end .6s var(--ease) 2.5s both; }
+@keyframes station-end { to { background: var(--amber); border-color: var(--amber); color: var(--teal-deep); } }
 .route-foot { margin-top: 10px; padding-top: 16px; border-top: 1px dashed rgb(255 255 255 / .22); font-size: .98rem; color: var(--teal-100); }
 .route-foot b { color: var(--amber); }
 .stages tbody tr { scroll-margin-top: 24px; }
@@ -189,5 +196,6 @@ a[target="_blank"]:not(.btn)::after { content: "\2197"; display: inline-block; m
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .btn, .track .n { transition: none; }
-  .track .run, .track .n { animation: none; }
+  .track .run, .track .n, .track li:nth-child(8) .n { animation: none; }
+  .track li:nth-child(8) .n { background: var(--amber); border-color: var(--amber); color: var(--teal-deep); }
 }
