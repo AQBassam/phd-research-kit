@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.2 — 2026-12-18
 
 - **Landing page redesign, from Bassam's review (2026-12-18).** The hero no longer shows an excerpt of a test chat
   dated at 1.8.1, which went out of date with every release. In its place is the thesis route: the eight stages on

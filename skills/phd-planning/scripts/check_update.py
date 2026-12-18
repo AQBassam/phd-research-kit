@@ -26,7 +26,7 @@ for _stream in (sys.stdout, sys.stderr):
     except (AttributeError, ValueError):
         pass
 
-VERSION = "1.10.1"
+VERSION = "1.10.2"
 SITE = "https://bahith.bassamailab.xyz"
 URL = f"{SITE}/version.json"
 MAX_BYTES = 64 * 1024
