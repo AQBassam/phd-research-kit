@@ -31,7 +31,7 @@ for _stream in (sys.stdout, sys.stderr):
     except (AttributeError, ValueError):
         pass
 
-VERSION = "1.10.1"
+VERSION = "1.10.2"
 HERE = Path(__file__).resolve().parent
 DATA_EXT = {".sav", ".zsav", ".xlsx", ".xls", ".csv", ".tsv", ".dta", ".rds", ".rdata", ".sas7bdat", ".ods", ".por"}
 KIT_OUTPUTS = re.compile(r"^(thesis_plan|thesis-status|dossier|effects|weights|meta_|forest|funnel|codebook|"
