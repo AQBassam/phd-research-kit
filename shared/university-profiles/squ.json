@@ -1,0 +1,54 @@
+{
+  "id": "squ",
+  "name_ar": "جامعة السلطان قابوس",
+  "name_en": "Sultan Qaboos University",
+  "source": "دليل كتابة الرسالة الجامعية (جامعة السلطان قابوس، الدراسات العليا). نسخة قدّمها الطالب دون تاريخ إصدار ظاهر؛ تُراجَع على أحدث نسخة لدى عمادة الدراسات العليا قبل الاعتماد. Rules only; no text of the guide is reproduced.",
+  "verified_with_university": false,
+  "apa_edition": "ar-guide-uses-APA6-conventions",
+  "apa_note": "الدليل يطلب APA لكن أمثلته على طريقة APA 6 (ذكر كل المؤلفين عند 3–5 في أول استشهاد، 7 مؤلفين ثم نقاط، مكان النشر، «تم استرجاعها في تاريخ»). تحقق من المشرف: APA 6 أم 7؟ ثم اضبط citation_style في ملف التعريف.",
+  "similarity_max_percent": 20,
+  "min_words": {"masters": 30000, "phd": 100000},
+  "min_words_note": "للمتن فقط: دون الصفحات التمهيدية وقائمة المصادر والملاحق (حسب الدليل).",
+  "page": {
+    "size": "A4",
+    "margins_cm": {"top": 2.5, "bottom": 3.75, "outer": 2.5, "binding": 4.0},
+    "binding_side": {"ar": "right", "en": "left"}
+  },
+  "fonts": {
+    "ar": {"name": "Simplified Arabic", "body_pt": 14},
+    "en": {"name": "Times New Roman", "body_pt": 12}
+  },
+  "line_spacing": {"ar": 1.5, "en": 2.0},
+  "line_spacing_note": "الدليل يكتب «1.5 سم» للعربية و«2» للإنجليزية دون وحدة واضحة؛ يُفحص على أنه 1.5 و2 أسطر (Line spacing). تأكد من لجنة الدراسات العليا.",
+  "text_color": "black",
+  "page_numbering": {
+    "ar": {"front": ["arabicAbjad", "arabicAlpha"], "main": ["decimal"]},
+    "en": {"front": ["upperRoman", "lowerRoman"], "main": ["decimal"]}
+  },
+  "front_matter": [
+    {"key": "supervision", "label_ar": "لجنة الإشراف على الرسالة", "label_en": "Supervisory committee page", "patterns": ["^(ال)?لجنه الاشراف", "^supervis\\w* committee", "^advisory committee"], "required": true},
+    {"key": "examination", "label_ar": "لجنة مناقشة الرسالة", "label_en": "Examination committee page", "patterns": ["^(ال)?لجنه مناقشه", "^examin\\w* committee", "^defen[cs]e committee", "^thesis committee"], "required": true},
+    {"key": "declaration", "label_ar": "الإقرار", "label_en": "Declaration", "patterns": ["^(ال)?اقرار", "^declaration"], "required": true},
+    {"key": "authorization", "label_ar": "التفويض", "label_en": "Authorization", "patterns": ["^(ال)?تفويض", "^authori[sz]ation"], "required": true},
+    {"key": "dedication", "label_ar": "الإهداء (اختياري)", "label_en": "Dedication (optional)", "patterns": ["^(ال)?اهداء", "^dedication"], "required": false},
+    {"key": "acknowledgements", "label_ar": "الشكر والتقدير", "label_en": "Acknowledgements", "patterns": ["^(ال)?شكر", "^acknowledg"], "required": true},
+    {"key": "abstract_ar", "label_ar": "المستخلص بالعربية", "label_en": "Arabic abstract", "patterns": ["^(ال)?مستخلص", "^(ال)?ملخص"], "required": true},
+    {"key": "abstract_en", "label_ar": "المستخلص بالإنجليزية", "label_en": "English abstract", "patterns": ["^abstract"], "required": true},
+    {"key": "toc", "label_ar": "فهرس المحتويات", "label_en": "Table of contents", "patterns": ["^(ال)?(فهرس|قائمه) (ال)?محتويات", "^table of contents", "^contents$"], "required": true},
+    {"key": "list_tables", "label_ar": "فهرس الجداول", "label_en": "List of tables", "patterns": ["^(ال)?(فهرس|قائمه) (ال)?جداول", "^list of tables"], "required": "if_tables"},
+    {"key": "list_figures", "label_ar": "فهرس الأشكال", "label_en": "List of figures", "patterns": ["^(ال)?(فهرس|قائمه) (ال)?اشكال", "^list of figures"], "required": "if_figures"},
+    {"key": "abbreviations", "label_ar": "قائمة الرموز والاختصارات (اختياري)", "label_en": "Abbreviations (optional)", "patterns": ["^(ال)?(قائمه|فهرس) (ال)?(رموز|اختصارات)", "^list of (abbreviations|symbols)", "^abbreviations"], "required": false}
+  ],
+  "chapters": [
+    {"role": "intro", "label_ar": "مقدمة الدراسة وخلفيتها", "label_en": "Introduction", "patterns": ["مقدمه", "خلفيه", "اطار (ال)?عام", "introduction", "background"], "required": true},
+    {"role": "framework", "label_ar": "الإطار المفاهيمي (النظري) — اختياري", "label_en": "Conceptual/theoretical framework (optional)", "patterns": ["اطار (ال)?(مفاهيمي|نظري)", "خلفيه نظريه", "(conceptual|theoretical) framework"], "required": false},
+    {"role": "literature", "label_ar": "الدراسات السابقة", "label_en": "Literature review", "patterns": ["دراسات (ال)?سابقه", "مراجعه (ال)?(ادبيات|ادب)", "ادبيات (ال)?(دراسه|موضوع)", "literature", "previous (studies|research)", "related (studies|work)"], "required": true},
+    {"role": "method", "label_ar": "منهجية الدراسة وإجراءاتها", "label_en": "Methodology", "patterns": ["منهجيه", "منهج (ال)?(دراسه|بحث)", "(ال)?طريقه (و)?(ال)?اجراءات", "طريقه (ال)?(دراسه|بحث)", "اجراءات (ال)?(دراسه|بحث)", "methodolog", "research (design|method)", "\\bmethods?\\b"], "required": true},
+    {"role": "discussion", "label_ar": "مناقشة نتائج الدراسة", "label_en": "Discussion", "patterns": ["مناقش", "discussion"], "required": true},
+    {"role": "results", "label_ar": "عرض نتائج الدراسة", "label_en": "Results", "patterns": ["نتائج", "findings", "results"], "required": true},
+    {"role": "conclusion", "label_ar": "الخاتمة والتوصيات والمقترحات", "label_en": "Conclusion and recommendations", "patterns": ["خاتمه", "توصيات", "استنتاجات", "(ال)?خلاصه", "conclusion", "recommendation", "^(?!.*literature).*\\bsummary"], "required": true}
+  ],
+  "chapter_order": ["intro", "framework", "literature", "method", "results", "discussion", "conclusion"],
+  "references_patterns": ["^(ال)?(قائمه )?(ال)?(مصادر|مراجع)( (و)?(ال)?(مصادر|مراجع|عربيه|اجنبيه|انجليزيه))*$", "^(list of )?references( list)?$", "^bibliography$"],
+  "exempt_programs_note": "الدليل يستثني من عدد الفصول وترتيبها: برامج كلية الحقوق، وقسمي اللغة العربية والتاريخ بكلية الآداب والعلوم الاجتماعية، وقسم العلوم الإسلامية بكلية التربية؛ لها دليل كلياتها. استخدم --skip-chapters لهذه البرامج."
+}

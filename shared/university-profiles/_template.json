@@ -1,0 +1,24 @@
+{
+  "id": "my-university",
+  "name_ar": "اسم الجامعة",
+  "name_en": "University name",
+  "source": "اسم الدليل الرسمي ونسخته وتاريخه. اكتب القواعد بصياغتك، لا تنسخ نص الدليل.",
+  "verified_with_university": false,
+  "apa_edition": null,
+  "similarity_max_percent": null,
+  "min_words": {"masters": null, "phd": null},
+  "page": {
+    "size": "A4",
+    "margins_cm": {"top": null, "bottom": null, "outer": null, "binding": null},
+    "binding_side": {"ar": "right", "en": "left"}
+  },
+  "fonts": {"ar": {"name": null, "body_pt": null}, "en": {"name": null, "body_pt": null}},
+  "line_spacing": {"ar": null, "en": null},
+  "text_color": null,
+  "page_numbering": {"ar": null, "en": null},
+  "front_matter": [],
+  "chapters": [],
+  "chapter_order": [],
+  "references_patterns": ["^(ال)?(قائمه )?(ال)?(مصادر|مراجع)( (و)?(ال)?(مصادر|مراجع))?$", "^(list of )?references$", "^bibliography$"],
+  "_how_to_use": "أي حقل قيمته null أو قائمته فارغة يُسجَّل في التقرير «لم يُفحص: الملف لا يحدده» ولا يُخمَّن. انسخ بنية front_matter وchapters من squ.json. الأنماط (patterns) تُكتب كتعبيرات نمطية (regex) على النص بعد تطبيعه: بلا همزات ولا تشكيل ولا تاء مربوطة (ة→ه، أ/إ/آ→ا، ى→ي)، وبأحرف إنجليزية صغيرة؛ وتُستعمل كما هي دون تحويل."
+}
