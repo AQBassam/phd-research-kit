@@ -9,7 +9,7 @@
 @font-face { font-family: "Tajawal"; font-weight: 500; src: url(../assets/fonts/tajawal-latin-500-normal.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212; }
 @font-face { font-family: "Tajawal"; font-weight: 700; src: url(../assets/fonts/tajawal-latin-700-normal.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212; }
 @font-face { font-family: "Tajawal"; font-weight: 800; src: url(../assets/fonts/tajawal-latin-800-normal.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212; }
-:root { --teal: #009BB7; --teal-dark: #00687A; --teal-deep: #0B3C49; --teal-50: #E8F6F9; --teal-100: #CDEDF3; --ink: #1F2A33; --muted: #5B6B76; --line: #DCE5EA; --paper: #FFFFFF; --soft: #F5F8FA; --ease: cubic-bezier(.16, 1, .3, 1); }
+:root { --amber: #F2B544; --teal: #009BB7; --teal-dark: #00687A; --teal-deep: #0B3C49; --teal-50: #E8F6F9; --teal-100: #CDEDF3; --ink: #1F2A33; --muted: #5B6B76; --line: #DCE5EA; --paper: #FFFFFF; --soft: #F5F8FA; --ease: cubic-bezier(.16, 1, .3, 1); }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: Tajawal, Tahoma, sans-serif; font-size: 1.125rem; font-weight: 400; line-height: 1.8; overflow-wrap: break-word; }
@@ -43,18 +43,6 @@ h1 { font-size: clamp(3rem, 6.4vw, 5rem); font-weight: 900; }
 .btn:active { transform: scale(.97); }
 @media (hover: hover) and (pointer: fine) { .btn:hover { transform: translateY(-2px); } }
 .more { display: inline-block; min-height: 44px; line-height: 44px; font-weight: 500; font-size: .95rem; }
-.chat { margin: 0; }
-.talk { display: grid; gap: 12px; background: #fff; color: var(--ink); border-radius: 14px; padding: clamp(14px, 2vw, 22px); box-shadow: 0 20px 40px -24px rgb(0 0 0 / .5); font-size: .94rem; line-height: 1.75; }
-.talk p { margin: 0; }
-.who { display: block; font-size: .8rem; font-weight: 800; color: var(--teal-dark); margin-bottom: 2px; }
-.me { justify-self: start; max-width: 92%; background: var(--teal-50); border: 1px solid var(--teal-100); border-radius: 12px; padding: 10px 14px; }
-.reply { display: grid; gap: 8px; padding-inline: 4px; }
-.reply .who { margin-bottom: -4px; }
-.talk .check { position: relative; font-size: .86rem; color: var(--muted); padding-inline-start: 20px; }
-.talk .check::before { content: ""; position: absolute; inset-inline-start: 4px; top: .8em; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
-.talk .ref { font-weight: 700; }
-.chat figcaption { margin-top: 12px; font-size: .86rem; line-height: 1.7; color: #fff; }
-.hero .split { align-items: start; }
 
 .band { padding-block: clamp(64px, 8vw, 104px); }
 .band h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); color: var(--teal-deep); }
@@ -85,12 +73,6 @@ h1 { font-size: clamp(3rem, 6.4vw, 5rem); font-weight: 900; }
 .sample b { display: block; color: var(--teal-deep); font-weight: 800; font-size: 1.35rem; margin-bottom: 6px; }
 .sample p { margin-top: 6px; font-size: .95rem; }
 .sample .note { color: var(--muted); font-size: .86rem; margin-top: 16px; }
-
-.rules { background: linear-gradient(150deg, var(--teal-deep) 0%, var(--teal-dark) 100%); color: #fff; }
-.rules h2 { color: #fff; }
-.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin-top: 36px; }
-.three h3 { color: #fff; border-top: 3px solid var(--teal); padding-top: 14px; font-size: 1.12rem; margin-bottom: 6px; }
-.three p { color: var(--teal-100); font-size: .95rem; }
 
 #limits .split { align-items: start; }
 .measured { margin: 0; }
@@ -134,8 +116,64 @@ a[target="_blank"]:not(.btn)::after { content: "\2197"; display: inline-block; m
 .chapters span { color: var(--muted); }
 .chapters .now, .chapters .now span { color: var(--teal-dark); font-weight: 700; }
 
+/* Hero: the pitch beside the route of the eight stages. The route is the page's one moving moment: on load the line
+   draws itself from stage 1 to stage 8 and each station lights as the line reaches it. It is plain HTML (an ordered
+   list of links to the stage table) over a decorative SVG line, so it reads in order without CSS and needs no script. */
+.hero { position: relative; isolation: isolate; }
+/* faint ruled lines, as on a thesis notebook page, fading out toward the end of the line */
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(to bottom, transparent 0 47px, rgb(255 255 255 / .06) 47px 48px); -webkit-mask-image: linear-gradient(to left, #000 0%, transparent 75%); mask-image: linear-gradient(to left, #000 0%, transparent 75%); pointer-events: none; }
+@media (min-width: 961px) { .hero .split { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+.pitch h1 { font-size: clamp(3.2rem, 6.6vw, 5.6rem); line-height: 1.1; white-space: nowrap; }
+.promise { margin-top: 18px; font-size: clamp(1.15rem, 1.8vw, 1.45rem); font-weight: 800; color: #fff; padding-inline-start: 16px; border-inline-start: 4px solid var(--amber); max-width: 30ch; line-height: 1.6; }
+.pitch .actions { margin-top: 30px; }
+.pitch .about-it { margin-top: 30px; padding-top: 18px; border-top: 1px solid rgb(255 255 255 / .16); }
+.route { background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .14); border-radius: 22px; padding: clamp(18px, 3vw, 32px); }
+.route-h { font-weight: 800; font-size: 1.05rem; color: #fff; }
+.track { position: relative; margin: 18px 0 30px; aspect-ratio: 16 / 9; }
+.track .line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.track path { fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.track .rail { stroke: rgb(255 255 255 / .16); }
+.track .run { stroke: var(--teal); stroke-dasharray: 1; stroke-dashoffset: 0; animation: run-draw 2.2s var(--ease) .3s both; }
+@keyframes run-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.track ol { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); height: 100%; }
+.track li { position: relative; display: grid; place-items: center; }
+.track li:nth-child(5) { grid-area: 2 / 4; } .track li:nth-child(6) { grid-area: 2 / 3; }
+.track li:nth-child(7) { grid-area: 2 / 2; } .track li:nth-child(8) { grid-area: 2 / 1; }
+.track a { display: grid; place-items: center; width: 100%; height: 100%; text-decoration: none; color: #fff; }
+.track .n { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--teal-deep); border: 3px solid var(--teal); font-weight: 900; font-size: 1.1rem; transition: background-color .2s, scale .2s var(--ease); animation: station-on .5s var(--ease) both; }
+.track .t { position: absolute; inset-inline: 4px; top: calc(50% + 32px); text-align: center; font-size: .9rem; font-weight: 700; line-height: 1.35; color: var(--teal-100); }
+.track a:hover .n, .track a:focus-visible .n { background: var(--amber); border-color: var(--amber); color: var(--teal-deep); scale: 1.08; }
+.track a:hover .t { color: #fff; }
+.track a:focus-visible { outline: 0; }
+.track a:focus-visible .t { color: #fff; text-decoration: underline; }
+@keyframes station-on { from { opacity: 0; } to { opacity: 1; } }
+.track li:nth-child(1) .n { animation-delay: .3s; } .track li:nth-child(2) .n { animation-delay: .5s; }
+.track li:nth-child(3) .n { animation-delay: .7s; } .track li:nth-child(4) .n { animation-delay: .9s; }
+.track li:nth-child(5) .n { animation-delay: 1.5s; } .track li:nth-child(6) .n { animation-delay: 1.7s; }
+.track li:nth-child(7) .n { animation-delay: 1.9s; }
+/* the destination: stage 8 turns amber when the line arrives */
+.track li:nth-child(8) .n { animation: station-on .5s var(--ease) 2.1s both, station-end .6s var(--ease) 2.5s both; }
+@keyframes station-end { to { background: var(--amber); border-color: var(--amber); color: var(--teal-deep); } }
+.route-foot { margin-top: 10px; padding-top: 16px; border-top: 1px dashed rgb(255 255 255 / .22); font-size: .98rem; color: var(--teal-100); }
+.route-foot b { color: var(--amber); }
+.stages tbody tr { scroll-margin-top: 24px; }
+.stages tbody tr:target th::before { background: var(--amber); color: var(--teal-deep); }
+.stages tbody tr:target td, .stages tbody tr:target th { background: var(--teal-50); }
+
+/* The three rules, right after the hero: each opens with its «لا», set large, because the refusals are what sets the
+   kit apart. Under each, what happens if you ask for the thing it refuses. */
+.rules { background: var(--paper); }
+.nos { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); }
+.nos li { display: grid; align-content: start; gap: 10px; }
+.nos h3 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); font-weight: 900; color: var(--teal-deep); padding-top: 18px; border-top: 4px solid var(--teal); }
+.nos p { color: var(--muted); font-size: 1rem; }
+.nos .ask { margin-top: 4px; padding: 14px 16px; background: var(--teal-50); border-radius: 12px; color: var(--ink); font-size: .95rem; }
+.nos .ask span { display: block; font-size: .82rem; font-weight: 800; color: var(--teal-dark); }
+.stages-band { background: var(--soft); }
+
 @media (max-width: 960px) {
-  .split, .three { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .split, .three, .nos { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .promise { max-width: none; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stages thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .stages, .stages tbody, .stages tr, .stages tbody th, .stages td { display: block; width: auto; }
@@ -151,8 +189,13 @@ a[target="_blank"]:not(.btn)::after { content: "\2197"; display: inline-block; m
   .stages tbody th, .stages td { padding-inline-start: 48px; }
   .stages tbody th::before { width: 36px; height: 36px; font-size: .9rem; }
   .path { padding-inline: 14px; }
+  .route { padding-inline: 10px; border-radius: 18px; }
+  .track .n { width: 40px; height: 40px; font-size: 1rem; }
+  .track .t { top: calc(50% + 26px); font-size: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .btn { transition: none; }
+  .btn, .track .n { transition: none; }
+  .track .run, .track .n, .track li:nth-child(8) .n { animation: none; }
+  .track li:nth-child(8) .n { background: var(--amber); border-color: var(--amber); color: var(--teal-deep); }
 }

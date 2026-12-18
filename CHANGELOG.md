@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Landing page redesign, from Bassam's review (2026-12-18).** The hero no longer shows an excerpt of a test chat
+  dated at 1.8.1, which went out of date with every release. In its place is the thesis route: the eight stages on
+  one line that draws itself when the page opens, each stage linking to its row in the stage table, with planning
+  named as the skill that goes along the whole way. The three rules the kit keeps (no invented reference, no chapter
+  from nothing, no data with names) now follow the hero, each with what the kit does when asked to break it, taken
+  from `integrity-rules`, phd-writing and phd-analysis. The motion is CSS only (the page's CSP allows no scripts) and
+  stops for readers who ask for reduced motion. Same teal and Tajawal, one amber accent for the last stage.
+
 ## 1.10.1 — 2026-12-18
 
 - **Share preview.** The image that WhatsApp, LinkedIn and X show for the landing page was a screenshot of the
