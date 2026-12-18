@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.3 — 2026-12-18
 
 - **Phone: the stage prompts read across the row.** In the eight-stage table on a phone, a desktop width rule kept
   the prompt cell at 40% of the row, so a prompt ran one word per line (Bassam, on the live 1.10.2 page). It came in
