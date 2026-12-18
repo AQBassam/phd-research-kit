@@ -177,6 +177,7 @@ a[target="_blank"]:not(.btn)::after { content: "\2197"; display: inline-block; m
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stages thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .stages, .stages tbody, .stages tr, .stages tbody th, .stages td { display: block; width: auto; }
+  .stages td:nth-child(2) { width: auto; }   /* the desktop 40% would otherwise squeeze the prompt to a word a line */
   .stages tr { padding-block: 18px; border-top: 1px solid var(--line); }
   .stages tbody th, .stages td { border: 0; padding: 6px 0 6px 0; padding-inline-start: 58px; }
   .stages tbody th { position: relative; padding-top: 10px; }

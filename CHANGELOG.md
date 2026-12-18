@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Phone: the stage prompts read across the row.** In the eight-stage table on a phone, a desktop width rule kept
+  the prompt cell at 40% of the row, so a prompt ran one word per line (Bassam, on the live 1.10.2 page). It came in
+  with 1.10.0. The phone layout now resets that cell, and `tests/site_browser_check.py` fails at 390px if any stage
+  cell is narrower than three quarters of the table.
+
 ## 1.10.2 — 2026-12-18
 
 - **Landing page redesign, from Bassam's review (2026-12-18).** The hero no longer shows an excerpt of a test chat

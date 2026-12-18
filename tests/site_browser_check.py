@@ -67,14 +67,20 @@ async def main():
         await ph.screenshot(path=str(OUT / "site-phone.png"), full_page=True)
         ow = await ph.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
         labels = await ph.evaluate("[...document.querySelectorAll('table.stages tbody .lbl')].filter(l => l.offsetHeight > 0).length")
+        # every cell of a stage spans the row on a phone: the prompt and the result read across, not a word a line
+        narrow = await ph.evaluate("""(() => { const t = document.querySelector('table.stages');
+            return [...t.querySelectorAll('tbody th, tbody td')].filter(c => c.offsetWidth < t.offsetWidth * 0.75)
+                .map(c => c.innerText.trim().slice(0, 30)); })()""")
         await b.close()
 
     print("stage table headers:", heads)
     print("broken images:", broken, "| phone sideways overflow px:", ow, "| phone cell labels shown:", labels)
+    print("phone stage cells narrower than the table:", narrow)
     print("guide home link went to:", back)
     print("errors:", errs, "| outside requests:", reqs)
     assert len(heads) == 3 and all(heads), heads
     assert not broken and ow <= 0 and labels == 24, (broken, ow, labels)
+    assert not narrow, narrow
     assert back in (BASE, BASE + "index.html"), back
     assert not errs and not reqs, (errs, reqs)
 
