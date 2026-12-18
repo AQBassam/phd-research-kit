@@ -26,7 +26,7 @@
 حزمة ثنائية اللغة (عربي/إنجليزي) من 9 مهارات تغطي دورة البحث العلمي، تشترك في نواة واحدة للنزاهة البحثية وحماية البيانات.
 A bilingual (Arabic/English) toolkit of 9 skills covering the research cycle, with a shared research-integrity and data-protection core.
 
-**الإصدار 1.10.0** · إعداد: **بسام بن عبدالله أبو قصيدة** · [bassamailab.xyz](https://bassamailab.xyz)
+**الإصدار 1.10.1** · إعداد: **بسام بن عبدالله أبو قصيدة** · [bassamailab.xyz](https://bassamailab.xyz)
 
 **ابدأ من [دليل التشغيل](https://bahith.bassamailab.xyz/guide/)** (صفحة على الموقع تحفظها PDF من زر الطباعة فيها، ونسخة HTML تعمل دون اتصال في صفحة كل إصدار): جزؤه الأول «ابدأ من هنا» سبع صفحات بلا برمجة، فيه جدول المراحل الثماني وعبارات جاهزة تنسخها إلى Claude.
 

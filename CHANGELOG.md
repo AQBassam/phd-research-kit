@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.1 — 2026-12-18
 
 - **Share preview.** The image that WhatsApp, LinkedIn and X show for the landing page was a screenshot of the
   guide's first screen at 1.8.1, so a shared link showed the guide and an old version. It is now a card drawn for

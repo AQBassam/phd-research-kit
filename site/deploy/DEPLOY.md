@@ -32,8 +32,8 @@ bash deploy/verify.sh
 
 ```bash
 cd /root
-curl -fL -o site.tar.gz https://github.com/AQBassam/phd-research-kit/releases/latest/download/bahith-site-v1.10.0.tar.gz   # اسم آخر إصدار
-tar -xzf site.tar.gz && cd bahith-site-v1.10.0
+curl -fL -o site.tar.gz https://github.com/AQBassam/phd-research-kit/releases/latest/download/bahith-site-v1.10.1.tar.gz   # اسم آخر إصدار
+tar -xzf site.tar.gz && cd bahith-site-v1.10.1
 bash deploy/install.sh && bash deploy/verify.sh
 ```
 
