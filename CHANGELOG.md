@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.12.1 — 2026-12-19
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+- **The SQU profile is verified against the university's published guide.** Bassam gave the link on the university's
+  site; the PDF (34 pages, file date 2025-01-29, downloaded 2026-12-19) matches word for word the copy `squ.json` was
+  written from. `verified_with_university` is now `true` and `verified_note` says so; reports print that line instead
+  of the warning that the university's current guide wins (the warning stays for any profile that is `false`). The
+  university may publish a newer guide, and its current guide still comes first. Two tests changed and one was added.
+
 ## 1.12.0 — 2026-12-19
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz

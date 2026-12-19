@@ -286,6 +286,7 @@ _prof("pf_strmargin.json", lambda d: d["page"]["margins_cm"].update(top="2.5"))
 _prof("pf_nofront_pn.json", lambda d: d["page_numbering"].update(ar={"main": ["decimal"]}))
 _prof("pf_nopatterns.json", lambda d: d["front_matter"][0].pop("patterns"))
 (TF / "pf_null.json").write_text("null", encoding="utf-8")
+_prof("pf_unverified.json", lambda d: d.update(verified_with_university=False))
 
 # (name, script, args, expected exit: 0 | "fail", [regexes that must appear], [regexes that must NOT appear])
 CASES = [
@@ -1402,10 +1403,12 @@ CASES = [
      [r"\[page setup\] المقاس والهوامش مطابقة", r"\[body font\].*Times New Roman.*12", r"\[line spacing\].*2\.0 أسطر"], [r"== FAIL[\s\S]*\[(page setup|body font|line spacing)\]"]),
     ("format: the blank template profile → every rule NOT CHECKED, nothing guessed", "format", [TF / "good.docx", "--profile", ROOT / "shared/university-profiles/_template.json"], 0,
      [r"0 PASS · 0 FAIL · 0 REVIEW · 10 NOT CHECKED", r"\[page setup\] الملف لا يحدد الصفحة والهوامش"], [r"== FAIL", r"== REVIEW"]),
-    ("format: the unverified-guide warning and the APA 6/7 note are printed for the SQU profile", "format", [TF / "good.docx", "--profile", "squ"], 0,
-     [r"لم تُؤكَّد مع الجامعة", r"APA 6 أم 7"], []),
+    ("format: the SQU profile is verified against the university's published guide: its source line and the APA 6/7 note print, no warning", "format", [TF / "good.docx", "--profile", "squ"], 0,
+     [r"المصدر: نزّل الملف من موقع الجامعة", r"APA 6 أم 7"], [r"لم تُؤكَّد مع الجامعة"]),
+    ("format: a profile with verified_with_university false prints the warning that the university's current guide wins", "format", [TF / "good.docx", "--profile", TF / "pf_unverified.json"], 0,
+     [r"لم تُؤكَّد مع الجامعة"], [r"المصدر: نزّل"]),
     ("format: --list-profiles shows squ and hides the template", "format", ["--list-profiles"], 0,
-     [r"^squ\t", r"verified_with_university=False"], [r"my-university"]),
+     [r"^squ\t", r"verified_with_university=True"], [r"my-university"]),
     ("format: a PDF is refused with a clear message (no traceback)", "format", [TF / "scan.pdf", "--profile", "squ"], "fail",
      [r"give an existing \.docx"], []),
     ("format: a .docx that is not a zip is refused (no traceback)", "format", [TF / "not_word.docx", "--profile", "squ"], "fail",

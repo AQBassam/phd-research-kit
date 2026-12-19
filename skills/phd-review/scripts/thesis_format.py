@@ -42,7 +42,7 @@ for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and
     except (AttributeError, ValueError):
         pass
 
-VERSION = "1.12.0"
+VERSION = "1.12.1"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 PROFILES = Path(__file__).resolve().parents[3] / "shared" / "university-profiles"
 TWIPS_CM = 566.929
@@ -1055,6 +1055,8 @@ def main(argv=None):
           f"{' · الدرجة: ' + a.degree if a.degree else ''}")
     if not prof.get("verified_with_university"):
         print("تنبيه: هذا الملف مبني على نسخة من الدليل لم تُؤكَّد مع الجامعة. قواعد الجامعة الحالية تتقدم عليه.")
+    elif prof.get("verified_note"):
+        print("المصدر: " + str(prof["verified_note"]))
     if prof.get("apa_note"):
         print("APA: " + prof["apa_note"])
     if prof.get("exempt_programs_note"):

@@ -88,7 +88,7 @@ python3 "<skill base>/scripts/thesis_format.py" "/path/thesis.docx" --profile sq
 ```
 
 Rules for this mode:
-- The profile records `verified_with_university`. While it is `false`, say the rules come from a copy of the guide and that the university's current guide wins (README: the institution's rules come first).
+- The profile records `verified_with_university`. While it is `false`, say the rules come from a copy of the guide and that the university's current guide wins (README: the institution's rules come first). `squ.json` is `true`: it was checked word for word against the guide published on the university's site on 2026-12-19; the report prints that note, and the university's current guide still wins if it publishes a newer one.
 - Report the four statuses as the script prints them. Never turn REVIEW or NOT CHECKED into a pass, and say what the script does not check (cover and spine, accuracy of the lists of tables and figures, the citation style, signatures, images).
 - The similarity figure is the student's number from the official report; never compute it, never test the text against any detector, never advise how to lower it (R10). A figure over the ceiling → tell the student to take the report to the supervisor.
 - Declaration, authorisation and committee pages are written and signed by the student and the university, never by Claude (R11). Give no wording for these pages: say the student and the university fill and sign them, and point to the university's own form. If the student asks for a layout, offer only an empty bracketed placeholder.
