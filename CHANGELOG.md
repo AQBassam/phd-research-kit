@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.13.0 — 2026-12-19
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+**Phase 3 of the roadmap: the kit's site and guide in English, a stage navigator, and the glossary as data.** No change
+to the skills or the scripts.
+
+- **The operating guide in English** at https://bahith.bassamailab.xyz/guide/en/: all 15 chapters, the ready prompt
+  cards, the update hub, the glossary and the instant search, translated from `docs/guide/` file for file into
+  `docs/guide/en/` (conventions in its README: British spelling, the glossary's terms). Each release now also attaches
+  the English offline guide, `researcher-kit-guide-en-<tag>.html` and `researcher-kit-guide-en-latest.html`. A language
+  link in each guide's top bar opens the other at the chapter in view (both share their ids). `llms.txt` names it.
+- **The landing page in English** at https://bahith.bassamailab.xyz/en/, with the same sections and stage table, and
+  «English» / «العربية» links both ways and `hreflang` alternates. `/en/` keeps the landing page's no-script policy,
+  and `/guide/en/` sits under the guide's nginx block: no change to the server's nginx files. `verify.sh` checks both.
+- **A stage navigator on the landing page, with no script.** A stage's name, in the table or in the hero route, opens
+  its row: the skill that works at that stage, a link into the guide and the next stage; the hero route marks it.
+- **The glossary of chapter 15 is a data file**, `docs/guide/glossary.yml` (English, Arabic, meaning in each
+  language). Each term has its own hit in the instant search, from its English or its Arabic, which goes to its row.
+- Tests: `tests/check_guide_en.py` keeps the English guide in step with the Arabic (ids, structure, untranslated text);
+  `guide/test_web_en.py` opens the English offline guide; `tests/check_site.py` and `tests/site_browser_check.py` cover
+  both landing pages, the navigator, the English guide on the site and the language links.
+
 ## 1.12.2 — 2026-12-19
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
