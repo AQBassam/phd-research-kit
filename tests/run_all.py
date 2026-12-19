@@ -229,6 +229,20 @@ def _prof(name, mutate):
     (TF / name).write_text(_json.dumps(d, ensure_ascii=False), encoding="utf-8")
 _prof("pf_chapters_null.json", lambda d: d.update(chapters=None, chapter_order=None))
 _prof("pf_badregex.json", lambda d: d["chapters"][0].update(patterns=["(unclosed"]))
+_mf.build(TF / "brk_pbb.docx", breaks="pbb")
+_mf.build(TF / "brk_br.docx", breaks="br")
+_prof("pf_newpage.json", lambda d: d.update(chapter_new_page=True))
+_prof("pf_newpage_bad.json", lambda d: d.update(chapter_new_page="yes"))
+_prof("pf_size_ok.json", lambda d: d["page"].update(size={"width_cm": 21.0, "height_cm": 29.7}))
+_prof("pf_size_b5.json", lambda d: d["page"].update(size="B5"))
+_prof("pf_size_custom.json", lambda d: d["page"].update(size={"width_cm": 16, "height_cm": 24}))
+_prof("pf_size_bad.json", lambda d: d["page"].update(size="Folio"))
+_prof("pf_max_low.json", lambda d: d.update(max_words={"masters": 10}))
+_prof("pf_max_ok.json", lambda d: d.update(max_words={"masters": 100000}, word_count_note="تشمل الحواشي"))
+_prof("pf_max_str.json", lambda d: d.update(max_words={"masters": "5"}))
+_prof("pf_abs_fail.json", lambda d: d.update(abstract_limits={"abstract_ar": {"min_words": 400, "max_words": 600}, "default": {"max_words": 300}}))
+_prof("pf_abs_ok.json", lambda d: d.update(abstract_limits={"default": {"min_words": 10, "max_words": 300}}))
+_prof("pf_abs_bad.json", lambda d: d.update(abstract_limits={"abstract_ar": {"max_words": "x"}}))
 _prof("pf_strnum.json", lambda d: d.update(min_words={"masters": "400", "phd": "100000"}))
 _prof("pf_strmargin.json", lambda d: d["page"]["margins_cm"].update(top="2.5"))
 _prof("pf_nofront_pn.json", lambda d: d["page_numbering"].update(ar={"main": ["decimal"]}))
@@ -1470,6 +1484,38 @@ CASES = [
      [r"\[chapter: results\] فصل موجود", r"\[chapter: conclusion\] فصل موجود"], [r"\[chapter: (results|conclusion)\] لم أجد"]),
     ("format: BC-06 «Results, Discussion» (a comma) satisfies both roles", "format", [TF / "bc06_comma.docx", "--profile", TF / "small.json"], 0,
      [r"\[chapter: results\] فصل موجود", r"\[chapter: discussion\] فصل موجود"], [r"\[chapter: (results|discussion)\] لم أجد"]),
+    ("format: 1.12.0 page.size accepts centimetres: 21×29.7 matches the A4 file", "format", [TF / "good.docx", "--profile", TF / "pf_size_ok.json"], 0,
+     [r"\[page setup\] المقاس والهوامش مطابقة"], [r"لا يطابق"]),
+    ("format: 1.12.0 page.size «B5» on an A4 file → FAIL naming the measured size and B5", "format", [TF / "good.docx", "--profile", TF / "pf_size_b5.json"], 0,
+     [r"\[page setup\] .*لا يطابق B5"], []),
+    ("format: 1.12.0 a custom 16×24 cm page on an A4 file → FAIL", "format", [TF / "good.docx", "--profile", TF / "pf_size_custom.json"], 0,
+     [r"\[page setup\] .*لا يطابق 16×24"], []),
+    ("format: 1.12.0 an unknown page size name → a clear ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_size_bad.json"], "fail",
+     [r"ERROR: page\.size must be one of"], []),
+    ("format: 1.12.0 max_words below the count → FAIL «والأعلى 10»", "format", [TF / "good.docx", "--profile", TF / "pf_max_low.json", "--degree", "masters"], 0,
+     [r"== FAIL[^\n]*\n(?:  .*\n)*?  \[word count\] .*والحد الأدنى 400 والأعلى 10 "], []),
+    ("format: 1.12.0 max_words above the count → PASS, with the profile's own counting note and the footnote caveat", "format",
+     [TF / "good.docx", "--profile", TF / "pf_max_ok.json", "--degree", "masters"], 0,
+     [r"\[word count\] .*والأعلى 100,000 .*الحواشي السفلية.*تشمل الحواشي"], [r"== FAIL"]),
+    ("format: 1.12.0 max_words written as text → a clear ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_max_str.json"], "fail",
+     [r"ERROR: max_words\.masters must be a number"], []),
+    ("format: 1.12.0 an Arabic abstract shorter than the profile minimum (400) → FAIL «abstract length»", "format",
+     [TF / "good.docx", "--profile", TF / "pf_abs_fail.json"], 0, [r"\[abstract length: abstract_ar\] .*والمطلوب 400–600"], []),
+    ("format: 1.12.0 a profile «default» abstract limit applies to the English abstract too, and passes within range", "format",
+     [TF / "good.docx", "--profile", TF / "pf_abs_ok.json"], 0,
+     [r"\[abstract length: abstract_ar\] .*والمطلوب 10–300", r"\[abstract length: abstract_en\] .*والمطلوب 10–300"], [r"== FAIL"]),
+    ("format: 1.12.0 abstract_limits written as text → a clear ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_abs_bad.json"], "fail",
+     [r"ERROR: abstract_limits\.abstract_ar\.max_words must be a number"], []),
+    ("format: 1.12.0 chapter_new_page: chapters with no page break → FAIL listing them", "format", [TF / "good.docx", "--profile", TF / "pf_newpage.json"], 0,
+     [r"\[chapter pages\] فصول لا تبدأ في صفحة جديدة: "], []),
+    ("format: 1.12.0 chapter_new_page: «page break before» in the heading paragraph → PASS", "format", [TF / "brk_pbb.docx", "--profile", TF / "pf_newpage.json"], 0,
+     [r"\[chapter pages\] كل الفصول الموجودة \(\d+\) تبدأ في صفحة جديدة"], [r"فصول لا تبدأ"]),
+    ("format: 1.12.0 chapter_new_page: a manual page break paragraph before each chapter → PASS", "format", [TF / "brk_br.docx", "--profile", TF / "pf_newpage.json"], 0,
+     [r"\[chapter pages\] كل الفصول الموجودة"], [r"فصول لا تبدأ"]),
+    ("format: 1.12.0 chapter_new_page left unset → no «chapter pages» row (an optional rule appears only when set)", "format", [TF / "good.docx", "--profile", TF / "small.json"], 0,
+     [r"Summary"], [r"chapter pages"]),
+    ("format: 1.12.0 chapter_new_page written as text → a clear ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_newpage_bad.json"], "fail",
+     [r"ERROR: chapter_new_page must be true, false or null"], []),
 ]
 
 

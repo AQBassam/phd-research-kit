@@ -41,7 +41,7 @@ for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and
     except (AttributeError, ValueError):
         pass
 
-VERSION = "1.11.1"
+VERSION = "1.12.0"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 PROFILES = Path(__file__).resolve().parents[3] / "shared" / "university-profiles"
 TWIPS_CM = 566.929
@@ -226,9 +226,13 @@ class Doc:
         toc = bool(TOC_STYLE.match(sid or "")) or bool(TOC_STYLE.match(sname)) or in_field or anchor \
             or bool(TOC_TAB.search(tabbed)) or bool(TOC_LEADER.search(text)) \
             or any(i.text and re.match(r"\s*PAGEREF", i.text) for i in p.iter(W + "instrText"))
+        pbb = any(x is not None and x.find(W + "pageBreakBefore") is not None
+                  and x.find(W + "pageBreakBefore").get(W + "val") not in ("0", "false", "off")
+                  for x in [ppr] + [s.find(W + "pPr") for s in chain])
+        pagebr = any(b.get(W + "type") == "page" for b in p.iter(W + "br"))
         caption = "table" if CAPTION_TABLE.match(n) else "figure" if CAPTION_FIGURE.match(n) else None
         return {"text": text, "n": n, "in_table": in_table, "toc": toc, "level": level, "heading": level is not None,
-                "runs": runs, "spacing": self._spacing(ppr, chain), "sect": ppr.find(W + "sectPr") if ppr is not None else None,
+                "pbb": pbb, "pagebr": pagebr, "runs": runs, "spacing": self._spacing(ppr, chain), "sect": ppr.find(W + "sectPr") if ppr is not None else None,
                 "caption": None if toc else caption}
 
     @staticmethod
@@ -296,6 +300,26 @@ class Doc:
 
 
 # ---------------------------------------------------------------- the profile
+
+SIZES = {"A4": (11906, 16838), "A5": (8391, 11906), "B5": (9979, 14175), "LETTER": (12240, 15840)}
+
+
+def page_size(v):
+    """(width, height, label) in twips from «A4» or {"width_cm":…, "height_cm":…}; None when the profile sets no size."""
+    if v is None:
+        return None
+    if isinstance(v, str) and v.upper() in SIZES:
+        return (*SIZES[v.upper()], v.upper())
+    if isinstance(v, dict):
+        try:
+            w, h = float(v["width_cm"]), float(v["height_cm"])
+        except (KeyError, TypeError, ValueError):
+            raise ProfileError("page.size needs numbers width_cm and height_cm")
+        if not (math.isfinite(w) and math.isfinite(h) and 5 <= w <= 60 and 5 <= h <= 60):
+            raise ProfileError("page.size: width_cm and height_cm must be between 5 and 60")
+        return round(w * TWIPS_CM), round(h * TWIPS_CM), f"{w:g}×{h:g} سم"
+    raise ProfileError(f"page.size must be one of {', '.join(SIZES)} or an object with width_cm and height_cm, found {v!r}")
+
 
 
 def _num(v, name):
@@ -367,6 +391,25 @@ def load_profile(path):
         if not isinstance(bs, dict):
             raise ProfileError("page.binding_side must be an object")
         pg["binding_side"] = bs
+        page_size(pg.get("size"))
+    for k in ("max_words",):
+        mx = d.get(k) or {}
+        if not isinstance(mx, dict):
+            raise ProfileError(f"{k} must be an object")
+        for kk, v in mx.items():
+            _num(v, f"{k}.{kk}")
+        d[k] = mx
+    al = d.get("abstract_limits") or {}
+    if not isinstance(al, dict):
+        raise ProfileError("abstract_limits must be an object")
+    for kk, lim in al.items():
+        if not isinstance(lim, dict):
+            raise ProfileError(f"abstract_limits.{kk} must be an object")
+        for b in ("min_words", "max_words"):
+            _num(lim.get(b), f"abstract_limits.{kk}.{b}")
+    d["abstract_limits"] = al
+    if d.get("chapter_new_page") not in (None, True, False):
+        raise ProfileError("chapter_new_page must be true, false or null")
     for k in ("fonts", "line_spacing", "page_numbering"):
         v = d.get(k)
         if v is not None and not isinstance(v, dict):
@@ -537,6 +580,40 @@ def check_front(doc, prof, res, first_chapter):
     return pos
 
 
+def starts_page(doc, i):
+    """True when paragraph i opens a new page: its own break, a page break or next-page section break just before it
+    (blank paragraphs in between are ignored), or a break at the very start of the same paragraph."""
+    p = doc.paras[i]
+    if p["pbb"] or (p["pagebr"] and not p["n"]):
+        return True
+    if p["pagebr"] and p["runs"]:
+        return True  # a break inside the heading paragraph itself, before its text
+    j = i - 1
+    while j >= 0:
+        q = doc.paras[j]
+        if q["pagebr"]:
+            return True
+        if q["sect"] is not None:
+            t = q["sect"].find(W + "type")
+            return t is None or t.get(W + "val") != "continuous"
+        if q["n"] and not q["toc"]:
+            return False
+        j -= 1
+    return True
+
+
+def check_chapter_pages(doc, prof, res, skip, found):
+    want = prof.get("chapter_new_page")
+    if not want:
+        return  # an optional rule: it appears in the report only when the profile sets it
+    if skip or not found:
+        return res.add("NOT CHECKED", "chapter pages", "لا فصول محددة لأفحص بدايتها")
+    bad = [c["label_ar"] for c in prof["chapters"] if c["role"] in found and not starts_page(doc, found[c["role"]])]
+    if bad:
+        return res.add("FAIL", "chapter pages", "فصول لا تبدأ في صفحة جديدة: " + "، ".join(bad) + " (لم أجد فاصل صفحة ولا فاصل قسم قبلها)")
+    res.add("PASS", "chapter pages", f"كل الفصول الموجودة ({len(found)}) تبدأ في صفحة جديدة")
+
+
 def check_chapters(doc, prof, res, skip, found, unconfirmed):
     chs = prof.get("chapters") or []
     if skip:
@@ -564,10 +641,11 @@ def words_in(paras):
 
 
 def check_words(doc, prof, res, found, front_pos, degree, skip):
-    mw = prof.get("min_words") or {}
-    if not mw or not mw.get(degree or ""):
+    need = (prof.get("min_words") or {}).get(degree or "")
+    cap = (prof.get("max_words") or {}).get(degree or "")
+    if not need and not cap:
         return res.add("NOT CHECKED", "word count", "اذكر الدرجة (--degree masters|phd)" if not degree
-                       else "الملف لا يحدد حداً أدنى لهذه الدرجة")
+                       else "الملف لا يحدد حداً أدنى ولا أعلى لهذه الدرجة")
     estimate = False
     if found:
         start = min(found.values())
@@ -586,14 +664,20 @@ def check_words(doc, prof, res, found, front_pos, degree, skip):
                 end = i
                 break
     n = words_in(doc.paras[start:end])
-    need = mw[degree]
     note = "؛ يعدّ الكلمات خارج الجداول، " + ("بعد آخر صفحة تمهيدية (تقدير؛ لا فصول محددة)" if estimate else "بين أول فصل وقائمة المصادر")
     if end == len(doc.paras):
         note += "، ولم أجد قائمة المصادر فعدّدتُ حتى نهاية الملف (يشمل المراجع والملاحق، فتحقق)"
-    status = "PASS" if n >= need else "FAIL"
-    if (estimate and abs(n - need) <= 0.1 * need) or (end == len(doc.paras) and status == "PASS"):
+    if cap:
+        note += "؛ لا أقرأ الحواشي السفلية ولا مربعات النص، فإن كانت الجامعة تحسبها فأضفها بنفسك"
+    if prof.get("word_count_note"):
+        note += "؛ " + prof["word_count_note"]
+    over, under = bool(cap) and n > cap, bool(need) and n < need
+    status = "FAIL" if over or under else "PASS"
+    near = any(b and abs(n - b) <= 0.1 * b for b in (need, cap))
+    if (estimate and near) or (end == len(doc.paras) and (status == "PASS" or over)):
         status = "REVIEW"  # an estimate, or the count ran to the end of the file (references and appendices included)
-    res.add(status, "word count", f"{n:,} كلمة في المتن، والحد الأدنى {need:,} ({degree}){note}")
+    bounds = (f"والحد الأدنى {need:,} والأعلى {cap:,}" if need and cap else f"والحد الأدنى {need:,}" if need else f"والحد الأعلى {cap:,}")
+    res.add(status, "word count", f"{n:,} كلمة في المتن، {bounds} ({degree}){note}")
 
 
 def cm(t):
@@ -636,15 +720,16 @@ def check_page(doc, prof, res, lang):
                 bind = right if side == "right" else left
                 if side and abs(cm(bind) - m["binding"]) > tol:
                     probs.append(f"جهة التجليد ({'اليمين' if side == 'right' else 'اليسار'}) {cm(bind)} سم (المطلوب {m['binding']})")
-        if pg.get("size") == "A4":
+        want_size = page_size(pg.get("size"))
+        if want_size:
             if sz is None or not sz.get(W + "w"):
                 notes.append(f"القسم {idx}: لم يُكتب المقاس في الملف (Word يفترض غالباً Letter)، فلم أفحصه")
             else:
                 w, h = twips(sz.get(W + "w")), twips(sz.get(W + "h"))
                 if sz.get(W + "orient") == "landscape":
                     w, h = h, w
-                if abs(w - 11906) > 60 or abs(h - 16838) > 60:
-                    probs.append(f"المقاس {cm(w)}×{cm(h)} سم لا يطابق A4")
+                if abs(w - want_size[0]) > 85 or abs(h - want_size[1]) > 85:
+                    probs.append(f"المقاس {cm(w)}×{cm(h)} سم لا يطابق {want_size[2]}")
         if probs:
             bad.append(f"القسم {idx}: " + "؛ ".join(probs))
         else:
@@ -809,6 +894,13 @@ def check_abstracts(doc, prof, res, first_chapter):
             hits.append("استشهاد بين قوسين بسنة")
         if TABREF.search(norm(t)):
             hits.append("إشارة إلى جدول أو شكل")
+        lim = (prof.get("abstract_limits") or {}).get(k) or (prof.get("abstract_limits") or {}).get("default") or {}
+        cnt = len(t.split())
+        if lim.get("min_words") or lim.get("max_words"):
+            lo, hi = lim.get("min_words"), lim.get("max_words")
+            bad = (lo and cnt < lo) or (hi and cnt > hi)
+            rng = f"{lo or 0}–{hi}" if lo and hi else f"لا يقل عن {lo}" if lo else f"لا يزيد على {hi}"
+            res.add("FAIL" if bad else "PASS", "abstract length: " + k, f"{lab}: {cnt} كلمة، والمطلوب {rng} (يُحسب ما بين العنوان وأول عنوان تالٍ)")
         res.add("REVIEW" if hits else "PASS", k, f"{lab}: {len(t.split())} كلمة" + ("؛ " + " و".join(hits) + " (الدليل يمنعهما)" if hits else "؛ لا استشهادات ولا إشارات إلى جداول"))
     if all(texts.values()):
         a, b = numbers(texts["abstract_ar"]), numbers(texts["abstract_en"])
@@ -895,6 +987,7 @@ def main(argv=None):
     check_chapters(doc, prof, res, a.skip_chapters, found, unconfirmed)
     start = first if first is not None else (max(front_pos.values()) + 1 if front_pos else 0)
     check_words(doc, prof, res, found, front_pos, a.degree, a.skip_chapters)
+    check_chapter_pages(doc, prof, res, a.skip_chapters, found)
     check_page(doc, prof, res, lang)
     check_fonts(doc, prof, res, lang, start)
     check_spacing(doc, prof, res, lang, start)

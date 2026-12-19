@@ -26,7 +26,7 @@
 حزمة ثنائية اللغة (عربي/إنجليزي) من 9 مهارات تغطي دورة البحث العلمي، تشترك في نواة واحدة للنزاهة البحثية وحماية البيانات.
 A bilingual (Arabic/English) toolkit of 9 skills covering the research cycle, with a shared research-integrity and data-protection core.
 
-**الإصدار 1.11.1** · إعداد: **بسام بن عبدالله أبو قصيدة** · [bassamailab.xyz](https://bassamailab.xyz)
+**الإصدار 1.12.0** · إعداد: **بسام بن عبدالله أبو قصيدة** · [bassamailab.xyz](https://bassamailab.xyz)
 
 **ابدأ من [دليل التشغيل](https://bahith.bassamailab.xyz/guide/)** (صفحة على الموقع تحفظها PDF من زر الطباعة فيها، ونسخة HTML تعمل دون اتصال في صفحة كل إصدار): جزؤه الأول «ابدأ من هنا» سبع صفحات بلا برمجة، فيه جدول المراحل الثماني وعبارات جاهزة تنسخها إلى Claude.
 
@@ -113,7 +113,7 @@ A bilingual (Arabic/English) toolkit of 9 skills covering the research cycle, wi
 
 | الأمر | ما يثبته | النتيجة في 1.8.1 |
 |---|---|---|
-| `python tests/run_all.py` | 525 حالة للسكربتات الستة عشر وكتالوج الأسلوب. القيم المتوقعة حُسبت باستقلال عن الحزمة (pingouin وstatsmodels وscipy وقيم G*Power المرجعية ومثال Borenstein المحلول وقيم metafor المنشورة). المصادر في `tests/EXPECTED.md` و`tests/fixtures/meta/README.md` | 501 ناجحة و0 فاشلة و24 متخطّاة على Windows دون camel-tools وlxml وpython-docx؛ والحالات المتعلقة بـ lxml وpython-docx تُشغَّل في GitHub Actions |
+| `python tests/run_all.py` | 540 حالة للسكربتات الستة عشر وكتالوج الأسلوب. القيم المتوقعة حُسبت باستقلال عن الحزمة (pingouin وstatsmodels وscipy وقيم G*Power المرجعية ومثال Borenstein المحلول وقيم metafor المنشورة). المصادر في `tests/EXPECTED.md` و`tests/fixtures/meta/README.md` | 501 ناجحة و0 فاشلة و24 متخطّاة على Windows دون camel-tools وlxml وpython-docx؛ والحالات المتعلقة بـ lxml وpython-docx تُشغَّل في GitHub Actions |
 | `python tests/triggering/check_routing.py` | أن كل طلب من 78 طلباً واقعياً تتبناه مهارة واحدة فقط، وأن الأوصاف لا تتنازع | 76 ناجحة، 0 فاشلة، 2 مستثناتان عمداً |
 | `python tests/check_frontmatter.py` | أن رأس كل مهارة YAML صالح (درس F-02) | 9 من 9 |
 | `tests/latex/check_latex.py` (في CI) | تجميع القالب العربي مع ببليوغرافيا biblatex عربية وإنجليزية بـ XeLaTeX وbiber | ناجح على TeX Live 2025 |

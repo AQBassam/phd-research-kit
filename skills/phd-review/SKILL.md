@@ -96,6 +96,7 @@ Rules for this mode:
 - Typical REVIEW causes: a font that comes from a Word theme, a heading the profile's patterns do not know, a contents list typed by hand. For the last, ask the student to rebuild it with Word's References → Table of Contents. If a chapter FAILs only because its title is worded differently, say so and offer to add the wording to the profile (`patterns`); do not call the thesis wrong.
 - Programmes the profile lists as exempt from the chapter structure: run with `--skip-chapters`.
 - To add a university: copy `_template.json`, fill only the rules the guide states, in the student's own words (no copied text); leave the rest `null` and the report will say NOT CHECKED.
+- Since 1.12.0 a profile can also state: any page size (`A4`, `A5`, `B5`, `Letter`, or `width_cm`/`height_cm`), a ceiling `max_words` by degree (with a `word_count_note` saying what the university counts), `abstract_limits` (min/max words per abstract), and `chapter_new_page`. These rows appear only when the profile sets them. The script does not read footnotes or text boxes, so for a word ceiling say the count may be lower than the university's and the student should check the limit with the supervisor.
 
 ## similarity
 

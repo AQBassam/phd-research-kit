@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.12.0 — 2026-12-19
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+**University profiles can state more kinds of rule (`thesis_format.py`).** A reading of 20 thesis guides from Gulf,
+Jordanian, Egyptian, British, American, Swiss, Belgian, Dutch and German universities showed rules the 1.11 profile
+could not hold. The profile format now has, all optional (a row appears in the report only when the profile sets it):
+
+- **`page.size`**: `A4`, `A5`, `B5`, `Letter`, or `{"width_cm": 16, "height_cm": 24}` (was A4 only).
+- **`max_words`** by degree, beside `min_words`, with `word_count_note` for what the university counts. One word-count
+  row now checks both bounds. The script reads the body only (no footnotes or text boxes), so a ceiling is marked
+  REVIEW when the count ran to the end of the file.
+- **`abstract_limits`**: minimum and maximum words per abstract (`abstract_ar`, `abstract_en` or `default`).
+- **`chapter_new_page`**: each chapter must start on a new page (page-break-before on the heading or its style, a manual
+  page break, or a next-page section break before it).
+- `_template.json` lists the new fields. No university profile was added in this release: each needs its own
+  verification against that university's published guide.
+- 15 regression cases (`format: 1.12.0 …`); a bad value in any new field is a clear `ERROR` (exit 2).
+
 ## 1.11.1 — 2026-12-19
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
