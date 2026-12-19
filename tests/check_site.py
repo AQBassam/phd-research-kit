@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Checks on the landing page (site/index.html) that need no browser and no third-party package.
+"""Checks on the landing page, in Arabic (site/index.html) and English (site/en/index.html), that need no browser
+and no third-party package.
 
     python tests/check_site.py            # exit 1 on the first broken rule
 
@@ -8,6 +9,8 @@
 2. The stage table has a header row naming its three columns, and every row has three cells.
 3. «ملف التعريف» is defined (<dfn>) before the page uses it anywhere else.
 4. Every image the page shows exists in site/ and has an alt text.
+5. The two pages have the same ids (sections and the eight stages), so the language link keeps the reader's place
+   when a fragment is carried over, and each page links to the other with hreflang and lists both in its alternates.
 """
 import re
 import sys
@@ -15,7 +18,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = ROOT / "site" / "index.html"
+PAGES = [(ROOT / "site" / "index.html", "ملف التعريف", "en/", "en"),
+         (ROOT / "site" / "en" / "index.html", "thesis profile", "../", "ar")]
 
 
 class Page(HTMLParser):
@@ -26,8 +30,14 @@ class Page(HTMLParser):
         self.cell = None
         self.text = []             # (text, inside_dfn)
         self.in_dfn = 0
+        self.ids, self.alternates = set(), set()
 
     def handle_starttag(self, tag, attrs):
+        d = dict(attrs)
+        if d.get("id"):
+            self.ids.add(d["id"])
+        if tag == "link" and d.get("rel") == "alternate" and d.get("hreflang"):
+            self.alternates.add(d["hreflang"])
         a = dict(attrs)
         if tag == "a":
             self.links.append(a)
@@ -63,9 +73,25 @@ class Page(HTMLParser):
 
 
 def main():
+    pages, failed = [], 0
+    for page, term, other, other_lang in PAGES:
+        p, bad = check(page, term, other, other_lang)
+        pages.append(p)
+        failed += bool(bad)
+    if pages[0].ids != pages[1].ids:
+        print("FAIL: the Arabic and English pages differ in ids:", sorted(pages[0].ids ^ pages[1].ids))
+        failed += 1
+    return 1 if failed else 0
+
+
+def check(PAGE, term, other, other_lang):
     p = Page()
     p.feed(PAGE.read_text(encoding="utf-8"))
     bad = []
+    if not any(a.get("href") == other and a.get("hreflang") == other_lang for a in p.links):
+        bad.append(f"no link to the {other_lang} page ({other}) with hreflang={other_lang}")
+    if p.alternates != {"ar", "en", "x-default"}:
+        bad.append(f"alternate links must name ar, en and x-default: {sorted(p.alternates)}")
 
     for a in p.links:
         href = a.get("href") or ""
@@ -83,10 +109,9 @@ def main():
         if len(t["rows"]) != 8 or any(len(r) != 3 for r in t["rows"]):
             bad.append(f"stage table must have 8 rows of 3 cells: {[len(r) for r in t['rows']]}")
 
-    term = "ملف التعريف"
     seen_def = False
     for data, in_dfn in p.text:
-        if term in data:
+        if term in data.lower():
             if in_dfn:
                 seen_def = True
             elif not seen_def:
@@ -104,9 +129,9 @@ def main():
 
     for b in bad:
         print("FAIL:", b)
-    print(f"check_site: {len(p.links)} links, {len(p.imgs)} images, "
+    print(f"check_site {PAGE.relative_to(ROOT)}: {len(p.links)} links, {len(p.imgs)} images, "
           f"stage table {len(t['rows']) if t else 0}×{len(t['head']) if t else 0}: {'FAILED' if bad else 'OK'}")
-    return 1 if bad else 0
+    return p, bad
 
 
 if __name__ == "__main__":

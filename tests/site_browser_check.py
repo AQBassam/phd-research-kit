@@ -77,6 +77,17 @@ async def main():
         narrow = await ph.evaluate("""(() => { const t = document.querySelector('table.stages');
             return [...t.querySelectorAll('tbody th, tbody td')].filter(c => c.offsetWidth < t.offsetWidth * 0.75)
                 .map(c => c.innerText.trim().slice(0, 30)); })()""")
+        # the English page (/en/): same sheet, left to right; no sideways scrolling on a phone, and the navigator
+        await ph.goto(home + "en/#stage-6"); await ph.wait_for_timeout(500)
+        await ph.screenshot(path=str(OUT / "site-en-phone.png"), full_page=True)
+        en = await ph.evaluate("""[document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            getComputedStyle(document.body).direction,
+            [...document.querySelectorAll('table.stages .go')].filter(g => g.offsetHeight > 0).map(g => g.closest('tr').id),
+            [...document.images].filter(i => i.loading !== 'lazy' && !(i.complete && i.naturalWidth > 0)).map(i => i.src)]""")
+        await pc.goto(home + "en/"); await pc.wait_for_timeout(500)
+        await pc.screenshot(path=str(OUT / "site-en-desktop.png"), full_page=True)
+        await pc.click("nav.nav a.lang"); await pc.wait_for_timeout(300)
+        to_ar = await pc.evaluate("[location.pathname, document.documentElement.lang]")
         await b.close()
 
     print("stage table headers:", heads)
@@ -84,12 +95,15 @@ async def main():
     print("phone stage cells narrower than the table:", narrow)
     print("guide home link went to:", back)
     print("navigator: open line at #stage-3:", nav, "| after «المرحلة التالية»:", nav_next)
+    print("English page (phone overflow, direction, open line at #stage-6, broken images):", en, "| its language link:", to_ar)
     print("errors:", errs, "| outside requests:", reqs)
     assert len(heads) == 3 and all(heads), heads
     assert not broken and ow <= 0 and labels == 24, (broken, ow, labels)
     assert not narrow, narrow
     assert back in (BASE, BASE + "index.html"), back
     assert nav == ["stage-3"] and nav_next == ["#stage-4", ["stage-4"]], (nav, nav_next)
+    assert en[0] <= 0 and en[1] == "ltr" and en[2] == ["stage-6"] and not en[3], en
+    assert to_ar == ["/", "ar"], to_ar
     assert not errs and not reqs, (errs, reqs)
 
 
