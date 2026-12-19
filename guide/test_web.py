@@ -24,7 +24,7 @@ async def main():
         async def first_hit(q):
             await pg.fill("#q", q); await pg.wait_for_timeout(250)
             return await pg.evaluate("(document.querySelector('.results a') || {}).getAttribute ? document.querySelector('.results a').getAttribute('href') : null")
-        hits = {q: await first_hit(q) for q in ("proofread", "التدقيق اللغوي", "صحح الأخطاء", "حجم العينة", "sample size", "update", "تحديث الحزمة", "predatory journal")}
+        hits = {q: await first_hit(q) for q in ("proofread", "التدقيق اللغوي", "صحح الأخطاء", "حجم العينة", "sample size", "update", "تحديث الحزمة", "predatory journal", "فاصل الثقة", "snowballing")}
         await pg.fill("#q", "zzqx كلمةلاتوجد"); await pg.wait_for_timeout(250); nothing = await pg.inner_text(".results .count")
         print("instant search, first result:", hits, "| no match:", nothing)
         await pg.fill("#q", "")
@@ -64,7 +64,8 @@ async def main():
         assert (prints, printed, hidden) == (2, 1, True), (prints, printed, hidden)
         assert hits == {"proofread": "#p-phd-language", "التدقيق اللغوي": "#p-phd-language", "صحح الأخطاء": "#p-phd-language",
                         "حجم العينة": "#p-phd-design", "sample size": "#p-phd-design", "update": "#p-phd-planning",
-                        "تحديث الحزمة": "#p-phd-planning", "predatory journal": "#p-phd-dissemination"}, hits
+                        "تحديث الحزمة": "#p-phd-planning", "predatory journal": "#p-phd-dissemination",
+                        "فاصل الثقة": "#g-confidence-interval-ci", "snowballing": "#g-snowballing"}, hits
         assert nothing.startswith("لا نتائج"), nothing
         assert hub == [True, 9, 18, 2] and copied == "تم النسخ", (hub, copied)
         assert paper[0] in ("rgb(255, 255, 255)", "rgba(0, 0, 0, 0)") and paper[1] != "rgb(255, 255, 255)", paper

@@ -87,10 +87,17 @@
   var hub = document.getElementById("update");
   if (hub) index.push({ el: hub, card: true, title: "حدّث حزمتك", text: hub.querySelector("h2").textContent,
                         n: norm(hub.innerText + " update upgrade version تحديث حدث اصدار نسخه جديده") });
+  // Glossary terms (chapter 15, built from docs/guide/glossary.yml) come after the skill cards: one hit per term,
+  // found from its English or its Arabic, and the hit goes to the term's own row.
+  document.querySelectorAll("tr[id^='g-']").forEach(function (r) {
+    var c = r.cells;
+    index.push({ el: r, card: true, title: "مسرد: " + c[1].textContent + " · " + c[0].textContent, text: c[2].textContent,
+                 n: norm(r.innerText) });
+  });
   chapters.forEach(function (c) {
     var title = c.querySelector(".chapter-head h1").textContent;
     c.querySelectorAll("p, li, td, h2, h3, h4, .callout, pre, .gate div").forEach(function (el) {
-      if (el.closest(".chapter-head")) return;
+      if (el.closest(".chapter-head") || el.closest("tr[id^='g-']")) return;
       if (el.tagName === "LI" && el.querySelector("p, ul, ol")) return;
       var t = el.innerText.replace(/^نسخ\s*/, "").trim();
       if (t) index.push({ el: el, chapter: c.id, title: title, text: t, n: norm(t) });

@@ -15,8 +15,8 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from docs_lib import (ROOT, SITE_URL, REPO, arabic_date, changelog_entry, guide_files, guide_meta, read_doc,  # noqa: E402
-                      render, version)
+from docs_lib import (ROOT, SITE_URL, REPO, GLOSSARY_MARK, arabic_date, changelog_entry, glossary_html,  # noqa: E402
+                      guide_files, guide_meta, read_doc, render, version)
 from htmlnorm import text as plain  # noqa: E402
 
 
@@ -27,7 +27,10 @@ def load_guide():
         if meta.get("type") not in ("part", "chapter"):
             raise SystemExit(f"{f.name}: front matter needs type: part or type: chapter")
         docs.append((f, meta, body))
-    return docs
+    marks = [f.name for f, _, body in docs for _ in range(body.count(GLOSSARY_MARK))]
+    if len(marks) != 1:
+        raise SystemExit(f"{GLOSSARY_MARK} must appear once in docs/guide (the glossary chapter); found in: {marks or 'none'}")
+    return [(f, meta, body.replace(GLOSSARY_MARK, glossary_html())) for f, meta, body in docs]
 
 
 def chapter_html(meta, body):
