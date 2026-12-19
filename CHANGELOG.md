@@ -17,7 +17,7 @@ could not hold. The profile format now has, all optional (a row appears in the r
   page break, or a next-page section break before it).
 - `_template.json` lists the new fields. No university profile was added in this release: each needs its own
   verification against that university's published guide.
-- 31 regression cases (`format: 1.12.0 …`); a bad value in any new field is a clear `ERROR` (exit 2): wrong types,
+- 40 regression cases (`format: 1.12.0 …`); a bad value in any new field is a clear `ERROR` (exit 2): wrong types,
   negative numbers, `max_words` below `min_words`, an abstract minimum above its maximum, unknown `abstract_limits`
   keys, a non-boolean `chapter_new_page`, text where a number is expected.
 - Found by the independent validation (BD-M1…M7) and fixed with a case each: a page break counts only when it comes
@@ -25,6 +25,10 @@ could not hold. The profile format now has, all optional (a row appears in the r
   `pageBreakBefore` beats the style; a section break counts by the type of the section that begins; abstracts under
   20 words are still held to their length limits; `_template.json` no longer pre-sets A4 (a blank template is all
   NOT CHECKED). `B5` means ISO B5 (176×250 mm), not Word's JIS B5.
+- Round 2 (BE-M1, m1, m4, m5, m6): each abstract bound falls back to `default` on its own (the template shape works);
+  a page break followed by a blank continuous-section paragraph still counts; abstract words are counted the same in
+  both rows (punctuation- and tatweel-only tokens are not words); an abstract under 20 words says it is short instead of
+  "not extracted"; zero and negative limits, unknown degree keys, unknown `page.size` keys and non-object limits are errors.
 
 ## 1.11.1 — 2026-12-19
 

@@ -324,6 +324,9 @@ def page_size(v):
     if isinstance(v, str) and v.upper() in SIZES:
         return (*SIZES[v.upper()], v.upper())
     if isinstance(v, dict):
+        extra = [k for k in v if k not in ("width_cm", "height_cm")]
+        if extra:
+            raise ProfileError(f"page.size: unknown key {extra[0]!r} (use width_cm and height_cm)")
         try:
             if any(isinstance(v[k], bool) or not isinstance(v[k], (int, float)) for k in ("width_cm", "height_cm")):
                 raise TypeError
@@ -386,11 +389,14 @@ def load_profile(path):
         raise ProfileError("chapter_order must be a list")
     d["references_patterns"] = _patterns(d.get("references_patterns"), "references_patterns")
     _num(d.get("similarity_max_percent"), "similarity_max_percent")
-    mw = d.get("min_words") or {}
+    mw = d.get("min_words")
+    mw = {} if mw is None else mw
     if not isinstance(mw, dict):
         raise ProfileError("min_words must be an object")
     for k, v in mw.items():
         _num(v, f"min_words.{k}")
+        if v is not None and v <= 0:
+            raise ProfileError(f"min_words.{k} must be above zero (use null for no rule)")
     d["min_words"] = mw
     pg = d.get("page")
     if pg is not None:
@@ -408,23 +414,29 @@ def load_profile(path):
         pg["binding_side"] = bs
         page_size(pg.get("size"))
     for k in ("max_words",):
-        mx = d.get(k) or {}
+        mx = d.get(k)
+        mx = {} if mx is None else mx
         if not isinstance(mx, dict):
             raise ProfileError(f"{k} must be an object")
         for kk, v in mx.items():
+            if kk not in ("masters", "phd"):
+                raise ProfileError(f"{k}.{kk}: unknown degree (use masters or phd)")
             _num(v, f"{k}.{kk}")
-            if v is not None and v < 0:
-                raise ProfileError(f"{k}.{kk} must not be negative")
+            if v is not None and v <= 0:
+                raise ProfileError(f"{k}.{kk} must be above zero (use null for no rule)")
             lo = (d.get("min_words") or {}).get(kk)
             if v is not None and lo is not None and v < lo:
                 raise ProfileError(f"{k}.{kk} ({v}) is below min_words.{kk} ({lo})")
         d[k] = mx
     if d.get("word_count_note") is not None and not isinstance(d["word_count_note"], str):
         raise ProfileError("word_count_note must be text or null")
-    al = d.get("abstract_limits") or {}
+    al = d.get("abstract_limits")
+    al = {} if al is None else al
     if not isinstance(al, dict):
         raise ProfileError("abstract_limits must be an object")
     for kk, lim in al.items():
+        lim = {} if lim is None else lim
+        al[kk] = lim
         if kk not in ("abstract_ar", "abstract_en", "default"):
             raise ProfileError(f"abstract_limits.{kk}: unknown key (use abstract_ar, abstract_en or default)")
         if not isinstance(lim, dict):
@@ -434,8 +446,8 @@ def load_profile(path):
                 raise ProfileError(f"abstract_limits.{kk}.{b}: unknown key (use min_words or max_words)")
         for b in ("min_words", "max_words"):
             _num(lim.get(b), f"abstract_limits.{kk}.{b}")
-            if lim.get(b) is not None and lim[b] < 0:
-                raise ProfileError(f"abstract_limits.{kk}.{b} must not be negative")
+            if lim.get(b) is not None and lim[b] <= 0:
+                raise ProfileError(f"abstract_limits.{kk}.{b} must be above zero (use null for no rule)")
         if lim.get("min_words") is not None and lim.get("max_words") is not None and lim["min_words"] > lim["max_words"]:
             raise ProfileError(f"abstract_limits.{kk}: min_words is above max_words")
     d["abstract_limits"] = al
@@ -626,7 +638,8 @@ def starts_page(doc, i):
         if q["sect"] is not None:
             nxt = next((sp for idx, sp in doc.sections if idx >= i), None)
             t = nxt.find(W + "type") if nxt is not None else None
-            return t is None or t.get(W + "val") != "continuous"
+            if t is None or t.get(W + "val") != "continuous":
+                return True
         if q["n"] and not q["toc"]:
             return False
         j -= 1
@@ -910,6 +923,11 @@ def numbers(text):
     return set(re.findall(r"\d+(?:\.\d+)?", t))
 
 
+def wc(text):
+    """Words that hold a letter or digit (punctuation-only and tatweel-only tokens are not words)."""
+    return sum(1 for w in text.split() if re.search(r"[^\W_\u0640]", w))
+
+
 def check_abstracts(doc, prof, res, first_chapter):
     fm = {it["key"]: it["patterns"] for it in prof.get("front_matter") or []}
     if "abstract_ar" not in fm or "abstract_en" not in fm:
@@ -920,15 +938,17 @@ def check_abstracts(doc, prof, res, first_chapter):
     texts = {k: abstract_text(doc, fm[k], stop) for k in ("abstract_ar", "abstract_en")}
     for k, t in texts.items():
         lab = "المستخلص العربي" if k == "abstract_ar" else "المستخلص الإنجليزي"
-        lim = (prof.get("abstract_limits") or {}).get(k) or (prof.get("abstract_limits") or {}).get("default") or {}
-        if t and (lim.get("min_words") or lim.get("max_words")):
-            cnt = sum(1 for w in t.split() if re.search(r"\w", w))
-            lo, hi = lim.get("min_words"), lim.get("max_words")
+        al = prof.get("abstract_limits") or {}
+        own, dflt = al.get(k) or {}, al.get("default") or {}
+        lo = own["min_words"] if own.get("min_words") is not None else dflt.get("min_words")  # each bound falls back to «default» on its own
+        hi = own["max_words"] if own.get("max_words") is not None else dflt.get("max_words")
+        cnt = wc(t) if t else 0
+        if t and (lo or hi):
             bad = (lo and cnt < lo) or (hi and cnt > hi)
             rng = f"{lo or 0}–{hi}" if lo and hi else f"لا يقل عن {lo}" if lo else f"لا يزيد على {hi}"
             res.add("FAIL" if bad else "PASS", "abstract length: " + k, f"{lab}: {cnt} كلمة، والمطلوب {rng} (يُحسب ما بين العنوان وأول عنوان تالٍ)")
-        if not t or len(t.split()) < 20:
-            res.add("NOT CHECKED", k, f"لم أستخرج نص {lab}")
+        if not t or cnt < 20:
+            res.add("NOT CHECKED", k, f"لم أستخرج نص {lab}" if not t else f"{lab} قصير ({cnt} كلمة)؛ لم أفحص استشهاداته ولا أرقامه")
             continue
         tt = YEAR_RANGE.sub(" ", t.translate(DIGITS))
         hits = []
@@ -936,7 +956,7 @@ def check_abstracts(doc, prof, res, first_chapter):
             hits.append("استشهاد بين قوسين بسنة")
         if TABREF.search(norm(t)):
             hits.append("إشارة إلى جدول أو شكل")
-        res.add("REVIEW" if hits else "PASS", k, f"{lab}: {len(t.split())} كلمة" + ("؛ " + " و".join(hits) + " (الدليل يمنعهما)" if hits else "؛ لا استشهادات ولا إشارات إلى جداول"))
+        res.add("REVIEW" if hits else "PASS", k, f"{lab}: {cnt} كلمة" + ("؛ " + " و".join(hits) + " (الدليل يمنعهما)" if hits else "؛ لا استشهادات ولا إشارات إلى جداول"))
     if all(texts.values()):
         a, b = numbers(texts["abstract_ar"]), numbers(texts["abstract_en"])
         if a ^ b:
