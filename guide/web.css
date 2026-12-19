@@ -316,3 +316,55 @@ table.stages .sk.field { font-family: inherit; direction: rtl; color: var(--mute
   .hub, .prompts { break-inside: avoid-page; }
   .pcard { break-inside: avoid; }
 }
+
+/* ---------- language link (top bar) ---------- */
+.langbtn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 10px; flex: none;
+           background: rgba(255,255,255,.14); color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; }
+.langbtn:hover { background: rgba(255,255,255,.24); }
+
+/* ---------- the English guide (/guide/en/, html dir="ltr") ----------
+   The sheet above is written for right to left with physical sides; these rules mirror them. They start with
+   html[dir="ltr"] so that nothing inside the Arabic guide (code blocks, English prompts with dir="ltr") matches them. */
+html[dir="ltr"] body { direction: ltr; }
+html[dir="ltr"] pre { border-right: 0; border-left: 5px solid var(--teal); }
+html[dir="ltr"] .copy { left: auto; right: 8px; direction: ltr; }
+html[dir="ltr"] ul, html[dir="ltr"] ol { padding-right: 0; padding-left: 24px; }
+html[dir="ltr"] .topbar .brand small { margin-right: 0; margin-left: 6px; }
+html[dir="ltr"] .progress { right: auto; left: 0; }
+html[dir="ltr"] .nav { right: auto; left: 0; border-left: 0; border-right: 1px solid var(--line); }
+html[dir="ltr"] .search svg { right: auto; left: 11px; }
+html[dir="ltr"] .toc li.sub a { padding-right: 0; padding-left: 44px; }
+html[dir="ltr"] main { margin-right: 0; margin-left: var(--nav-w); }
+html[dir="ltr"] .hero .ring { left: auto; right: -70px; }
+html[dir="ltr"] .chapter-head .num { left: auto; right: 26px; }
+html[dir="ltr"] .chapter-head .ring { left: auto; right: -50px; }
+html[dir="ltr"] thead th { text-align: left; }
+html[dir="ltr"] .callout { border-right: 0; border-left: 6px solid var(--teal); }
+html[dir="ltr"] .steps > li { padding-right: 0; padding-left: 44px; }
+html[dir="ltr"] .steps > li::before { right: auto; left: 0; }
+html[dir="ltr"] .skill .sn { left: auto; right: 14px; }
+html[dir="ltr"] .totop { left: auto; right: 20px; }
+html[dir="ltr"] table.stages .sk { text-align: left; }
+html[dir="ltr"] table.stages .sk.field { direction: ltr; }
+html[dir="ltr"] .sample { border-right: 0; border-left: 5px solid #009BB7; }
+html[dir="ltr"] .prompt { padding: 8px 62px 8px 10px; }
+html[dir="ltr"] .pcopy { left: auto; right: 8px; direction: ltr; }
+html[dir="ltr"] .prompt[dir="rtl"] { padding: 8px 10px 8px 62px; text-align: right; }
+html[dir="ltr"] .prompt[dir="rtl"] .pcopy { right: auto; left: 8px; }
+html[dir="ltr"] .ptip { border-right: 0; padding-right: 0; border-left: 3px solid #009BB7; padding-left: 8px; }
+html[dir="ltr"] .results a.hitcard { border-right: 0; border-left: 4px solid #009BB7; }
+html[dir="ltr"] td.k[dir="rtl"] { text-align: right; }
+@media (max-width: 1000px) {
+  html[dir="ltr"] .nav { transform: translateX(-105%); box-shadow: 6px 0 24px rgba(0,0,0,.18); }
+  html[dir="ltr"] body.menu-open .nav { transform: none; }
+  html[dir="ltr"] main { margin-left: 0; }
+  .langbtn { padding: 0 8px; font-size: 13px; }
+}
+@media (max-width: 760px) { html[dir="ltr"] .prompt, html[dir="ltr"] .prompt[dir="rtl"] { padding: 8px 10px; } }
+@media print {
+  html[dir="ltr"] main { margin-left: 0; }
+  html[dir="ltr"] pre { border: 1px solid var(--line); border-left: 4px solid #009BB7; }
+  html[dir="ltr"] .prompt, html[dir="ltr"] .prompt[dir="rtl"] { padding: 8px 10px; }
+}
+/* cells written for the Arabic guide as <td dir="ltr" style="text-align:right"> (English terms in a right-to-left table) */
+html[dir="ltr"] td[style*="text-align:right"] { text-align: left !important; }

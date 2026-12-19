@@ -2,6 +2,7 @@
 """Builds the operating guide and the llms files from docs/guide/*.md.
 
     python tools/build_docs.py            # guide/index.html (print source) + build/llms.txt + build/llms-full.txt
+    python tools/build_docs.py --lang en  # guide/index-en.html from docs/guide/en/ and guide/template-en.html
 
 guide/index.html is generated: edit docs/guide/*.md (text), docs/guide/meta.yml (cover figures) or
 guide/template.html (cover, contents page, back page). The version comes from .claude-plugin/plugin.json and the
@@ -15,14 +16,14 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from docs_lib import (ROOT, SITE_URL, REPO, GLOSSARY_MARK, arabic_date, changelog_entry, glossary_html,  # noqa: E402
-                      guide_files, guide_meta, read_doc, render, version)
+from docs_lib import (ROOT, SITE_URL, REPO, GLOSSARY_MARK, LANGS, changelog_entry, glossary_html,  # noqa: E402
+                      guide_date, guide_files, guide_meta, read_doc, render, version)
 from htmlnorm import text as plain  # noqa: E402
 
 
-def load_guide():
+def load_guide(lang="ar"):
     docs = []
-    for f in guide_files():
+    for f in guide_files(lang):
         meta, body = read_doc(f)
         if meta.get("type") not in ("part", "chapter"):
             raise SystemExit(f"{f.name}: front matter needs type: part or type: chapter")
@@ -30,7 +31,7 @@ def load_guide():
     marks = [f.name for f, _, body in docs for _ in range(body.count(GLOSSARY_MARK))]
     if len(marks) != 1:
         raise SystemExit(f"{GLOSSARY_MARK} must appear once in docs/guide (the glossary chapter); found in: {marks or 'none'}")
-    return [(f, meta, body.replace(GLOSSARY_MARK, glossary_html())) for f, meta, body in docs]
+    return [(f, meta, body.replace(GLOSSARY_MARK, glossary_html(lang))) for f, meta, body in docs]
 
 
 def chapter_html(meta, body):
@@ -59,7 +60,11 @@ def toc_html(docs):
     return "\n".join(rows)
 
 
-def build_guide(docs):
+TEMPLATES = {"ar": "template.html", "en": "template-en.html"}
+OUTPUTS = {"ar": "index.html", "en": "index-en.html"}
+
+
+def build_guide(docs, lang="ar"):
     ver = version()
     iso, _ = changelog_entry(ver)
     iso = iso or date.today().isoformat()  # an unreleased version has no CHANGELOG heading yet
@@ -74,14 +79,14 @@ def build_guide(docs):
             sections.append(part_html(m, body, following))
         else:
             sections.append(chapter_html(m, body))
-    stats = "\n".join(f'    <div><b>{s["value"]}</b><span>{s["label"]}</span></div>' for s in guide_meta()["stats"])
-    tpl = (ROOT / "guide" / "template.html").read_text(encoding="utf-8")
+    stats = "\n".join(f'    <div><b>{s["value"]}</b><span>{s["label"]}</span></div>' for s in guide_meta(lang)["stats"])
+    tpl = (ROOT / "guide" / TEMPLATES[lang]).read_text(encoding="utf-8")
     out = (tpl.replace("{{CONTENT}}", "\n".join(sections)).replace("{{TOC}}", toc_html(docs))
               .replace("{{STATS}}", stats).replace("{{VERSION}}", ver)
-              .replace("{{DATE}}", arabic_date(iso)).replace("{{MONTH_YEAR}}", arabic_date(iso, with_day=False)))
+              .replace("{{DATE}}", guide_date(iso, lang)).replace("{{MONTH_YEAR}}", guide_date(iso, lang, with_day=False)))
     left = re.findall(r"\{\{\w+\}\}", out)
     if left:
-        raise SystemExit(f"unfilled placeholders in guide/template.html: {left}")
+        raise SystemExit(f"unfilled placeholders in guide/{TEMPLATES[lang]}: {left}")
     return out
 
 
@@ -141,6 +146,7 @@ def build_llms(docs):
     for _, m, _ in docs:
         if m["type"] == "chapter":
             lines.append(f"- [{int(m['num'])}. {m['title']}]({guide}#{m['id']}): {plain(m['intro'])}")
+    lines.append(f"- [The same guide in English]({SITE_URL}/guide/en/): every chapter, with the same anchors")
     lines += ["", "## Skills"]
     for name, desc in skills():
         lines.append(f"- {name}: {desc}")
@@ -163,15 +169,20 @@ def build_llms(docs):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=str(ROOT / "build"), help="folder for llms.txt and llms-full.txt (default: build/)")
+    ap.add_argument("--lang", choices=LANGS, default="ar", help="ar (default): the source guide and the llms files; "
+                    "en: the English guide only (guide/index-en.html)")
     a = ap.parse_args()
-    docs = load_guide()
-    (ROOT / "guide" / "index.html").write_text(build_guide(docs), encoding="utf-8")
+    docs = load_guide(a.lang)
+    (ROOT / "guide" / OUTPUTS[a.lang]).write_text(build_guide(docs, a.lang), encoding="utf-8")
+    n = sum(m["type"] == "chapter" for _, m, _ in docs)
+    if a.lang != "ar":
+        print(f"guide/{OUTPUTS[a.lang]}: {n} chapters, version {version()}")
+        return
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     llms, full = build_llms(docs)
     (out / "llms.txt").write_text(llms, encoding="utf-8")
     (out / "llms-full.txt").write_text(full, encoding="utf-8")
-    n = sum(m["type"] == "chapter" for _, m, _ in docs)
     print(f"guide/index.html: {n} chapters, version {version()}; {out}/llms.txt ({len(llms)//1024} KB), "
           f"llms-full.txt ({len(full)//1024} KB)")
 

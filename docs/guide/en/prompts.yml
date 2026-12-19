@@ -1,0 +1,87 @@
+# Ready prompt cards for the web guide (guide/build_web.py → section "Ready prompt cards"), one per skill, in stage
+# order. The prompts start from requests that reached the right skill in the routing tests (chapter 6 chips,
+# tests/triggering/cases.csv); [ ] marks what the student fills in. "keys" are extra search words, Arabic and
+# English, so the guide's instant search finds the card from either language.
+cards:
+  - skill: phd-scoping
+    title: "Choosing the topic"
+    stage: "Stage 1"
+    put: "Your field and what concerns you, and what you know about the topic"
+    get: "A profile for your thesis, and suggested topics, each with the evidence for its gap"
+    prompts:
+      - "Help me set up my thesis profile. My field is [field] and my deadline is [date]."
+      - "Suggest a thesis topic in [your field] with a documented gap."
+    keys: "topic research question hypothesis proposal profile موضوع فجوة فرضيات مشكلة الدراسة مقترح ملف التعريف"
+  - skill: phd-literature
+    title: "Literature review"
+    stage: "Stage 2"
+    put: "Your topic and questions, and the studies you have gathered, if any"
+    get: "An organised literature dossier, and a “ready” or “not ready” verdict for the methodology, with what you are missing"
+    prompts:
+      - "I want a full review of the previous studies for my thesis so I’m ready for the methodology."
+      - "Find previous studies on [topic] since 2018, and summarise each study in two lines."
+    keys: "literature review studies gap PRISMA meta-analysis sources دراسات أدبيات مراجعة منهجية تحليل بعدي مصفوفة"
+  - skill: phd-design
+    title: "Methodology and ethics"
+    stage: "Stage 3"
+    put: "Your research questions and study population, and your instrument if it is ready"
+    get: "A suitable method, the sample size with the steps of its calculation, and a plan for your instrument and its validity and reliability"
+    prompts:
+      - "Help me choose the method and calculate the sample size for a population of [number]."
+      - "Help me translate and adapt my questionnaire for my thesis."
+    keys: "methodology method sample size questionnaire instrument ethics theory منهج عينة استبانة أداة صدق ثبات أخلاقيات نظرية"
+  - skill: phd-analysis
+    title: "Analysis"
+    stage: "Stages 4–5"
+    put: "The data file after de-identification, and your research questions"
+    get: "Results in APA style, tables in a Word file, and an interpretation of each result"
+    prompts:
+      - "I’ve attached the de-identified data file; analyse it against the research questions in my thesis."
+      - "Which statistical test should I use for my research questions?"
+    keys: "analysis statistics SPSS test results tables reliability interviews تحليل إحصاء اختبار نتائج جداول ثبات مقابلات نوعي"
+  - skill: phd-writing
+    title: "Writing"
+    stage: "Stage 6"
+    put: "Your points, notes, results and sources"
+    get: "Academic text built on your material, in your voice, with a reminder to disclose"
+    prompts:
+      - "Write the theoretical framework of my thesis from my attached notes."
+      - "Outline my thesis chapter from these notes."
+    keys: "writing draft chapter abstract discussion structure كتابة صياغة فصل مستخلص مناقشة هيكل إطار نظري"
+  - skill: phd-language
+    title: "Proofreading"
+    stage: "Stages 6–7"
+    put: "A paragraph or a chapter of your own text"
+    get: "Proofread text that keeps every citation, every number and the strength of every claim, with a note of what changed"
+    prompts:
+      - "Use the proofreading skill: proofread this paragraph of my thesis and correct the errors without changing the meaning: [paste the paragraph]"
+      - "Use the phd-language skill: proofread this paragraph of my thesis and fix the grammar: [paste]"
+    tip: "Start by naming the skill, as in both requests: Claude may answer a short proofreading request itself without the skill, and then you lose the kept citations and numbers and the note of what changed."
+    keys: "proofread edit grammar translate paraphrase language تدقيق لغوي تحرير أخطاء ترجمة إعادة صياغة أسلوب"
+  - skill: phd-review
+    title: "Critique and proofreading"
+    stage: "Stage 7"
+    put: "A chapter or the whole thesis, and the reference list"
+    get: "A reviewer’s comments in order of priority, and a check of the references and consistency before submission"
+    prompts:
+      - "Critique chapter two of my thesis as a reviewer, and put the comments in order of priority."
+      - "Format my references in APA and check they match my citations."
+    keys: "review critique references APA citations consistency Turnitin نقد محكم مراجع توثيق اتساق اقتباس"
+  - skill: phd-planning
+    title: "Managing the project"
+    stage: "Throughout the thesis"
+    put: "Your deadline, the status of each chapter, and your supervisor’s comments"
+    get: "Your stage and your next step, or a completion plan and a timeline worked back from the deadline"
+    prompts:
+      - "Where am I in my thesis? And what is my next step?"
+      - "Check whether there is an update for the kit."
+    keys: "plan timeline deadline supervisor meeting next step update version خطة جدول موعد مشرف اجتماع الخطوة التالية تحديث إصدار"
+  - skill: phd-dissemination
+    title: "Defence and publication"
+    stage: "Stage 8"
+    put: "Your thesis or paper, and the journal you have in mind"
+    get: "Likely questions and a mock defence, an assessment of journals, and replies to reviewers"
+    prompts:
+      - "Prepare me for my thesis defence: the likely questions and a mock defence."
+      - "Is this journal predatory? [journal name]"
+    keys: "defense viva journal publish reviewers conference slides LaTeX مناقشة نشر مجلة محكمين مؤتمر شرائح"

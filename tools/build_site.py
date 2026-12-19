@@ -8,6 +8,7 @@ What goes in (the version comes from .claude-plugin/plugin.json, the text from d
     en/                              the landing page in English (en/index.html, same sheet and assets)
     version.json                     the version and its links, for the upgrade hub and the changelog page only
     guide/                           the guide as a web page (docs/guide → guide/index.html → build_web.py --hosted)
+    guide/en/                        the guide in English (docs/guide/en → guide/index-en.html → build_web.py --lang en)
     changelog/                       CHANGELOG.md as a page
     llms.txt, llms-full.txt          the docs for AI readers (tools/build_docs.py)
     deploy/                          install.sh, verify.sh, rollback.sh and the nginx files
@@ -138,8 +139,10 @@ def main():
     for f in ("llms.txt", "llms-full.txt"):
         shutil.copyfile(build / f, site / f)
 
-    # 3. The guide as a web page.
+    # 3. The guide as a web page, in Arabic (/guide/) and in English (/guide/en/, under /guide/'s nginx block and fonts).
     run([sys.executable, "build_web.py", "--hosted", str(site / "guide")], cwd=ROOT / "guide")
+    run([sys.executable, "tools/build_docs.py", "--lang", "en"])
+    run([sys.executable, "build_web.py", "--lang", "en", "--hosted", str(site / "guide" / "en")], cwd=ROOT / "guide")
 
     # 4. version.json and the changelog page.
     (site / "version.json").write_text(json.dumps(version_json(ver, date), ensure_ascii=False, indent=2) + "\n",

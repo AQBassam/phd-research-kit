@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>PhD Research Kit for graduate students: operating guide — version {{VERSION}}</title>
+<link rel="stylesheet" href="style.css">
+<!-- The English template feeds the web guide (build_web.py --lang en); the PDF booklet (render.py) stays Arabic. -->
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<section class="cover">
+  <svg class="art" viewBox="0 0 210 297" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="20" cy="250" r="95" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="18"/>
+    <circle cx="20" cy="250" r="55" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="10"/>
+    <circle cx="205" cy="10" r="40" fill="rgba(255,255,255,.05)"/>
+    <g stroke="rgba(255,255,255,.13)" stroke-width=".5">
+      <line x1="20" y1="150" x2="190" y2="150"/><line x1="20" y1="154" x2="150" y2="154"/>
+    </g>
+    <g fill="rgba(255,255,255,.18)">
+      <circle cx="190" cy="150" r="1.6"/><circle cx="168" cy="150" r="1.6"/><circle cx="146" cy="150" r="1.6"/>
+      <circle cx="124" cy="150" r="1.6"/><circle cx="102" cy="150" r="1.6"/><circle cx="80" cy="150" r="1.6"/>
+      <circle cx="58" cy="150" r="1.6"/><circle cx="36" cy="150" r="2.6" fill="#fff"/>
+    </g>
+  </svg>
+  <div class="inner">
+    <div class="eyebrow">Operating guide · for master's and PhD students</div>
+    <h1>PhD Research Kit<br>for graduate students</h1>
+    <div class="sub">Claude skills that go with you from choosing a topic to the defence and publication, in Arabic and English, with research-integrity safeguards and protection for participant data.</div>
+    <div class="ver">Version {{VERSION}}</div>
+    <div class="parts"><span><b>Part 1</b> Start here</span><span><b>Part 2</b> The full reference</span></div>
+  </div>
+  <div class="stats">
+{{STATS}}
+  </div>
+  <div class="foot"><span>Prepared by Bassam Abu Qusaidah (بسام بن عبدالله أبو قصيدة) · <span dir="ltr">bassamailab.xyz</span></span><span>{{DATE}}</span></div>
+</section>
+
+<!-- ================= TOC ================= -->
+<section class="toc">
+  <h1>Contents</h1>
+  <ol>
+{{TOC}}
+  </ol>
+  <div class="intro"><b>Who this guide is for:</b> the student who will use the kit, and the supervisor or trainer who will introduce it to students. <b>Part 1</b> (chapters 1–5) is enough to get to work, and has no programming in it. <b>Part 2</b> is a reference to come back to when you reach its stage in your thesis or need more detail. The guide describes version {{VERSION}} as it is.</div>
+</section>
+
+{{CONTENT}}
+
+<!-- ================= BACK ================= -->
+<section class="back">
+  <div class="inner">
+    <h2>Write your own thesis, with tools that respect its integrity</h2>
+    <p>The PhD Research Kit helps you search methodically, analyse accurately, write from your own material, and check before you rely on anything. The scientific decision stays with you and your supervisor.</p>
+    <p style="margin-top:8mm">Start now: “Help me set up my thesis profile”, then “Where am I in my thesis?”.</p>
+  </div>
+  <div class="foot">PhD Research Kit for graduate students · version {{VERSION}} · {{MONTH_YEAR}} · MIT licence<br>Prepared by Bassam Abu Qusaidah (بسام بن عبدالله أبو قصيدة) · <span dir="ltr">https://bassamailab.xyz</span></div>
+</section>
+
+</body>
+</html>

@@ -61,11 +61,13 @@ jobs:
         run: python tools/build_plugin.py --out dist
       - name: Build the site (guide, changelog, version.json, llms.txt)
         run: python tools/build_site.py --out dist
-      - name: Build the offline guide
+      - name: Build the offline guide (Arabic and English)
         run: |
-          cd guide && python build_web.py
+          cd guide && python build_web.py && python build_web.py --lang en
           cp guide-web.html "../dist/researcher-kit-guide-$TAG.html"
           cp guide-web.html ../dist/researcher-kit-guide-latest.html
+          cp guide-web-en.html "../dist/researcher-kit-guide-en-$TAG.html"
+          cp guide-web-en.html ../dist/researcher-kit-guide-en-latest.html
       - name: Checksums
         run: |
           cd dist
@@ -78,6 +80,7 @@ jobs:
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             "dist/phd-research-kit-$TAG.plugin" dist/phd-research-kit-latest.plugin \
             "dist/researcher-kit-guide-$TAG.html" dist/researcher-kit-guide-latest.html \
+            "dist/researcher-kit-guide-en-$TAG.html" dist/researcher-kit-guide-en-latest.html \
             "dist/bahith-site-$TAG.tar.gz" "dist/SHA256SUMS-$TAG.txt"
       - uses: actions/upload-artifact@v4
         with:

@@ -19,6 +19,7 @@ The guide is published in three forms, all built from `docs/guide/`:
 | `style.css`, `render.py`, `paged.polyfill.js` | PDF booklet: `python render.py index.html out.pdf` (Playwright + Chromium; Paged.js 0.4.3, MIT) |
 | `build_web.py`, `web.css`, `web.js` | `python build_web.py` → `guide-web.html` (offline); `--hosted DIR` → the site's `/guide/` |
 | `test_web.py` | Opens the offline page with the network disabled: fonts, search, print button, mobile overflow, errors |
+| `template-en.html`, `test_web_en.py` | The English guide: its template (`build_docs.py --lang en` → `index-en.html`; `build_web.py --lang en` → `guide-web-en.html`, or the site's `/guide/en/`), and the same offline checks in English plus the language link |
 | `fonts/` | Tajawal and JetBrains Mono woff2 (SIL Open Font License 1.1) |
 
 ```bash

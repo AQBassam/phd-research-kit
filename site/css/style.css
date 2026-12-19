@@ -221,12 +221,12 @@ body:has(#stage-7:target) .track a[href="#stage-7"] .n, body:has(#stage-8:target
    rules mirror what is drawn: the route's line runs left to right, the fade of the ruled lines, the arrow of the next
    stage, and the rounded corner of the definition. The language link sits apart from the section links. */
 .nav .lang { font-weight: 800; }
-[dir="ltr"] .track .line { transform: scaleX(-1); }
-[dir="ltr"] .hero::before { -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 75%); mask-image: linear-gradient(to right, #000 0%, transparent 75%); }
-[dir="ltr"] .stages .go .next::after { content: " \2192"; }
-[dir="ltr"] .define { border-radius: 10px 0 0 10px; }
-[dir="ltr"] .skip { right: auto; left: 16px; }
+html[dir="ltr"] .track .line { transform: scaleX(-1); }
+html[dir="ltr"] .hero::before { -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 75%); mask-image: linear-gradient(to right, #000 0%, transparent 75%); }
+html[dir="ltr"] .stages .go .next::after { content: " \2192"; }
+html[dir="ltr"] .define { border-radius: 10px 0 0 10px; }
+html[dir="ltr"] .skip { right: auto; left: 16px; }
 /* "PhD Research Kit" is three words, longer than «حزمة الباحث»: on a phone it may wrap rather than run off the screen */
-[dir="ltr"] .pitch h1 { white-space: normal; font-size: clamp(2.6rem, 9vw, 5.6rem); }
-[dir="ltr"] .nav small, [dir="ltr"] .actions small, [dir="ltr"] .define small, [dir="ltr"] .note small, [dir="ltr"] .downloads small { font-weight: 500; opacity: .8; }
+html[dir="ltr"] .pitch h1 { white-space: normal; font-size: clamp(2.6rem, 9vw, 5.6rem); }
+html[dir="ltr"] .nav small, html[dir="ltr"] .actions small, html[dir="ltr"] .define small, html[dir="ltr"] .note small, html[dir="ltr"] .downloads small { font-weight: 500; opacity: .8; }
 
