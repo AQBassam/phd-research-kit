@@ -69,7 +69,10 @@ async def main():
         back = pc.url
         # the English guide (/guide/en/): its fonts come from /guide/fonts/, and its language link opens the Arabic
         # guide at the same chapter
-        await pc.goto(BASE + "guide/en/#ch4"); await pc.wait_for_timeout(700)
+        await pc.goto(BASE + "guide/en/"); await pc.wait_for_timeout(700)
+        # bring chapter 4 into view once the fonts have settled (a jump to #ch4 on arrival can land short of it when
+        # the text above grows as the fonts load)
+        await pc.evaluate("document.getElementById('ch4').scrollIntoView({ behavior: 'instant' })"); await pc.wait_for_timeout(300)
         gen = await pc.evaluate("""[document.documentElement.lang, document.documentElement.dir,
             [...document.fonts].filter(f => f.status == 'loaded').length, document.querySelectorAll('section.chapter').length]""")
         await pc.click("#langLink"); await pc.wait_for_timeout(500)
