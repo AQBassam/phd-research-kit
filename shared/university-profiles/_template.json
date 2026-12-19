@@ -16,7 +16,7 @@
   },
   "word_count_note": null,
   "page": {
-    "size": "A4",
+    "size": null,
     "margins_cm": {
       "top": null,
       "bottom": null,
@@ -27,7 +27,7 @@
       "ar": "right",
       "en": "left"
     },
-    "_size_note": "\"A4\" أو \"A5\" أو \"B5\" أو \"Letter\"، أو مقاس مخصص: {\"width_cm\": 16, \"height_cm\": 24}"
+    "_size_note": "اتركه null أو اكتب \"A4\" أو \"A5\" أو \"B5\" (ISO ‏176×250 مم، وليس B5 اليابانية في Word) أو \"Letter\"، أو مقاساً مخصصاً: {\"width_cm\": 16, \"height_cm\": 24}"
   },
   "fonts": {
     "ar": {

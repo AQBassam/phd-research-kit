@@ -237,12 +237,40 @@ _prof("pf_size_ok.json", lambda d: d["page"].update(size={"width_cm": 21.0, "hei
 _prof("pf_size_b5.json", lambda d: d["page"].update(size="B5"))
 _prof("pf_size_custom.json", lambda d: d["page"].update(size={"width_cm": 16, "height_cm": 24}))
 _prof("pf_size_bad.json", lambda d: d["page"].update(size="Folio"))
-_prof("pf_max_low.json", lambda d: d.update(max_words={"masters": 10}))
+_prof("pf_max_low.json", lambda d: d.update(min_words={"masters": 5, "phd": None}, max_words={"masters": 10}))
 _prof("pf_max_ok.json", lambda d: d.update(max_words={"masters": 100000}, word_count_note="تشمل الحواشي"))
 _prof("pf_max_str.json", lambda d: d.update(max_words={"masters": "5"}))
 _prof("pf_abs_fail.json", lambda d: d.update(abstract_limits={"abstract_ar": {"min_words": 400, "max_words": 600}, "default": {"max_words": 300}}))
 _prof("pf_abs_ok.json", lambda d: d.update(abstract_limits={"default": {"min_words": 10, "max_words": 300}}))
 _prof("pf_abs_bad.json", lambda d: d.update(abstract_limits={"abstract_ar": {"max_words": "x"}}))
+def _mutate(src, dst, fn):
+    import zipfile as _zf
+    with _zf.ZipFile(TF / src) as zi, _zf.ZipFile(TF / dst, "w", _zf.ZIP_DEFLATED) as zo:
+        for it in zi.infolist():
+            data = zi.read(it.filename)
+            if it.filename == "word/document.xml":
+                data = fn(data.decode("utf-8")).encode("utf-8")
+            zo.writestr(it, data)
+_BR = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'
+_DEL = '<w:p><w:del w:id="1" w:author="x" w:date="2026-01-01T00:00:00Z"><w:r><w:br w:type="page"/></w:r></w:del></w:p>'
+_FINAL_SECT = lambda x, t: re.sub(r"(<w:sectPr[^>]*>)(?!.*<w:sectPr)", lambda m: m.group(1) + t, x, count=1, flags=re.S)
+_mutate("brk_br.docx", "brk_del.docx", lambda x: x.replace(_BR, _DEL))
+_mutate("brk_br.docx", "brk_brfirst.docx", lambda x: x.replace(_BR, '<w:p><w:r><w:br w:type="page"/></w:r><w:r><w:t>نص بعد الفاصل</w:t></w:r></w:p>'))
+_mutate("brk_pbb.docx", "brk_after.docx", lambda x: re.sub(r"(<w:pStyle w:val=\"Heading1\"/>.*?<w:t[^>]*>الفصل[^<]*</w:t></w:r>)(</w:p>)", r'\1<w:r><w:br w:type="page"/></w:r>\2', x.replace("<w:pageBreakBefore/>", ""), flags=re.S))
+_mutate("brk_pbb.docx", "brk_pbb0.docx", lambda x: x.replace("<w:pageBreakBefore/>", '<w:pageBreakBefore w:val="0"/>'))
+_mutate("brk_br.docx", "brk_cont.docx", lambda x: _FINAL_SECT(x.replace(_BR, "", 1), '<w:type w:val="continuous"/>'))
+_mutate("brk_br.docx", "brk_next.docx", lambda x: _FINAL_SECT(x.replace(_BR, "", 1), '<w:type w:val="nextPage"/>'))
+_mf.build(TF / "short_abs.docx", abstract_ar="كلمات قليلة جداً هنا", abstract_en="Only a few words here")
+_prof("pf_wcn_int.json", lambda d: d.update(word_count_note=5))
+_prof("pf_max_neg.json", lambda d: d.update(max_words={"masters": -5}))
+_prof("pf_max_lt_min.json", lambda d: d.update(max_words={"masters": 100}))
+_prof("pf_abs_minmax.json", lambda d: d.update(abstract_limits={"default": {"min_words": 300, "max_words": 100}}))
+_prof("pf_abs_key.json", lambda d: d.update(abstract_limits={"abstrct_en": {"max_words": 100}}))
+_prof("pf_abs_inner.json", lambda d: d.update(abstract_limits={"default": {"max_word": 100}}))
+_prof("pf_newpage_int.json", lambda d: d.update(chapter_new_page=1))
+_prof("pf_size_str.json", lambda d: d["page"].update(size={"width_cm": "16", "height_cm": "24"}))
+_prof("pf_abs_min150.json", lambda d: d.update(abstract_limits={"default": {"min_words": 150}}))
+_prof("pf_abs_nofront.json", lambda d: d.update(front_matter=[i for i in d["front_matter"] if not i["key"].startswith("abstract")], abstract_limits={"default": {"max_words": 100}}))
 _prof("pf_strnum.json", lambda d: d.update(min_words={"masters": "400", "phd": "100000"}))
 _prof("pf_strmargin.json", lambda d: d["page"]["margins_cm"].update(top="2.5"))
 _prof("pf_nofront_pn.json", lambda d: d["page_numbering"].update(ar={"main": ["decimal"]}))
@@ -1363,7 +1391,7 @@ CASES = [
     ("format: an English thesis → left binding, Times New Roman 12, double spacing, Roman front numbering", "format", [TF / "en.docx", "--profile", TF / "small.json", "--lang", "en"], 0,
      [r"\[page setup\] المقاس والهوامش مطابقة", r"\[body font\].*Times New Roman.*12", r"\[line spacing\].*2\.0 أسطر"], [r"== FAIL[\s\S]*\[(page setup|body font|line spacing)\]"]),
     ("format: the blank template profile → every rule NOT CHECKED, nothing guessed", "format", [TF / "good.docx", "--profile", ROOT / "shared/university-profiles/_template.json"], 0,
-     [r"0 FAIL · 0 REVIEW · 9 NOT CHECKED", r"المقاس فقط \(الملف لا يحدد الهوامش\)"], [r"== FAIL", r"== REVIEW"]),
+     [r"0 PASS · 0 FAIL · 0 REVIEW · 10 NOT CHECKED", r"\[page setup\] الملف لا يحدد الصفحة والهوامش"], [r"== FAIL", r"== REVIEW"]),
     ("format: the unverified-guide warning and the APA 6/7 note are printed for the SQU profile", "format", [TF / "good.docx", "--profile", "squ"], 0,
      [r"لم تُؤكَّد مع الجامعة", r"APA 6 أم 7"], []),
     ("format: --list-profiles shows squ and hides the template", "format", ["--list-profiles"], 0,
@@ -1493,7 +1521,7 @@ CASES = [
     ("format: 1.12.0 an unknown page size name → a clear ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_size_bad.json"], "fail",
      [r"ERROR: page\.size must be one of"], []),
     ("format: 1.12.0 max_words below the count → FAIL «والأعلى 10»", "format", [TF / "good.docx", "--profile", TF / "pf_max_low.json", "--degree", "masters"], 0,
-     [r"== FAIL[^\n]*\n(?:  .*\n)*?  \[word count\] .*والحد الأدنى 400 والأعلى 10 "], []),
+     [r"== FAIL[^\n]*\n(?:  .*\n)*?  \[word count\] .*والحد الأدنى 5 والأعلى 10 "], []),
     ("format: 1.12.0 max_words above the count → PASS, with the profile's own counting note and the footnote caveat", "format",
      [TF / "good.docx", "--profile", TF / "pf_max_ok.json", "--degree", "masters"], 0,
      [r"\[word count\] .*والأعلى 100,000 .*الحواشي السفلية.*تشمل الحواشي"], [r"== FAIL"]),
@@ -1516,6 +1544,23 @@ CASES = [
      [r"Summary"], [r"chapter pages"]),
     ("format: 1.12.0 chapter_new_page written as text → a clear ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_newpage_bad.json"], "fail",
      [r"ERROR: chapter_new_page must be true, false or null"], []),
+    ("format: 1.12.0 BD-M1 word_count_note that is not text → a clear ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_wcn_int.json", "--degree", "masters"], "fail",
+     [r"ERROR: word_count_note must be text or null"], [r"Traceback"]),
+    ("format: 1.12.0 negative max_words → ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_max_neg.json"], "fail", [r"ERROR: max_words\.masters must not be negative"], []),
+    ("format: 1.12.0 max_words below min_words → ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_max_lt_min.json"], "fail", [r"ERROR: max_words\.masters \(100\) is below min_words\.masters \(400\)"], []),
+    ("format: 1.12.0 abstract min above max → ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_abs_minmax.json"], "fail", [r"ERROR: abstract_limits\.default: min_words is above max_words"], []),
+    ("format: 1.12.0 a misspelt abstract_limits key → ERROR, not silently ignored", "format", [TF / "good.docx", "--profile", TF / "pf_abs_key.json"], "fail", [r"ERROR: abstract_limits\.abstrct_en: unknown key"], []),
+    ("format: 1.12.0 a misspelt inner abstract key → ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_abs_inner.json"], "fail", [r"ERROR: abstract_limits\.default\.max_word: unknown key"], []),
+    ("format: 1.12.0 chapter_new_page: 1 is not a boolean → ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_newpage_int.json"], "fail", [r"ERROR: chapter_new_page must be true, false or null"], []),
+    ("format: 1.12.0 page size given as text → ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_size_str.json"], "fail", [r"ERROR: page\.size needs numbers"], []),
+    ("format: 1.12.0 BD-M4 a page break inside a deleted tracked change does not count → FAIL", "format", [TF / "brk_del.docx", "--profile", TF / "pf_newpage.json"], 0, [r"\[chapter pages\] فصول لا تبدأ"], []),
+    ("format: 1.12.0 BD-M3 a break placed before the text of the paragraph that precedes the chapter does not count → FAIL", "format", [TF / "brk_brfirst.docx", "--profile", TF / "pf_newpage.json"], 0, [r"\[chapter pages\] فصول لا تبدأ"], []),
+    ("format: 1.12.0 BD-M3 a break placed after the heading's own text does not make it start a page → FAIL", "format", [TF / "brk_after.docx", "--profile", TF / "pf_newpage.json"], 0, [r"\[chapter pages\] فصول لا تبدأ"], []),
+    ("format: 1.12.0 BD-M5 pageBreakBefore val=0 → FAIL", "format", [TF / "brk_pbb0.docx", "--profile", TF / "pf_newpage.json"], 0, [r"\[chapter pages\] فصول لا تبدأ"], []),
+    ("format: 1.12.0 BD-M2 the section that begins at the chapter is «continuous» → FAIL", "format", [TF / "brk_cont.docx", "--profile", TF / "pf_newpage.json"], 0, [r"\[chapter pages\] فصول لا تبدأ في صفحة جديدة: الفصل الأول|\[chapter pages\] فصول لا تبدأ في صفحة جديدة: .*مقدمة"], []),
+    ("format: 1.12.0 BD-M2 the section that begins at the chapter is next-page → PASS", "format", [TF / "brk_next.docx", "--profile", TF / "pf_newpage.json"], 0, [r"\[chapter pages\] كل الفصول الموجودة"], [r"فصول لا تبدأ"]),
+    ("format: 1.12.0 BD-M6 an abstract of fewer than 20 words is still held to its minimum → FAIL", "format", [TF / "short_abs.docx", "--profile", TF / "pf_abs_min150.json"], 0, [r"\[abstract length: abstract_ar\] .*لا يقل عن 150"], []),
+    ("format: 1.12.0 BD-m4 abstract_limits set but no abstract pages defined → NOT CHECKED row says so", "format", [TF / "good.docx", "--profile", TF / "pf_abs_nofront.json"], 0, [r"\[abstract length\] الملف يحدد حدوداً"], []),
 ]
 
 
