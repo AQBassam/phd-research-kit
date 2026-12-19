@@ -41,7 +41,7 @@ for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and
     except (AttributeError, ValueError):
         pass
 
-VERSION = "1.11.0"
+VERSION = "1.11.1"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 PROFILES = Path(__file__).resolve().parents[3] / "shared" / "university-profiles"
 TWIPS_CM = 566.929

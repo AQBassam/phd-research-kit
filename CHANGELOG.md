@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.11.1 — 2026-12-19
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+- **Correction: the date of 1.11.0.** The 1.11.0 heading, and the `version.json`, guide and site built from it, said
+  2026-12-18 (the day the release branch was started); it was released on 2026-12-19. 1.11.1 carries the right date
+  for 1.11.0 and its own. No change to the skills or the scripts.
+
 ## 1.11.0 — 2026-12-19
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
