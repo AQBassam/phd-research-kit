@@ -45,7 +45,8 @@ def _p(text, style=None, font="Simplified Arabic", sz=28, bold=False, color=None
         rpr += f'<w:color w:val="{color}"/>'
     tab = "<w:r><w:tab/></w:r><w:r><w:t>5</w:t></w:r>" if toc else ""
     rp = f"<w:rPr>{rpr}</w:rPr>" if rpr else ""
-    return f'<w:p><w:pPr>{ppr}</w:pPr><w:r>{rp}<w:t xml:space="preserve">{escape(text).replace(chr(9), '</w:t><w:tab/><w:t xml:space="preserve">')}</w:t></w:r>{tab}{raw_after}</w:p>'
+    inner = escape(text).replace(chr(9), '</w:t><w:tab/><w:t xml:space="preserve">')
+    return f'<w:p><w:pPr>{ppr}</w:pPr><w:r>{rp}<w:t xml:space="preserve">{inner}</w:t></w:r>{tab}{raw_after}</w:p>'
 
 
 def _sect(top=1417, bottom=2126, left=1417, right=2268, fmt=None, w=11906, h=16838, footer=True, gutter=0, pgsz=True):
