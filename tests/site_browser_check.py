@@ -83,7 +83,11 @@ async def main():
         en = await ph.evaluate("""[document.documentElement.scrollWidth - document.documentElement.clientWidth,
             getComputedStyle(document.body).direction,
             [...document.querySelectorAll('table.stages .go')].filter(g => g.offsetHeight > 0).map(g => g.closest('tr').id),
-            [...document.images].filter(i => i.loading !== 'lazy' && !(i.complete && i.naturalWidth > 0)).map(i => i.src)]""")
+            [...document.images].filter(i => i.loading !== 'lazy' && !(i.complete && i.naturalWidth > 0)).map(i => i.src),
+            // on overflow, the elements that stick out (tag.class and width), to say what to fix
+            [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect();
+                return r.width && (r.right > innerWidth + 1 || r.left < -1); }).slice(0, 8)
+                .map(e => e.tagName.toLowerCase() + '.' + e.className + ' ' + Math.round(e.getBoundingClientRect().width))]""")
         await pc.goto(home + "en/"); await pc.wait_for_timeout(500)
         await pc.screenshot(path=str(OUT / "site-en-desktop.png"), full_page=True)
         await pc.click("nav.nav a.lang"); await pc.wait_for_timeout(300)
