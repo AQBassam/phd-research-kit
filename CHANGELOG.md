@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.11.0 — 2026-12-18
+## 1.11.0 — 2026-12-19
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
 
