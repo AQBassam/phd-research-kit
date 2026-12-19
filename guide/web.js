@@ -1,5 +1,13 @@
 (function () {
   var body = document.body;
+  // ---- the words this script writes, in the page's language (the English guide is /guide/en/)
+  var L = document.documentElement.lang === "en"
+    ? { copy: "Copy", copied: "Copied", copyPrompt: "Copy the prompt", hub: "Update your kit", gloss: "Glossary: ",
+        results: function (n) { return n + (n === 1 ? " result" : " results"); },
+        none: "No results. Try a shorter word, or the skill's name in Arabic or English" }
+    : { copy: "نسخ", copied: "تم النسخ", copyPrompt: "نسخ الطلب", hub: "حدّث حزمتك", gloss: "مسرد: ",
+        results: function (n) { return n + " نتيجة"; },
+        none: "لا نتائج. جرّب كلمة أقصر، أو اسم المهارة بالإنجليزية" };
   // ---- theme (light/dark), remembered when the browser allows it
   var root = document.documentElement;
   function setTheme(t) { root.setAttribute("data-theme", t); try { localStorage.setItem("phdkit-theme", t); } catch (e) {} }
@@ -22,7 +30,7 @@
 
   // ---- copy: code blocks, and the ready prompt cards (their text is in data-copy, written at build time)
   function copyText(text, b) {
-    function done() { b.textContent = "تم النسخ"; b.classList.add("done"); setTimeout(function () { b.textContent = "نسخ"; b.classList.remove("done"); }, 1500); }
+    function done() { b.textContent = L.copied; b.classList.add("done"); setTimeout(function () { b.textContent = L.copy; b.classList.remove("done"); }, 1500); }
     function fallback() {
       var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(ta);
@@ -31,12 +39,12 @@
   }
   document.querySelectorAll("pre").forEach(function (pre) {
     var b = document.createElement("button");
-    b.className = "copy"; b.type = "button"; b.textContent = "نسخ";
-    b.addEventListener("click", function () { copyText(pre.innerText.replace(/^نسخ\s*|^تم النسخ\s*/, ""), b); });
+    b.className = "copy"; b.type = "button"; b.textContent = L.copy;
+    b.addEventListener("click", function () { copyText(pre.innerText.replace(new RegExp("^(" + L.copy + "|" + L.copied + ")\\s*"), ""), b); });
     pre.insertBefore(b, pre.firstChild);
   });
   document.querySelectorAll(".pcopy").forEach(function (b) {
-    b.setAttribute("aria-label", "نسخ الطلب");
+    b.setAttribute("aria-label", L.copyPrompt);
     b.addEventListener("click", function () { copyText(b.getAttribute("data-copy"), b); });
   });
 
@@ -47,7 +55,7 @@
       if (!j) return;
       var v = live.querySelector('[data-v="version"]'), d = live.querySelector('[data-v="date_ar"]');
       if (typeof j.version === "string" && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(j.version)) v.textContent = j.version;
-      if (typeof j.date_ar === "string" && /^[\u0600-\u06FF0-9 ]{4,30}$/.test(j.date_ar)) d.textContent = j.date_ar;
+      if (d && typeof j.date_ar === "string" && /^[\u0600-\u06FF0-9 ]{4,30}$/.test(j.date_ar)) d.textContent = j.date_ar;
     }).catch(function () {});
   }
 
@@ -55,6 +63,7 @@
   var prog = document.querySelector(".progress"), top = document.querySelector(".totop");
   var links = {}; document.querySelectorAll(".toc a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
   var chapters = Array.prototype.slice.call(document.querySelectorAll("section.chapter"));
+  var lang = document.getElementById("langLink");
   function onScroll() {
     var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
     prog.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
@@ -62,6 +71,8 @@
     var cur = null, y = window.innerHeight * 0.3;
     chapters.forEach(function (c) { if (c.getBoundingClientRect().top <= y) cur = c.id; });
     Object.keys(links).forEach(function (k) { links[k].classList.toggle("active", k === cur); });
+    // the language link opens the other guide at the same chapter (both guides share their ids)
+    if (lang) lang.href = lang.href.split("#")[0] + (cur ? "#" + cur : "");
   }
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
   top.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
@@ -80,18 +91,18 @@
   }
   var index = [];
   document.querySelectorAll(".pcard").forEach(function (c) {
-    var title = c.querySelector("h3").textContent, text = c.innerText.replace(/نسخ/g, " ");
+    var title = c.querySelector("h3").textContent, text = c.innerText.split(L.copy).join(" ");
     index.push({ el: c, card: true, title: title, text: c.querySelector(".pskill").textContent + " · " + c.querySelector(".flow").innerText.replace(/\s+/g, " "),
                  n: norm(text + " " + c.getAttribute("data-keys")) });
   });
   var hub = document.getElementById("update");
-  if (hub) index.push({ el: hub, card: true, title: "حدّث حزمتك", text: hub.querySelector("h2").textContent,
+  if (hub) index.push({ el: hub, card: true, title: L.hub, text: hub.querySelector("h2").textContent,
                         n: norm(hub.innerText + " update upgrade version تحديث حدث اصدار نسخه جديده") });
   // Glossary terms (chapter 15, built from docs/guide/glossary.yml) come after the skill cards: one hit per term,
   // found from its English or its Arabic, and the hit goes to the term's own row.
   document.querySelectorAll("tr[id^='g-']").forEach(function (r) {
     var c = r.cells;
-    index.push({ el: r, card: true, title: "مسرد: " + c[1].textContent + " · " + c[0].textContent, text: c[2].textContent,
+    index.push({ el: r, card: true, title: L.gloss + c[1].textContent + " · " + c[0].textContent, text: c[2].textContent,
                  n: norm(r.innerText) });
   });
   chapters.forEach(function (c) {
@@ -99,7 +110,7 @@
     c.querySelectorAll("p, li, td, h2, h3, h4, .callout, pre, .gate div").forEach(function (el) {
       if (el.closest(".chapter-head") || el.closest("tr[id^='g-']")) return;
       if (el.tagName === "LI" && el.querySelector("p, ul, ol")) return;
-      var t = el.innerText.replace(/^نسخ\s*/, "").trim();
+      var t = el.innerText.replace(new RegExp("^" + L.copy + "\\s*"), "").trim();
       if (t) index.push({ el: el, chapter: c.id, title: title, text: t, n: norm(t) });
     });
   });
@@ -115,7 +126,7 @@
     var found = index.filter(function (x) { return ws.every(function (w) { return x.n.indexOf(w) !== -1; }); });
     var cards = found.filter(function (x) { return x.card; }), rest = found.filter(function (x) { return !x.card; });
     found = cards.concat(rest);
-    var html = '<div class="count">' + (found.length ? found.length + " نتيجة" : "لا نتائج. جرّب كلمة أقصر، أو اسم المهارة بالإنجليزية") + "</div>";
+    var html = '<div class="count">' + (found.length ? L.results(found.length) : L.none) + "</div>";
     found.slice(0, 30).forEach(function (x, i) {
       if (x.card) { html += '<a class="hitcard" href="#' + x.el.id + '" data-i="' + i + '"><b>' + esc(x.title) + "</b>" + esc(x.text.slice(0, 120)) + "</a>"; return; }
       var pos = x.n.indexOf(ws[0]), start = Math.max(0, pos - 40);

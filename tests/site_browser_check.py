@@ -67,6 +67,13 @@ async def main():
         await pc.goto(BASE + "guide/"); await pc.wait_for_timeout(400)
         await pc.click("#homeLink"); await pc.wait_for_timeout(400)
         back = pc.url
+        # the English guide (/guide/en/): its fonts come from /guide/fonts/, and its language link opens the Arabic
+        # guide at the same chapter
+        await pc.goto(BASE + "guide/en/#ch4"); await pc.wait_for_timeout(700)
+        gen = await pc.evaluate("""[document.documentElement.lang, document.documentElement.dir,
+            [...document.fonts].filter(f => f.status == 'loaded').length, document.querySelectorAll('section.chapter').length]""")
+        await pc.click("#langLink"); await pc.wait_for_timeout(500)
+        gen_to = await pc.evaluate("[location.pathname, location.hash, document.documentElement.lang]")
 
         ph = await page(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
         await ph.goto(home); await ph.wait_for_timeout(500)
@@ -98,6 +105,7 @@ async def main():
     print("broken images:", broken, "| phone sideways overflow px:", ow, "| phone cell labels shown:", labels)
     print("phone stage cells narrower than the table:", narrow)
     print("guide home link went to:", back)
+    print("English guide (lang, dir, fonts loaded, chapters):", gen, "| its language link went to:", gen_to)
     print("navigator: open line at #stage-3:", nav, "| after «المرحلة التالية»:", nav_next)
     print("English page (phone overflow, direction, open line at #stage-6, broken images):", en, "| its language link:", to_ar)
     print("errors:", errs, "| outside requests:", reqs)
@@ -105,6 +113,8 @@ async def main():
     assert not broken and ow <= 0 and labels == 24, (broken, ow, labels)
     assert not narrow, narrow
     assert back in (BASE, BASE + "index.html"), back
+    assert gen[:2] == ["en", "ltr"] and gen[2] > 0 and gen[3] == 15, gen
+    assert gen_to == ["/guide/", "#ch4", "ar"], gen_to
     assert nav == ["stage-3"] and nav_next == ["#stage-4", ["stage-4"]], (nav, nav_next)
     assert en[0] <= 0 and en[1] == "ltr" and en[2] == ["stage-6"] and not en[3], en
     assert to_ar == ["/", "ar"], to_ar
