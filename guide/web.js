@@ -75,6 +75,8 @@
     if (lang) lang.href = lang.href.split("#")[0] + (cur ? "#" + cur : "");
   }
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  // the page can move with no scroll event (fonts loading, a jump to #chN on arrival): read the chapter afresh on click
+  if (lang) lang.addEventListener("click", onScroll);
   top.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
 
   // ---- instant search (فوري, not semantic): every word of the query must appear; Arabic-aware (no diacritics,
