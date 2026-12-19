@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.12.2 — 2026-12-19
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+- **Guide: «ماذا أضافت كل نسخة؟» now covers 1.9.0 to 1.12.1.** The section stopped at 1.8.1 (Bassam noticed on the live
+  guide, 2026-12-19): three entries (1.12.x, 1.11.x, 1.9.0–1.10.3) are added, written for the reader and not copied from
+  this changelog. Documentation only: no change to the skills or the scripts.
+
 ## 1.12.1 — 2026-12-19
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
