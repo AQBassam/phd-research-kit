@@ -59,3 +59,42 @@ def guide_files():
 
 def guide_meta():
     return yaml.safe_load((GUIDE_DIR / "meta.yml").read_text(encoding="utf-8"))
+
+
+GLOSSARY_MARK = "{{GLOSSARY}}"
+
+
+def glossary_id(en):
+    """Row id of a glossary term: g- and the English term, lower case, ASCII letters and digits joined by '-'."""
+    slug = re.sub(r"[^a-z0-9]+", "-", en.lower().replace("'", "")).strip("-")
+    if not slug:
+        raise SystemExit(f"docs/guide/glossary.yml: no id can be made from en: {en!r}")
+    return "g-" + slug
+
+
+def glossary():
+    """The terms of docs/guide/glossary.yml, checked: en, ar and meaning set, ids unique."""
+    data = yaml.safe_load((GUIDE_DIR / "glossary.yml").read_text(encoding="utf-8")) or {}
+    terms = data.get("terms") or []
+    seen = {}
+    for i, t in enumerate(terms, 1):
+        for k in ("en", "ar", "meaning"):
+            if not isinstance(t.get(k), str) or not t[k].strip():
+                raise SystemExit(f"docs/guide/glossary.yml: term {i} needs a non-empty {k}")
+        gid = glossary_id(t["en"])
+        if gid in seen:
+            raise SystemExit(f"docs/guide/glossary.yml: {t['en']!r} and {seen[gid]!r} give the same id {gid}")
+        seen[gid] = t["en"]
+    if not terms:
+        raise SystemExit("docs/guide/glossary.yml: no terms")
+    return terms
+
+
+def glossary_html():
+    """The glossary table, as chapter 15 shows it (English | Arabic | meaning); each row has its id for links and search."""
+    rows = "".join(f'<tr id="{glossary_id(t["en"])}"><td dir="ltr" style="text-align:right">{t["en"]}</td>'
+                   f'<td class="k">{t["ar"]}</td><td>{t["meaning"]}</td></tr>' for t in glossary())
+    return ('<table class="tight glossary">\n'
+            '    <thead><tr><th style="width:27%">English</th><th style="width:25%">العربية</th><th>المعنى باختصار</th></tr></thead>\n'
+            f'    <tbody>{rows}</tbody>\n'
+            '  </table>')

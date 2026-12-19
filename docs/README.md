@@ -2,7 +2,7 @@
 
 | Folder | What it is | Published as |
 |---|---|---|
-| `guide/` | The Arabic operating guide, one Markdown file per chapter (`01-part1.md` … `17-ch15.md`) and the cover figures (`meta.yml`) | https://bahith.bassamailab.xyz/guide/, the offline HTML on each release, `llms.txt` and `llms-full.txt` |
+| `guide/` | The Arabic operating guide, one Markdown file per chapter (`01-part1.md` … `17-ch15.md`), the cover figures (`meta.yml`), the ready prompt cards (`prompts.yml`) and the glossary of chapter 15 (`glossary.yml`) | https://bahith.bassamailab.xyz/guide/, the offline HTML on each release, `llms.txt` and `llms-full.txt` |
 | `validation/` | Validation reports and design notes | As they are, inside the `.plugin` file |
 
 Edit the guide here and nowhere else. Build it with:

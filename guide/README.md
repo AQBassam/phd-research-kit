@@ -13,6 +13,7 @@ The guide is published in three forms, all built from `docs/guide/`:
 | File | Role |
 |---|---|
 | `../docs/guide/*.md`, `../docs/guide/meta.yml` | The text: chapters, parts, cover figures |
+| `../docs/guide/glossary.yml` | The glossary of chapter 15, filled in where the chapter has `{{GLOSSARY}}`; each row gets an id `g-…` and its own hit in the instant search |
 | `template.html` | The page around the text: cover, table of contents, `{{VERSION}}`, `{{DATE}}` |
 | `../tools/build_docs.py` | `docs/guide` + `template.html` → `index.html`; also `llms.txt`, `llms-full.txt` |
 | `style.css`, `render.py`, `paged.polyfill.js` | PDF booklet: `python render.py index.html out.pdf` (Playwright + Chromium; Paged.js 0.4.3, MIT) |
