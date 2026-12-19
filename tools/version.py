@@ -31,6 +31,7 @@ TARGETS = [
     ("skills/*/scripts/*.py", rf'^VERSION = "({V})"$', None),   # None: files that have it, exactly once
     ("README.md", rf"\*\*الإصدار ({V})\*\* ·", 1),
     ("site/index.html", rf"<dd>منشور، الإصدار ({V})،", 1),
+    ("site/en/index.html", rf"<dd>Published, version ({V}),", 1),
     ("guide/style.css", rf'content: "دليل تشغيل حزمة الباحث · ({V})"', 1),
 ]
 

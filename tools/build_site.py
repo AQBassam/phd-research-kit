@@ -5,6 +5,7 @@
 
 What goes in (the version comes from .claude-plugin/plugin.json, the text from docs/ and CHANGELOG.md):
     index.html, css/, assets/        the landing page, as kept in site/
+    en/                              the landing page in English (en/index.html, same sheet and assets)
     version.json                     the version and its links, for the upgrade hub and the changelog page only
     guide/                           the guide as a web page (docs/guide → guide/index.html → build_web.py --hosted)
     changelog/                       CHANGELOG.md as a page
@@ -127,7 +128,7 @@ def main():
     site.mkdir(parents=True)
 
     # 1. Landing page and deploy files as kept in the repository.
-    for name in ("index.html", "css", "assets", "deploy"):
+    for name in ("index.html", "en", "css", "assets", "deploy"):
         src = ROOT / "site" / name
         (shutil.copytree if src.is_dir() else shutil.copyfile)(src, site / name)
 

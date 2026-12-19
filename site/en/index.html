@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B3C49">
+  <meta name="description" content="PhD Research Kit (حزمة الباحث): nine free, open-source skills you add to Claude that support a master's or PhD thesis in Arabic and English.">
+  <meta property="og:title" content="PhD Research Kit for graduate students">
+  <meta property="og:description" content="Nine skills you add to Claude, from choosing a topic to the defence and publication.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bahith.bassamailab.xyz/en/">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ar_OM">
+  <meta property="og:site_name" content="BassamAI Lab">
+  <meta property="og:image" content="https://bahith.bassamailab.xyz/assets/share-card.jpg">
+  <meta property="og:image:secure_url" content="https://bahith.bassamailab.xyz/assets/share-card.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PhD Research Kit: nine free research skills you add to Claude, for master's and PhD students">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bahith.bassamailab.xyz/assets/share-card.jpg">
+  <link rel="canonical" href="https://bahith.bassamailab.xyz/en/">
+  <link rel="alternate" hreflang="ar" href="https://bahith.bassamailab.xyz/">
+  <link rel="alternate" hreflang="en" href="https://bahith.bassamailab.xyz/en/">
+  <link rel="alternate" hreflang="x-default" href="https://bahith.bassamailab.xyz/">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <title>PhD Research Kit for graduate students — BassamAI Lab</title>
+  <link rel="preload" href="../assets/fonts/tajawal-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link href="../css/style.css" rel="stylesheet">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="hero">
+    <div class="wrap">
+      <nav class="nav" aria-label="Main navigation">
+        <a class="brand" href="https://bassamailab.xyz" target="_blank" rel="noopener" translate="no"><img src="../assets/lab.svg" alt="" width="30" height="30">BassamAI Lab</a>
+        <ul>
+          <li><a href="#stages">Stages</a></li>
+          <li><a href="#limits">Testing</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="../guide/" title="The guide is in Arabic for now">Guide</a></li>
+          <li><a class="lang" href="../" hreflang="ar" lang="ar">العربية</a></li>
+        </ul>
+      </nav>
+
+      <div class="split">
+        <div class="pitch">
+          <h1>PhD Research Kit</h1>
+          <p class="lead">Nine skills you add to Claude that support your master's or PhD thesis stage by stage, from choosing a topic to the defence and publication, in Arabic and English.</p>
+          <p class="promise">It writes from your material, and never invents a reference or a number.</p>
+          <div class="actions">
+            <a class="btn" href="#install">Install the kit, free</a>
+            <a class="more" href="../guide/">Read the guide <small>(Arabic)</small></a>
+            <a class="more" href="https://github.com/AQBassam/phd-research-kit" target="_blank" rel="noopener">Source on <span translate="no">GitHub</span></a>
+          </div>
+          <dl class="about-it">
+            <div><dt>For</dt><dd>Graduate students, and those who supervise or train them</dd></div>
+            <div><dt>Status</dt><dd>Published, version 1.12.2, free under the MIT licence</dd></div>
+            <div><dt>You need</dt><dd>A Claude account that supports Plugins</dd></div>
+          </dl>
+        </div>
+
+        <nav class="route" aria-labelledby="route-h">
+          <p class="route-h" id="route-h">Your thesis in eight stages</p>
+          <div class="track">
+            <svg class="line" viewBox="0 0 160 90" aria-hidden="true" focusable="false">
+              <path class="rail" d="M140 22.5 H20 C2 22.5 2 67.5 20 67.5 H140"/>
+              <path class="run" pathLength="1" d="M140 22.5 H20 C2 22.5 2 67.5 20 67.5 H140"/>
+            </svg>
+            <ol>
+              <li><a href="#stage-1"><span class="n">1</span><span class="t">Topic</span></a></li>
+              <li><a href="#stage-2"><span class="n">2</span><span class="t">Literature review</span></a></li>
+              <li><a href="#stage-3"><span class="n">3</span><span class="t">Methodology</span></a></li>
+              <li><a href="#stage-4"><span class="n">4</span><span class="t">Data collection</span></a></li>
+              <li><a href="#stage-5"><span class="n">5</span><span class="t">Analysis</span></a></li>
+              <li><a href="#stage-6"><span class="n">6</span><span class="t">Writing</span></a></li>
+              <li><a href="#stage-7"><span class="n">7</span><span class="t">Critique and proofreading</span></a></li>
+              <li><a href="#stage-8"><span class="n">8</span><span class="t">Defence and publication</span></a></li>
+            </ol>
+          </div>
+          <p class="route-foot"><b>All along the way</b> the planning skill tells you where you are in your thesis and what your next step is.</p>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="band rules" aria-labelledby="rules-h">
+      <div class="wrap">
+        <h2 id="rules-h">Three things the kit never gives up</h2>
+        <p class="sub">These rules are written into every skill, and they come before a quick answer and before your wish for polished text.</p>
+        <ul class="nos">
+          <li>
+            <h3>No invented reference</h3>
+            <p>It never supplies a reference, a page number or a DOI of its own. Whatever it has not verified is marked “not verified”, and a missing field stays missing.</p>
+            <p class="ask"><span>If you write</span> “Give me any suitable reference and I’ll check it later”, it offers to search with you for a real source instead of making one up.</p>
+          </li>
+          <li>
+            <h3>No chapter from nothing</h3>
+            <p>It writes from your notes, results and sources, in your voice and within your university’s policy. It does not try to get past AI detectors, and it does not hide a quotation.</p>
+            <p class="ask"><span>If you write</span> “Write chapter two” with no material, it gives you the chapter’s outline, and under each heading what you need to gather yourself.</p>
+          </li>
+          <li>
+            <h3>No data with names</h3>
+            <p>It opens no data file before making sure your ethics approval covers processing it with an AI tool, and that names and identifying numbers have been removed.</p>
+            <p class="ask"><span>If you attach</span> a file without saying so, it asks you first, and offers two ways: de-identify the file and then upload it, or analyse it on your own computer and paste only the aggregated results.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band stages-band" id="stages">
+      <div class="wrap">
+        <h2>Eight stages, and a sentence to start each one</h2>
+        <p class="sub">You don’t need to learn the skills’ names. Write your request as you would say it to a colleague, or click one of the sentences in the middle column to select it, copy it, and replace what is in square brackets with your own details. Click your stage’s name, here or in the route at the top of the page, to see the skill that works there and the next stage.</p>
+        <p class="define" id="profile"><dfn>Thesis profile</dfn> a small text file named <span translate="no">thesis-profile.md</span> that the kit writes with you in the first stage, from your answers: your thesis title, field and university, your research questions and method, your deadline, and the status of each chapter. Keep it in your thesis folder and attach it to any conversation: every skill reads it, so you never explain your research again. <a href="../guide/#ch3">How do I set it up? <small>(Arabic)</small></a></p>
+        <div class="stages-wrap">
+          <table class="stages">
+            <caption class="vh">The eight stages: for each, a sentence to write to Claude, and what you get</caption>
+            <thead><tr><th scope="col">Stage</th><th scope="col">Write to Claude <small>(a sentence to start with)</small></th><th scope="col">What you get</th></tr></thead>
+            <tbody>
+            <tr id="stage-1"><th scope="row" data-n="1"><span class="lbl">Stage</span><a href="#stage-1">Thesis profile and topic</a></th><td><span class="lbl">Write to Claude</span><q>Suggest a thesis topic in [your field] with a documented gap</q></td><td><span class="lbl">What you get</span>A profile for your thesis, and suggested topics, each with the evidence for its gap.<span class="go"><span>Skill at work: <span translate="no">phd-scoping</span> · <a href="../guide/#p-phd-scoping">its card in the guide</a></span><a class="next" href="#stage-2">Next stage: Literature review</a></span></td></tr>
+            <tr id="stage-2"><th scope="row" data-n="2"><span class="lbl">Stage</span><a href="#stage-2">Literature review</a></th><td><span class="lbl">Write to Claude</span><q>I want a full review of the previous studies so I’m ready for the methodology</q></td><td><span class="lbl">What you get</span>An organised literature dossier, and a “ready” or “not ready” verdict with what you are missing.<span class="go"><span>Skill at work: <span translate="no">phd-literature</span> · <a href="../guide/#ch8">when are you ready for the methodology?</a></span><a class="next" href="#stage-3">Next stage: Methodology and ethics</a></span></td></tr>
+            <tr id="stage-3"><th scope="row" data-n="3"><span class="lbl">Stage</span><a href="#stage-3">Methodology and ethics</a></th><td><span class="lbl">Write to Claude</span><q>Help me choose the method and calculate the sample size</q></td><td><span class="lbl">What you get</span>The sample size with the steps of its calculation, and a plan for your instrument and its validity and reliability.<span class="go"><span>Skill at work: <span translate="no">phd-design</span> · <a href="../guide/#p-phd-design">its card in the guide</a></span><a class="next" href="#stage-4">Next stage: Data collection</a></span></td></tr>
+            <tr id="stage-4"><th scope="row" data-n="4"><span class="lbl">Stage</span><a href="#stage-4">Data collection</a></th><td><span class="lbl">Write to Claude</span><q>Explain the steps to de-identify an Excel file before analysis</q></td><td><span class="lbl">What you get</span>The fieldwork is yours. Remove the names on your own computer, and never upload the original file.<span class="go"><span>Skill at work: <span translate="no">phd-analysis</span> · <a href="../guide/#ch11">how do I handle participant data?</a></span><a class="next" href="#stage-5">Next stage: Analysis</a></span></td></tr>
+            <tr id="stage-5"><th scope="row" data-n="5"><span class="lbl">Stage</span><a href="#stage-5">Analysis</a></th><td><span class="lbl">Write to Claude</span><q>I’ve attached the de-identified data file; analyse it against my research questions</q></td><td><span class="lbl">What you get</span>Results in APA style, and tables in a Word file when the file tool is available.<span class="go"><span>Skill at work: <span translate="no">phd-analysis</span> · <a href="../guide/#p-phd-analysis">its card in the guide</a></span><a class="next" href="#stage-6">Next stage: Writing</a></span></td></tr>
+            <tr id="stage-6"><th scope="row" data-n="6"><span class="lbl">Stage</span><a href="#stage-6">Writing</a></th><td><span class="lbl">Write to Claude</span><q>Draft this section from my notes</q></td><td><span class="lbl">What you get</span>Text built on your material, within your university’s policy, with a reminder to disclose.<span class="go"><span>Skills at work: <span translate="no">phd-writing</span>, and <span translate="no">phd-language</span> for proofreading · <a href="../guide/#p-phd-writing">its card in the guide</a></span><a class="next" href="#stage-7">Next stage: Critique and proofreading</a></span></td></tr>
+            <tr id="stage-7"><th scope="row" data-n="7"><span class="lbl">Stage</span><a href="#stage-7">Critique and proofreading</a></th><td><span class="lbl">Write to Claude</span><q>Critique chapter two as a reviewer</q></td><td><span class="lbl">What you get</span>Comments in order of priority, a pre-submission check, and proofreading.<span class="go"><span>Skills at work: <span translate="no">phd-review</span>, and <span translate="no">phd-language</span> for proofreading · <a href="../guide/#p-phd-review">its card in the guide</a></span><a class="next" href="#stage-8">Next stage: Defence and publication</a></span></td></tr>
+            <tr id="stage-8"><th scope="row" data-n="8"><span class="lbl">Stage</span><a href="#stage-8">Defence and publication</a></th><td><span class="lbl">Write to Claude</span><q>Prepare me for my defence</q></td><td><span class="lbl">What you get</span>Likely questions, a mock defence, and an assessment of suitable journals.<span class="go"><span>Skill at work: <span translate="no">phd-dissemination</span> · <a href="../guide/#p-phd-dissemination">its card in the guide</a></span><a class="next" href="#where">The last stage. And at any time: “Where am I in my thesis?”</a></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band where" id="where">
+      <div class="wrap split">
+        <div>
+          <h2>Not sure where you are in your thesis?</h2>
+          <p class="sub">Attach your <a href="#profile">thesis profile</a> and ask: “Where am I in my thesis?”. It works out your stage and what it still lacks, then gives you one sentence for the next step. If your files are not enough, it asks you rather than guess. This is the planning skill, the ninth, and it works through every stage.</p>
+        </div>
+        <figure class="sample">
+          <figcaption>An example of what you see</figcaption>
+          <b>Stage 5 of 8: Analysis</b>
+          <ul class="chapters" aria-label="Status of the chapters"><li>Introduction <span>in progress</span></li><li>Literature <span>done</span></li><li>Methodology <span>done</span></li><li class="now">Results <span>not started</span></li><li>Discussion <span>not started</span></li></ul>
+          <p>What this stage lacks: the results chapter is not done.</p>
+          <p>Next step: copy to Claude “Analyse the data against the research questions”.</p>
+          <p class="note">A suggestion from your files, not a verdict; you and your supervisor decide.</p>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band" id="limits">
+      <div class="wrap split">
+        <div>
+          <h2>What was tested, and what wasn’t?</h2>
+          <p class="sub">The scientific decision stays with you and your supervisor. The kit suggests, calculates and reviews; it does not decide for you.</p>
+        </div>
+        <dl class="measured">
+          <div><dt>With students</dt><dd>The kit has not yet been tried with real students. Check every result yourself and with your supervisor.</dd></div>
+          <div><dt>203 of 216</dt><dd>test requests reached the right skill (94.0%) with the 1.8.0 descriptions, against 194 (89.8%) in version 1.7.0. Proofreading requests were the weakest, and when their description was improved they rose from 7 to 16 of 24 runs in a direct comparison, with no drop elsewhere. To load that skill on purpose, start your request with “Use the proofreading skill”. Measured on the Sonnet model only, with requests written by the kit’s team and no attachments.</dd></div>
+          <div><dt>566</dt><dd>automated tests for the small programs inside the kit that calculate and check.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="band install" id="install">
+      <div class="wrap">
+        <h2>How do I install the kit?</h2>
+        <p class="sub">Choose the way that fits the app you use. The first needs no technical experience, and four steps are enough.</p>
+
+        <details class="path" open>
+          <summary>I use Claude in the browser or the desktop app <small>First time? Start here</small></summary>
+          <ol class="steps">
+            <li><figure><img src="../assets/install/step-1-download.svg" alt="Drawing: an arrow downloads the kit’s file to your computer" width="320" height="200" loading="lazy"></figure><b>Download the kit’s file</b><span><a class="btn" href="https://github.com/AQBassam/phd-research-kit/releases/latest/download/phd-research-kit-latest.plugin">Download the kit’s file</a><span class="file">It is saved in your Downloads folder as <span translate="no">phd-research-kit-latest.plugin</span>, and it is always the latest version.</span></span></li>
+            <li><figure><img src="../assets/install/step-2-attach.svg" alt="Drawing: the file attached in the message box" width="320" height="200" loading="lazy"></figure><b>Attach it in a conversation with Claude</b><span>Open Claude in the browser or the desktop app, start a new conversation, and attach the file as you would any picture or document: with the attachment button in the message box, or by dragging the file onto it.</span></li>
+            <li><figure><img src="../assets/install/step-3-add.svg" alt="Drawing: the kit’s card and its add button" width="320" height="200" loading="lazy"></figure><b>Press the add button</b><span>The file shows a card with the kit’s name and a button to add it; press it. If no card appears, add the file from Settings, in the Plugins section.</span></li>
+            <li><figure><img src="../assets/install/step-4-test.svg" alt="Drawing: a request in a new conversation, with the skill’s name above the reply" width="320" height="200" loading="lazy"></figure><b>Try it in a new conversation</b><span>Write: “Help me set up my thesis profile”. If Claude asks for your thesis title and field, the kit is working. You may also see the skill’s name, <span translate="no">phd-scoping</span>, above its reply.</span></li>
+          </ol>
+          <p class="note">The drawings are simplified illustrations, not screenshots of the app; button names and places may differ between the browser and the desktop app, and from one version to the next. If you cannot find the option to add a plugin at all, it may not be available on your plan or app, or your university or organisation may have turned it off if your account belongs to it.</p>
+          <p class="note">When a new version comes out: download the file from the same button and add it again. The steps and the latest version are in <a href="../guide/#update">“Update your kit” in the guide <small>(Arabic)</small></a>.</p>
+        </details>
+
+        <details class="path">
+          <summary>I use <span translate="no">Claude Code</span> <small>Two commands to install, then automatic updates</small></summary>
+          <p class="market">Type these two commands in <span translate="no">Claude Code</span>, one per line:</p>
+          <pre class="cmd" translate="no">/plugin marketplace add AQBassam/phd-research-kit
+/plugin install phd-research-kit@bahith</pre>
+          <p class="market">To receive new versions automatically, turn on auto-update once: type <span class="cmdline" translate="no">/plugin</span>, then the Marketplaces tab, then <span translate="no">bahith</span>, then auto-update. Or update by hand from the terminal with two commands, then start a new session:</p>
+          <pre class="cmd" translate="no">claude plugin marketplace update bahith
+claude plugin update phd-research-kit@bahith</pre>
+        </details>
+
+        <details class="path">
+          <summary>I use <span translate="no">Cowork</span> <small>Add the marketplace once from Settings</small></summary>
+          <ol class="plain">
+            <li>Open Plugins and choose Add marketplace.</li>
+            <li>Type <span class="cmdline" translate="no">AQBassam/phd-research-kit</span>, then install the kit from the marketplace.</li>
+            <li>With each new version, press Update.</li>
+          </ol>
+        </details>
+
+        <p class="downloads">Didn’t work? The fixes are in the chapter <a href="../guide/#ch5">“If you get stuck”</a>, and the details in <a href="../guide/#ch2">chapter two of the guide</a>. The guide is in Arabic for now: <a href="../guide/">a page on this site</a> you can save as PDF with its print button, or <a href="https://github.com/AQBassam/phd-research-kit/releases/latest/download/researcher-kit-guide-latest.html">an HTML copy that works offline</a>. What changed in each version is in the <a href="../changelog/">changelog</a>, and every file is on the <a href="https://github.com/AQBassam/phd-research-kit/releases/latest" target="_blank" rel="noopener">latest release page</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Prepared by Bassam Abu Qusaidah (بسام بن عبدالله أبو قصيدة) · <a href="https://bassamailab.xyz" target="_blank" rel="noopener">bassamailab.xyz</a></span>
+      <span><a href="../changelog/">Changelog</a> · <a href="../llms.txt">llms.txt</a> · <a href="../" hreflang="ar" lang="ar">العربية</a></span>
+      <a href="#main">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>

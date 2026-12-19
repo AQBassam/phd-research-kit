@@ -28,7 +28,7 @@ dd { margin: 0; }
 .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 20px; padding-block: 18px; margin-bottom: clamp(24px, 5vw, 56px); }
 .brand { min-height: 44px; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; direction: ltr; }
 .brand img { width: 30px; height: 30px; outline: 1px solid rgb(255 255 255 / .3); border-radius: 7px; }
-.nav ul { display: flex; gap: clamp(16px, 3vw, 32px); list-style: none; margin: 0; padding: 0; font-size: .92rem; font-weight: 500; }
+.nav ul { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 3vw, 32px); list-style: none; margin: 0; padding: 0; font-size: .92rem; font-weight: 500; }
 .nav ul a { display: inline-block; min-height: 44px; padding-block: 8px; text-decoration: none; }
 .nav ul a:hover { text-decoration: underline; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
@@ -216,3 +216,17 @@ body:has(#stage-7:target) .track a[href="#stage-7"] .n, body:has(#stage-8:target
   .track .run, .track .n, .track li:nth-child(8) .n { animation: none; }
   .track li:nth-child(8) .n { background: var(--amber); border-color: var(--amber); color: var(--teal-deep); }
 }
+
+/* The English page (/en/, dir="ltr") shares this sheet. Logical properties mirror most of it by themselves; these
+   rules mirror what is drawn: the route's line runs left to right, the fade of the ruled lines, the arrow of the next
+   stage, and the rounded corner of the definition. The language link sits apart from the section links. */
+.nav .lang { font-weight: 800; }
+[dir="ltr"] .track .line { transform: scaleX(-1); }
+[dir="ltr"] .hero::before { -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 75%); mask-image: linear-gradient(to right, #000 0%, transparent 75%); }
+[dir="ltr"] .stages .go .next::after { content: " \2192"; }
+[dir="ltr"] .define { border-radius: 10px 0 0 10px; }
+[dir="ltr"] .skip { right: auto; left: 16px; }
+/* "PhD Research Kit" is three words, longer than «حزمة الباحث»: on a phone it may wrap rather than run off the screen */
+[dir="ltr"] .pitch h1 { white-space: normal; font-size: clamp(2.6rem, 9vw, 5.6rem); }
+[dir="ltr"] .nav small, [dir="ltr"] .actions small, [dir="ltr"] .define small, [dir="ltr"] .note small, [dir="ltr"] .downloads small { font-weight: 500; opacity: .8; }
+
