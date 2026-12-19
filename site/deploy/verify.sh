@@ -6,7 +6,7 @@ set -uo pipefail
 BASE="${1:-https://bahith.bassamailab.xyz}"
 H=(); [ -n "${2:-}" ] && H=(-H "Host: $2")
 failn=0
-for u in / /css/style.css /css/changelog.css /version.json /guide/ /guide/guide.css /guide/guide.js /guide/fonts/tajawal-arabic-400-normal.woff2 /changelog/ /llms.txt /llms-full.txt /assets/favicon.svg /assets/fonts/tajawal-arabic-400-normal.woff2 /assets/lab.svg /assets/share-card.jpg /assets/bahith-preview.webp /assets/bahith-preview-800.webp; do
+for u in / /en/ /css/style.css /css/changelog.css /version.json /guide/ /guide/guide.css /guide/guide.js /guide/fonts/tajawal-arabic-400-normal.woff2 /changelog/ /llms.txt /llms-full.txt /assets/favicon.svg /assets/fonts/tajawal-arabic-400-normal.woff2 /assets/lab.svg /assets/share-card.jpg /assets/bahith-preview.webp /assets/bahith-preview-800.webp; do
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "${H[@]}" "$BASE$u")
   echo "$code  $u"; [ "$code" = 200 ] || failn=$((failn+1))
 done

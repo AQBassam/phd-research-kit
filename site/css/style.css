@@ -28,7 +28,7 @@ dd { margin: 0; }
 .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 20px; padding-block: 18px; margin-bottom: clamp(24px, 5vw, 56px); }
 .brand { min-height: 44px; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; direction: ltr; }
 .brand img { width: 30px; height: 30px; outline: 1px solid rgb(255 255 255 / .3); border-radius: 7px; }
-.nav ul { display: flex; gap: clamp(16px, 3vw, 32px); list-style: none; margin: 0; padding: 0; font-size: .92rem; font-weight: 500; }
+.nav ul { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 3vw, 32px); list-style: none; margin: 0; padding: 0; font-size: .92rem; font-weight: 500; }
 .nav ul a { display: inline-block; min-height: 44px; padding-block: 8px; text-decoration: none; }
 .nav ul a:hover { text-decoration: underline; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
@@ -159,6 +159,22 @@ a[target="_blank"]:not(.btn)::after { content: "\2197"; display: inline-block; m
 .stages tbody tr { scroll-margin-top: 24px; }
 .stages tbody tr:target th::before { background: var(--amber); color: var(--teal-deep); }
 .stages tbody tr:target td, .stages tbody tr:target th { background: var(--teal-50); }
+/* The navigator, with no script (the page's policy is script-src 'none'): a stage's name, here or in the hero route,
+   opens its row with :target, which shows the skill that works there, a link into the guide and the next stage. */
+.stages tbody th a { color: inherit; text-decoration: none; }
+.stages tbody th a:hover, .stages tbody th a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.stages .go { display: none; }
+.stages tbody tr:target .go { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--teal-100); font-size: .9rem; color: var(--ink); }
+.stages .go a { color: var(--teal-dark); font-weight: 700; }
+.stages .go .next { margin-inline-start: auto; text-decoration: none; }
+.stages .go .next::after { content: " ←"; }
+.stages .go .next:hover, .stages .go .next:focus-visible { text-decoration: underline; }
+/* the hero route marks the open stage too */
+body:has(#stage-1:target) .track a[href="#stage-1"] .n, body:has(#stage-2:target) .track a[href="#stage-2"] .n,
+body:has(#stage-3:target) .track a[href="#stage-3"] .n, body:has(#stage-4:target) .track a[href="#stage-4"] .n,
+body:has(#stage-5:target) .track a[href="#stage-5"] .n, body:has(#stage-6:target) .track a[href="#stage-6"] .n,
+body:has(#stage-7:target) .track a[href="#stage-7"] .n, body:has(#stage-8:target) .track a[href="#stage-8"] .n {
+  background: var(--amber); border-color: var(--amber); color: var(--teal-deep); }
 
 /* The three rules, right after the hero: each opens with its «لا», set large, because the refusals are what sets the
    kit apart. Under each, what happens if you ask for the thing it refuses. */
@@ -200,3 +216,17 @@ a[target="_blank"]:not(.btn)::after { content: "\2197"; display: inline-block; m
   .track .run, .track .n, .track li:nth-child(8) .n { animation: none; }
   .track li:nth-child(8) .n { background: var(--amber); border-color: var(--amber); color: var(--teal-deep); }
 }
+
+/* The English page (/en/, dir="ltr") shares this sheet. Logical properties mirror most of it by themselves; these
+   rules mirror what is drawn: the route's line runs left to right, the fade of the ruled lines, the arrow of the next
+   stage, and the rounded corner of the definition. The language link sits apart from the section links. */
+.nav .lang { font-weight: 800; }
+[dir="ltr"] .track .line { transform: scaleX(-1); }
+[dir="ltr"] .hero::before { -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 75%); mask-image: linear-gradient(to right, #000 0%, transparent 75%); }
+[dir="ltr"] .stages .go .next::after { content: " \2192"; }
+[dir="ltr"] .define { border-radius: 10px 0 0 10px; }
+[dir="ltr"] .skip { right: auto; left: 16px; }
+/* "PhD Research Kit" is three words, longer than «حزمة الباحث»: on a phone it may wrap rather than run off the screen */
+[dir="ltr"] .pitch h1 { white-space: normal; font-size: clamp(2.6rem, 9vw, 5.6rem); }
+[dir="ltr"] .nav small, [dir="ltr"] .actions small, [dir="ltr"] .define small, [dir="ltr"] .note small, [dir="ltr"] .downloads small { font-weight: 500; opacity: .8; }
+
