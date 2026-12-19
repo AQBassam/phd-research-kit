@@ -32,11 +32,11 @@ def _fmt(font, sz, line, rule="auto"):
 
 
 def _p(text, style=None, font="Simplified Arabic", sz=28, bold=False, color=None, line=360, rule="auto", sect=None,
-       toc=False, theme_run=False, raw_after=""):
+       toc=False, theme_run=False, raw_after="", pbb=False):
     """A paragraph. font=None → no direct formatting at all (the style decides), as in a file saved by Word."""
     ppr = f'<w:pStyle w:val="{style}"/>' if style else ""
     p2, rpr = _fmt(font, sz, line, rule) if font else ("", "")
-    ppr += p2 + (sect or "")
+    ppr += ("<w:pageBreakBefore/>" if pbb else "") + p2 + (sect or "")
     if theme_run:
         rpr += '<w:rFonts w:cstheme="minorBidi"/>' if not rpr else ""
     if bold:
@@ -78,7 +78,7 @@ def build(path, *, lang="ar", front=None, chapters=None, abstract_ar=None, abstr
           mid_body=(), textbox=0, logo=False, strict=False, subheads=False, nosect=False, nopgsz=False, gutter=0,
           gutter_top=False, units_top=None, numpages_only=False, captions=True, abstract_both_front=True,
           fmts=("front", "main"), after_refs=(), refs_title=None, split_heading=False, toc_end_in_heading=False,
-          tables_after_heading=False, last_body=(), refs_each=False):
+          tables_after_heading=False, last_body=(), refs_each=False, breaks=None):
     ar = lang == "ar"
     font = font or ("Simplified Arabic" if ar else "Times New Roman")
     size = size or (28 if ar else 24)
@@ -137,6 +137,8 @@ def build(path, *, lang="ar", front=None, chapters=None, abstract_ar=None, abstr
         body.insert(0, f"<w:p>{LOGO}</w:p>")
     first = True
     for c in chapters:
+        if breaks == "br":
+            body.append('<w:p><w:r><w:br w:type="page"/></w:r></w:p>')
         if split_heading and c.startswith("الفصل") and ":" in c:
             head, title = c.split(":", 1)
             H(head.strip())
@@ -144,7 +146,7 @@ def build(path, *, lang="ar", front=None, chapters=None, abstract_ar=None, abstr
         elif toc_end_in_heading and first:
             body.append(_p(c, "Heading1", raw_after='<w:r><w:fldChar w:fldCharType="end"/></w:r>', **hk))
         else:
-            H(c)
+            H(c, **({"pbb": True} if breaks == "pbb" else {}))
         if first and subheads:
             body.append(_p("منهجية الدراسة", "Heading2", **hk))
             body.append(_p("نتائج الدراسات الاستطلاعية", "Heading2", **hk))

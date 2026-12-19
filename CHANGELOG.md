@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.12.0 — 2026-12-19
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+**University profiles can state more kinds of rule (`thesis_format.py`).** A reading of 20 thesis guides from Gulf,
+Jordanian, Egyptian, British, American, Swiss, Belgian, Dutch and German universities showed rules the 1.11 profile
+could not hold. The profile format now has, all optional (a row appears in the report only when the profile sets it):
+
+- **`page.size`**: `A4`, `A5`, `B5`, `Letter`, or `{"width_cm": 16, "height_cm": 24}` (was A4 only).
+- **`max_words`** by degree, beside `min_words`, with `word_count_note` for what the university counts. One word-count
+  row now checks both bounds. The script reads the body only (no footnotes or text boxes), so a ceiling is marked
+  REVIEW when the count ran to the end of the file.
+- **`abstract_limits`**: minimum and maximum words per abstract (`abstract_ar`, `abstract_en` or `default`).
+- **`chapter_new_page`**: each chapter must start on a new page (page-break-before on the heading or its style, a manual
+  page break, or a next-page section break before it).
+- `_template.json` lists the new fields. No university profile was added in this release: each needs its own
+  verification against that university's published guide.
+- 40 regression cases (`format: 1.12.0 …`); a bad value in any new field is a clear `ERROR` (exit 2): wrong types,
+  negative numbers, `max_words` below `min_words`, an abstract minimum above its maximum, unknown `abstract_limits`
+  keys, a non-boolean `chapter_new_page`, text where a number is expected.
+- Found by the independent validation (BD-M1…M7) and fixed with a case each: a page break counts only when it comes
+  before the chapter's text or after the previous paragraph's text, and not inside a deleted tracked change; direct
+  `pageBreakBefore` beats the style; a section break counts by the type of the section that begins; abstracts under
+  20 words are still held to their length limits; `_template.json` no longer pre-sets A4 (a blank template is all
+  NOT CHECKED). `B5` means ISO B5 (176×250 mm), not Word's JIS B5.
+- Round 2 (BE-M1, m1, m4, m5, m6): each abstract bound falls back to `default` on its own (the template shape works);
+  a page break followed by a blank continuous-section paragraph still counts; abstract words are counted the same in
+  both rows (punctuation- and tatweel-only tokens are not words); an abstract under 20 words says it is short instead of
+  "not extracted"; zero and negative limits, unknown degree keys, unknown `page.size` keys and non-object limits are errors.
+
 ## 1.11.1 — 2026-12-19
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz

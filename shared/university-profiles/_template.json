@@ -6,19 +6,71 @@
   "verified_with_university": false,
   "apa_edition": null,
   "similarity_max_percent": null,
-  "min_words": {"masters": null, "phd": null},
-  "page": {
-    "size": "A4",
-    "margins_cm": {"top": null, "bottom": null, "outer": null, "binding": null},
-    "binding_side": {"ar": "right", "en": "left"}
+  "min_words": {
+    "masters": null,
+    "phd": null
   },
-  "fonts": {"ar": {"name": null, "body_pt": null}, "en": {"name": null, "body_pt": null}},
-  "line_spacing": {"ar": null, "en": null},
+  "max_words": {
+    "masters": null,
+    "phd": null
+  },
+  "word_count_note": null,
+  "page": {
+    "size": null,
+    "margins_cm": {
+      "top": null,
+      "bottom": null,
+      "outer": null,
+      "binding": null
+    },
+    "binding_side": {
+      "ar": "right",
+      "en": "left"
+    },
+    "_size_note": "اتركه null أو اكتب \"A4\" أو \"A5\" أو \"B5\" (ISO ‏176×250 مم، وليس B5 اليابانية في Word) أو \"Letter\"، أو مقاساً مخصصاً: {\"width_cm\": 16, \"height_cm\": 24}"
+  },
+  "fonts": {
+    "ar": {
+      "name": null,
+      "body_pt": null
+    },
+    "en": {
+      "name": null,
+      "body_pt": null
+    }
+  },
+  "line_spacing": {
+    "ar": null,
+    "en": null
+  },
   "text_color": null,
-  "page_numbering": {"ar": null, "en": null},
+  "page_numbering": {
+    "ar": null,
+    "en": null
+  },
   "front_matter": [],
   "chapters": [],
   "chapter_order": [],
-  "references_patterns": ["^(ال)?(قائمه )?(ال)?(مصادر|مراجع)( (و)?(ال)?(مصادر|مراجع))?$", "^(list of )?references$", "^bibliography$"],
-  "_how_to_use": "أي حقل قيمته null أو قائمته فارغة يُسجَّل في التقرير «لم يُفحص: الملف لا يحدده» ولا يُخمَّن. انسخ بنية front_matter وchapters من squ.json. الأنماط (patterns) تُكتب كتعبيرات نمطية (regex) على النص بعد تطبيعه: بلا همزات ولا تشكيل ولا تاء مربوطة (ة→ه، أ/إ/آ→ا، ى→ي)، وبأحرف إنجليزية صغيرة؛ وتُستعمل كما هي دون تحويل."
+  "references_patterns": [
+    "^(ال)?(قائمه )?(ال)?(مصادر|مراجع)( (و)?(ال)?(مصادر|مراجع))?$",
+    "^(list of )?references$",
+    "^bibliography$"
+  ],
+  "_how_to_use": "أي حقل قيمته null أو قائمته فارغة يُسجَّل في التقرير «لم يُفحص: الملف لا يحدده» ولا يُخمَّن. انسخ بنية front_matter وchapters من squ.json. الأنماط (patterns) تُكتب كتعبيرات نمطية (regex) على النص بعد تطبيعه: بلا همزات ولا تشكيل ولا تاء مربوطة (ة→ه، أ/إ/آ→ا، ى→ي)، وبأحرف إنجليزية صغيرة؛ وتُستعمل كما هي دون تحويل.",
+  "abstract_limits": {
+    "abstract_ar": {
+      "min_words": null,
+      "max_words": null
+    },
+    "abstract_en": {
+      "min_words": null,
+      "max_words": null
+    },
+    "default": {
+      "min_words": null,
+      "max_words": null
+    }
+  },
+  "chapter_new_page": null,
+  "_optional_rules": "الحقول max_words وabstract_limits وchapter_new_page وword_count_note اختيارية: لا يظهر لها صف في التقرير إلا إذا حددها الملف. word_count_note سطر يكتبه الملف بصياغتك ليذكّر الطالب بما تحسبه الجامعة في العدّ (الحواشي والملاحق وغيرها) ولا يغيّر العدّ نفسه."
 }
