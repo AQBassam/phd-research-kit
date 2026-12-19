@@ -55,6 +55,12 @@ async def main():
         await pc.screenshot(path=str(OUT / "site-desktop.png"), full_page=True)
         heads = await pc.evaluate("[...document.querySelectorAll('table.stages thead th')].map(t => t.offsetHeight > 0 && t.innerText.trim())")
         broken = await pc.evaluate("[...document.images].filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.src)")
+        # the navigator (no script): opening a stage shows its line (skill, guide link, next stage) in that row only
+        await pc.goto(home + "#stage-3"); await pc.wait_for_timeout(300)
+        nav = await pc.evaluate("[...document.querySelectorAll('table.stages .go')].filter(g => g.offsetHeight > 0).map(g => g.closest('tr').id)")
+        await pc.locator("#stages").screenshot(path=str(OUT / "site-navigator.png"))
+        await pc.click("#stage-3 .go .next"); await pc.wait_for_timeout(300)
+        nav_next = await pc.evaluate("[location.hash, [...document.querySelectorAll('table.stages .go')].filter(g => g.offsetHeight > 0).map(g => g.closest('tr').id)]")
         await pc.click("#install details.path:nth-of-type(2) summary"); await pc.wait_for_timeout(200)
         await pc.locator("#install").screenshot(path=str(OUT / "site-install.png"))
         # the guide: the way back to the landing page
@@ -77,11 +83,13 @@ async def main():
     print("broken images:", broken, "| phone sideways overflow px:", ow, "| phone cell labels shown:", labels)
     print("phone stage cells narrower than the table:", narrow)
     print("guide home link went to:", back)
+    print("navigator: open line at #stage-3:", nav, "| after «المرحلة التالية»:", nav_next)
     print("errors:", errs, "| outside requests:", reqs)
     assert len(heads) == 3 and all(heads), heads
     assert not broken and ow <= 0 and labels == 24, (broken, ow, labels)
     assert not narrow, narrow
     assert back in (BASE, BASE + "index.html"), back
+    assert nav == ["stage-3"] and nav_next == ["#stage-4", ["stage-4"]], (nav, nav_next)
     assert not errs and not reqs, (errs, reqs)
 
 

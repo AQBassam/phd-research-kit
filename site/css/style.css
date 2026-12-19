@@ -159,6 +159,22 @@ a[target="_blank"]:not(.btn)::after { content: "\2197"; display: inline-block; m
 .stages tbody tr { scroll-margin-top: 24px; }
 .stages tbody tr:target th::before { background: var(--amber); color: var(--teal-deep); }
 .stages tbody tr:target td, .stages tbody tr:target th { background: var(--teal-50); }
+/* The navigator, with no script (the page's policy is script-src 'none'): a stage's name, here or in the hero route,
+   opens its row with :target, which shows the skill that works there, a link into the guide and the next stage. */
+.stages tbody th a { color: inherit; text-decoration: none; }
+.stages tbody th a:hover, .stages tbody th a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.stages .go { display: none; }
+.stages tbody tr:target .go { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--teal-100); font-size: .9rem; color: var(--ink); }
+.stages .go a { color: var(--teal-dark); font-weight: 700; }
+.stages .go .next { margin-inline-start: auto; text-decoration: none; }
+.stages .go .next::after { content: " ←"; }
+.stages .go .next:hover, .stages .go .next:focus-visible { text-decoration: underline; }
+/* the hero route marks the open stage too */
+body:has(#stage-1:target) .track a[href="#stage-1"] .n, body:has(#stage-2:target) .track a[href="#stage-2"] .n,
+body:has(#stage-3:target) .track a[href="#stage-3"] .n, body:has(#stage-4:target) .track a[href="#stage-4"] .n,
+body:has(#stage-5:target) .track a[href="#stage-5"] .n, body:has(#stage-6:target) .track a[href="#stage-6"] .n,
+body:has(#stage-7:target) .track a[href="#stage-7"] .n, body:has(#stage-8:target) .track a[href="#stage-8"] .n {
+  background: var(--amber); border-color: var(--amber); color: var(--teal-deep); }
 
 /* The three rules, right after the hero: each opens with its «لا», set large, because the refusals are what sets the
    kit apart. Under each, what happens if you ask for the thing it refuses. */
