@@ -39,8 +39,12 @@ async def main():
         await pg.click("#p-phd-language .pcopy"); await pg.wait_for_timeout(200)
         copied = await pg.inner_text("#p-phd-language .pcopy")
         first_copy = await pg.evaluate("(document.querySelector('pre .copy') || {}).textContent")
-        await pg.click('.toc a[href="#ch8"]'); await pg.wait_for_timeout(900)
-        lang = await pg.evaluate("[document.getElementById('langLink').getAttribute('hreflang'), document.getElementById('langLink').href]")
+        # the contents link scrolls smoothly; once it has arrived, a click on the language link (held here, since the
+        # page is offline) must carry chapter 8
+        await pg.click('.toc a[href="#ch8"]'); await pg.wait_for_timeout(1800)
+        lang = await pg.evaluate("""(() => { const a = document.getElementById('langLink');
+            a.addEventListener('click', e => e.preventDefault(), { once: true }); a.click();
+            return [a.getAttribute('hreflang'), a.href]; })()""")
         await pg.evaluate("window.__printed = 0; window.print = () => { window.__printed++ }; null")
         await pg.click("#printBtn"); printed = await pg.evaluate("window.__printed")
         await pg.emulate_media(media="print")
