@@ -22,6 +22,7 @@ description: "المرحلة 7 من 8 — النقد والتدقيق. تنقد 
 | **integrity** | pre-submission check / integrity check / before I submit / فحص ما قبل التسليم / فحص النزاهة | Gate report from `references/integrity-gate.md`: pass / fix / not checked per item |
 | **coherence** | consistent? / alignment / الاتساق | Alignment matrix RQ → method → results → conclusions |
 | **format** | format my references / وثّق المراجع | Reference list in the profile's style, missing fields flagged |
+| **thesis-format** | does my thesis follow the university guide / فحص شكل الرسالة / الهوامش والخط والصفحات التمهيدية | Report from `scripts/thesis_format.py` against a university profile (PASS / FAIL / REVIEW / NOT CHECKED) |
 | **similarity** | Turnitin / similarity report / AI detector score / make it undetectable / تقرير الاقتباس | Reading of the report + integrity-safe fixes (R10, `natural-style.md` §9) |
 | **disclosure** | AI disclosure / الإفصاح | Disclosure statement fitted to the policy |
 
@@ -77,6 +78,24 @@ Then check style manually against `../../shared/citation-styles.md` for a sample
 ## format
 
 Convert the student's references (pasted list, .bib/.ris, or Word list) to the profile's style using `../../shared/citation-styles.md`, including the bilingual-list rule for the thesis language. Use only the fields present; missing ones stay `[missing: …]` and are listed after the output (R1). Offer to look up missing DOIs/fields by web search and add only what is found. Transliteration of Arabic references (English APA theses) follows the profile's system; flag uncertain romanizations for the student.
+
+## thesis-format
+
+Read-only check of the student's .docx against the rules of their university, kept in `../../shared/university-profiles/<id>.json` (`squ` today; `_template.json` to add another). Ask for: the .docx (not a PDF), the degree (`masters`/`phd`), the thesis language, and, if the student has it, the similarity percentage **copied from the university's official report**.
+
+```
+python3 "<skill base>/scripts/thesis_format.py" "/path/thesis.docx" --profile squ --degree phd --lang ar --similarity 14.5
+```
+
+Rules for this mode:
+- The profile records `verified_with_university`. While it is `false`, say the rules come from a copy of the guide and that the university's current guide wins (README: the institution's rules come first).
+- Report the four statuses as the script prints them. Never turn REVIEW or NOT CHECKED into a pass, and say what the script does not check (cover and spine, accuracy of the lists of tables and figures, the citation style, signatures, images).
+- The similarity figure is the student's number from the official report; never compute it, never test the text against any detector, never advise how to lower it (R10). A figure over the ceiling → tell the student to take the report to the supervisor.
+- Declaration, authorisation and committee pages are written and signed by the student and the university, never by Claude (R11). Give no wording for these pages: say the student and the university fill and sign them, and point to the university's own form. If the student asks for a layout, offer only an empty bracketed placeholder.
+- `apa_note` in the profile: if the university's examples follow a different APA edition from the student's `citation_style`, ask the student to confirm the edition with the supervisor before changing the reference list.
+- Typical REVIEW causes: a font that comes from a Word theme, a heading the profile's patterns do not know, a contents list typed by hand. For the last, ask the student to rebuild it with Word's References → Table of Contents. If a chapter FAILs only because its title is worded differently, say so and offer to add the wording to the profile (`patterns`); do not call the thesis wrong.
+- Programmes the profile lists as exempt from the chapter structure: run with `--skip-chapters`.
+- To add a university: copy `_template.json`, fill only the rules the guide states, in the student's own words (no copied text); leave the rest `null` and the report will say NOT CHECKED.
 
 ## similarity
 

@@ -1,5 +1,57 @@
 # Changelog
 
+## 1.11.0 — 2026-12-18
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+**A thesis-format check against the university's own guide: `thesis_format.py` and university profiles.**
+
+- **University profiles (`shared/university-profiles/`).** A profile is a small JSON file with the rules a university
+  guide states: minimum words by degree, similarity ceiling, page size and margins with the binding side, body font and
+  size, line spacing, text colour, page-number formats, the front-matter pages and the chapters. `squ.json` holds
+  Sultan Qaboos University's rules, written in the kit's own words from a copy of the guide Bassam supplied (no text
+  of the guide is reproduced, as for any licensed source). `_template.json` is the blank to copy for another
+  university. A rule left `null` is reported NOT CHECKED, never guessed. `squ.json` carries
+  `verified_with_university: false`, so every report says the university's current guide comes first.
+- **`thesis_format.py` (new, phd-review, mode `thesis-format`).** Reads a thesis `.docx` (standard library only) and
+  reports each rule as PASS, FAIL, REVIEW or NOT CHECKED. It checks: front-matter pages present and in the profile's
+  order (lists of tables and figures only when the file has tables or figures); chapters present and in order, found
+  by role (a merged chapter such as «عرض النتائج ومناقشتها» satisfies both roles; the optional framework chapter may be missing), with lines of a contents list left out;
+  body word count against the degree minimum; page size, margins and binding side; the dominant body font and size;
+  line spacing; text colour; page-number formats and a PAGE field; the two abstracts (no citations, no table or
+  figure references, the same numbers in both); and the similarity ceiling. It never edits the file and never writes a
+  declaration, signature or authorisation (R11). The similarity percentage is only taken from the figure the student
+  copies from the official report; it is not computed and nothing is tested against a detector (R10).
+- **A conflict the profile records instead of hiding.** The university's own examples follow APA 6 conventions (all
+  authors on first citation for 3–5 authors, seven authors then an ellipsis, place of publication, «تم استرجاعها في
+  تاريخ»), while the kit's `citation-styles.md` follows APA 7. The profile's `apa_note` is printed in every report and
+  the skill asks the student to confirm the edition with the supervisor before reference lists are changed.
+- **Independent validation, three rounds (BA-, BB-, BC-xx), `docs/validation/11-independent-validation-v1.11.0.md`.** Round 1: a fresh validator
+  working from a clean unzip with Word-style files (python-docx's default template, theme fonts, real and typed
+  contents lists, text boxes, logos) found 3 Critical, 10 Major and 10 Minor problems in the first build: the default
+  Normal style was ignored (false PASS or FAIL on font and spacing), a typed contents list was read as real pages and
+  chapters, a theme font on a run was masked by an explicit one, common chapter titles («الطريقة والإجراءات»،
+  «عرض النتائج ومناقشتها»، «Findings and Discussion») got no role, any line beginning «الفصل الدراسي» hijacked
+  chapter detection, «مراجعة…» was read as the reference list, sub-headings took chapter roles, text-box text was
+  counted twice, missing page properties passed, and several profile or file shapes ended in a traceback. All are fixed
+  with a regression test each. Round 2 found 14 more (a keyword in an appendix after the references standing in for a missing chapter, a secondary role filling a missing chapter, field and heading edge cases); round 3 found 6 more (BC-01 to BC-06), fixed with regression cases, with BC-05 left as a declared limit. The last fixes were verified by regression cases and the full suite, not by a fourth independent round.
+- **Tests.** 82 cases for `thesis_format.py` in `tests/run_all.py`, on synthetic `.docx` files built from the standard
+  library (`tests/make_format_docx.py`, which now writes what Word writes: no `pStyle` on Normal paragraphs, fonts
+  only in styles or by theme, typed and field contents lists, text boxes, logos, margins in cm, no section
+  properties). The 28 first cases: a complete thesis passes; one case per rule failing; an English thesis; the blank
+  template; refusal of a PDF, a non-Word file and an unknown profile.
+- **Declared limits.** Tested on synthetic files and on files shaped like Word's, not yet on a thesis from a student.
+  A contents list typed by hand with no dot leaders, tab or page number cannot be told from real headings; a chapter
+  title the profile's patterns do not know is reported as missing (the report says the wording may differ), and a
+  heading with no body text after it is REVIEW. A font that comes from a Word theme is REVIEW. Not checked: cover and
+  spine, title-page sizes, the accuracy of the lists of tables and figures, table and figure formatting, the citation
+  style, signatures, anything inside images or text boxes. Whether the lists of tables and figures are required is
+  decided from numbered captions («جدول 1»، «شكل 1»); tables or drawings without captions give REVIEW. The one profile
+  is from a guide copy of unknown date; the guide gives line spacing as «1.5 سم» for Arabic, read here as 1.5 lines.
+  Programmes the guide exempts from the chapter structure (law, Arabic and history, Islamic sciences) use
+  `--skip-chapters`; the word count is then an estimate from the last front page. Formatting the whole thesis to a
+  university template is still outside the kit; this checks it and does not rewrite it.
+
 ## 1.10.3 — 2026-12-18
 
 - **Phone: the stage prompts read across the row.** In the eight-stage table on a phone, a desktop width rule kept

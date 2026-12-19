@@ -50,6 +50,7 @@ S = {
     "qual": ROOT / "skills/phd-analysis/scripts/qual_exchange.py",
     "meta": ROOT / "skills/phd-literature/scripts/meta_analysis.py",
     "status": ROOT / "skills/phd-planning/scripts/thesis_status.py",
+    "format": ROOT / "skills/phd-review/scripts/thesis_format.py",  # 1.9.0: university-profile format check
     "docx": ROOT / "tests/check_docx.py",  # runs apa_stats.py --docx and checks the Word file (1.8.0, F1)
     "skill-text": ROOT / "tests/check_skill_text.py",  # AL-02..AL-04: rules that live only in instructions
     "docx-chunks": ROOT / "tests/check_docx_chunks.py",  # AK-07/AK-08 text handling in apa_docx.py
@@ -130,6 +131,109 @@ REQUIRES = {"camel: lemma matching finds inflections the suffix rules miss": "ca
                 "AK-03 stats: --docx into a missing folder stops BEFORE the analysis",
                 "AK-03 stats: --docx naming a folder stops BEFORE the analysis"]},
             **{n: "lxml" for n in ['refi: the .qdc from the Arabic codebook (v160) validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the codebook with flagged identifiers validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the two themes validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the AB-08 codebook validates against the official REFI-QDA Codebook.xsd', 'refi: the .qdc from the semicolon CSV validates against the official REFI-QDA Codebook.xsd']}}
+
+# 1.11.0 thesis_format.py: synthetic thesis .docx files built from the standard library (tests/make_format_docx.py), and a
+# small profile (min 400 words) so a few paragraphs can pass the word-count rule. Nothing here is a real thesis (R9).
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location("make_format_docx", ROOT / "tests" / "make_format_docx.py")
+_mf = _ilu.module_from_spec(_spec)
+_spec.loader.exec_module(_mf)
+TF = TMP / "format"
+TF.mkdir()
+import json as _json
+_squ = _json.loads((ROOT / "shared/university-profiles/squ.json").read_text(encoding="utf-8"))
+_squ["min_words"] = {"masters": 400, "phd": 100000}
+(TF / "small.json").write_text(_json.dumps(_squ, ensure_ascii=False), encoding="utf-8")
+_mf.build(TF / "good.docx")
+_mf.build(TF / "en.docx", lang="en", front=["Supervisory committee", "Examination committee", "Declaration", "Authorization", "Dedication",
+          "Acknowledgements"], chapters=["Chapter 1: Introduction", "Chapter 2: Literature review", "Chapter 3: Methodology",
+          "Chapter 4: Results", "Chapter 5: Discussion", "Chapter 6: Conclusion and recommendations"])
+_mf.build(TF / "nodecl.docx", front=[h for h in _mf.FRONT_AR if h != "الإقرار"])
+_mf.build(TF / "binding_left.docx", margins=dict(left=2268, right=1417))
+_mf.build(TF / "top_wrong.docx", margins=dict(top=1134))
+_mf.build(TF / "arial.docx", font="Arial")
+_mf.build(TF / "size12.docx", size=24)
+_mf.build(TF / "single.docx", line=240)
+_mf.build(TF / "swapped.docx", chapters=[_mf.CHAPTERS_AR[0], _mf.CHAPTERS_AR[1], _mf.CHAPTERS_AR[2], _mf.CHAPTERS_AR[4], _mf.CHAPTERS_AR[3], _mf.CHAPTERS_AR[5]])
+_mf.build(TF / "noresults.docx", chapters=[c for c in _mf.CHAPTERS_AR if "عرض نتائج" not in c])
+_mf.build(TF / "cite_abs.docx", abstract_ar="درست هذه الدراسة الاصطناعية العلاقة بين متغيرين كما في دراسة سابقة (الحارثي، 2020) وبينت الجدول 3 أن العينة بلغت 120 فرداً وأن الأثر بلغ 0.45 وأوصت بمزيد من الدراسات المشابهة في سياقات أخرى.")
+_mf.build(TF / "parity.docx", abstract_en="This synthetic study aimed to test the tool and included 150 participants, and the results showed a significant difference with an effect size of 0.45. It used a descriptive method and a questionnaire, and recommended further studies.")
+_mf.build(TF / "red.docx", colored=True)
+_mf.build(TF / "nofooter.docx", numbering=False)
+_mf.build(TF / "notable.docx", with_table=False, front=_mf.FRONT_AR)
+(TF / "not_word.docx").write_text("this is not a zip file", encoding="utf-8")
+(TF / "scan.pdf").write_bytes(b"%PDF-1.4 synthetic")
+_mf.build(TF / "ba08_strict.docx", strict=True)
+# 1.11.0 validation (BA-xx): files as Word writes them (no pStyle on Normal paragraphs, theme fonts, typed or field TOCs,
+# text boxes, logos, no section properties, measures in cm) and profiles with null or wrong fields
+_SQU14 = dict(font="Simplified Arabic", size=28, line=360)
+_mf.build(TF / "ba01_wordlike.docx", direct=False, normal=_SQU14)
+_mf.build(TF / "ba01_falsepass.docx", direct=False, normal=dict(font="Arial", size=24, line=240), defaults=dict(font="Simplified Arabic", size=28, line=360))
+_mf.build(TF / "ba02_dots.docx", toc="dots", drop=("الإقرار",))
+_mf.build(TF / "ba02_field.docx", toc="field", drop=("الإقرار",))
+_mf.build(TF / "ba02_tab.docx", toc="tab", drop=("الإقرار",))
+_mf.build(TF / "ba02_dots_ch.docx", toc="dots", drop=("الفصل الخامس: مناقشة نتائج الدراسة",))
+_mf.build(TF / "ba03_theme.docx", direct=False, normal=_SQU14, run_theme=True)
+_ch_merged = ["الفصل الأول: مقدمة الدراسة وخلفيتها", "الفصل الثاني: الإطار النظري والدراسات السابقة", "الفصل الثالث: الطريقة والإجراءات",
+              "الفصل الرابع: عرض النتائج ومناقشتها", "الفصل الخامس: الخلاصة والتوصيات"]
+_mf.build(TF / "ba04_merged.docx", chapters=_ch_merged)
+_mf.build(TF / "ba04_en.docx", lang="en", front=["Supervisory committee", "Examination committee", "Declaration", "Authorization", "Dedication",
+          "Acknowledgements"], chapters=["Chapter 1: Introduction", "Chapter 2: Literature Review", "Chapter 3: Research Design and Methods",
+          "Chapter 4: Findings and Discussion", "Chapter 5: Conclusion and Recommendations"])
+_auto = ["مقدمة الدراسة وخلفيتها", "مراجعة الأدبيات", "منهجية الدراسة وإجراءاتها", "عرض نتائج الدراسة", "مناقشة نتائج الدراسة", "الخاتمة والتوصيات"]
+_mf.build(TF / "ba05_semester.docx", chapters=_auto, mid_body=["الفصل الدراسي الثاني 2023/2024: نتائج الاختبار القبلي للمجموعتين"], subheads=True)
+_mf.build(TF / "ba06_review_word.docx", extra_last=["مراجعة مناهج العلوم في ضوء نتائج الدراسة."])
+_mf.build(TF / "ba10_logo.docx", logo=True, with_table=False, front=_mf.FRONT_AR)
+_mf.build(TF / "ba10_layout_table.docx", captions=False)
+_mf.build(TF / "ba11_textbox.docx", textbox=3000)
+_mf.build(TF / "ba12_nosect.docx", nosect=True)
+_mf.build(TF / "ba12_nopgsz.docx", nopgsz=True)
+_mf.build(TF / "ba12_guttertop.docx", margins=dict(left=1417, right=1417), gutter=850, gutter_top=True)
+_mf.build(TF / "ba13_marks.docx", chapters=["\u061cالفصل الأول: مقدمة الدراسة وخلفيتها", "\u2067الفصل الثاني: الدراسات السابقة\u2069"] + _mf.CHAPTERS_AR[2:])
+_mf.build(TF / "ba14_cm.docx", units_top="2.5cm")
+_mf.build(TF / "ba15_numpages.docx", numpages_only=True)
+_mf.build(TF / "ba16_abstract.docx", abstract_ar="درست هذه الدراسة العلاقة كما في دراسة سابقة (العبري، 2020م) وبيّن الجدول رقم 3 أن العينة بلغت ٣٫٥ آلاف فرد في العام الدراسي (2023/2024) وبلغ الدخل 1,200 ريال وأوصت بمزيد من الدراسات.",
+          abstract_en="This synthetic study examined the relation, as an earlier study did, and reported a sample of 3.5 thousand people in the school year (2023/2024) with an income of 1200 rials, and it recommended further studies of the same kind in other settings.")
+_mf.build(TF / "ba19_tabhead.docx", chapters=["الفصل الأول\tمقدمة الدراسة وخلفيتها"] + _mf.CHAPTERS_AR[1:])
+_mf.build(TF / "ba21_nobody.docx", reps=0)
+_mf.empty(TF / "ba21_empty.docx")
+_noDisc = [c for c in _mf.CHAPTERS_AR if "مناقشة" not in c]
+_mf.build(TF / "bb01_appendix.docx", after_refs=["ملحق (3): مناقشة المحكمين لأداة الدراسة"], chapters=_noDisc)
+_mf.build(TF / "bb02_secondary.docx", chapters=["الفصل الأول: مقدمة الدراسة", "الفصل الثاني: Literature on Teaching Methods", "الفصل الثالث: عرض النتائج",
+          "الفصل الرابع: مناقشة النتائج", "الفصل الخامس: الخاتمة"])
+_mf.build(TF / "bb03_summary_lit.docx", chapters=["الفصل الأول: مقدمة الدراسة", "الفصل الثاني: Summary of Related Literature", "الفصل الثالث: منهجية الدراسة",
+          "الفصل الرابع: عرض نتائج الدراسة", "الفصل الخامس: مناقشة نتائج الدراسة", "الفصل السادس: الخاتمة والتوصيات"])
+_mf.build(TF / "bb04_split.docx", split_heading=True)
+_mf.build(TF / "bb05_tocend.docx", toc="field", toc_end_in_heading=True)
+_mf.build(TF / "bb06_refs.docx", refs_title="المراجع العربية والأجنبية")
+_mf.build(TF / "bb07_bodyline.docx", mid_body=["الفصل الأول من العام الدراسي: مناقشة نتائج الاختبار مع الطلبة"], chapters=_noDisc)
+_mf.build(TF / "bb08_open.docx", toc="field_open")
+_mf.build(TF / "bb09_tables.docx", tables_after_heading=True)
+_mf.build(TF / "bb10_ord.docx", chapters=["الفصل (1): مقدمة الدراسة", "الفصل الحادي عشر: الدراسات السابقة"] + _mf.CHAPTERS_AR[2:])
+_mf.build(TF / "bb11_etc.docx", extra_last=["وغيرها من المسائل المهمة التي تتصل بالمنهج إلخ"])
+_mf.build(TF / "bb12_titles.docx", chapters=["الفصل الأول: الإطار العام للدراسة", "الفصل الثاني: الدراسات السابقة", "الفصل الثالث: طريقة الدراسة وإجراءاتها"] + _mf.CHAPTERS_AR[3:])
+_en5 = ["الفصل الأول: مقدمة الدراسة", "الفصل الثاني: Literature Review", "الفصل الثالث: Methodology", "الفصل الرابع: Results", "الفصل الخامس: Discussion and Conclusion"]
+_mf.build(TF / "bc01_perch_refs.docx", chapters=_en5, refs_each=True, reps=3)
+_mf.build(TF / "bc02_titles.docx", chapters=["الفصل الأول: مقدمة الدراسة", "الفصل الثاني: الدراسات السابقة", "الفصل الثالث: منهجية الدراسة", "الفصل الرابع: عرض النتائج",
+          "الفصل الخامس: مناقشة وتفسير النتائج", "الفصل السادس: الخاتمة"])
+_mf.build(TF / "bc02_en.docx", lang="en", front=_mf.FRONT_AR, chapters=["الفصل الأول: Introduction", "الفصل الثاني: Literature Review", "الفصل الثالث: Methodology",
+          "الفصل الرابع: Results", "الفصل الخامس: Discussion of the Results", "الفصل السادس: Conclusion"])
+_mf.build(TF / "bc03_and.docx", chapters=["الفصل الأول: مقدمة الدراسة", "الفصل الثاني: Literature on Teaching Methods and Strategies", "الفصل الثالث: عرض النتائج",
+          "الفصل الرابع: مناقشة النتائج", "الفصل الخامس: الخاتمة"])
+_mf.build(TF / "bc04_resrec.docx", chapters=["الفصل الأول: مقدمة الدراسة", "الفصل الثاني: الدراسات السابقة", "الفصل الثالث: منهجية الدراسة", "الفصل الرابع: النتائج والتوصيات"])
+_mf.build(TF / "bc06_comma.docx", chapters=["الفصل الأول: مقدمة الدراسة", "الفصل الثاني: الدراسات السابقة", "الفصل الثالث: منهجية الدراسة", "الفصل الرابع: Results, Discussion",
+          "الفصل الخامس: الخاتمة"])
+def _prof(name, mutate):
+    d = _json.loads((TF / "small.json").read_text(encoding="utf-8"))
+    mutate(d)
+    (TF / name).write_text(_json.dumps(d, ensure_ascii=False), encoding="utf-8")
+_prof("pf_chapters_null.json", lambda d: d.update(chapters=None, chapter_order=None))
+_prof("pf_badregex.json", lambda d: d["chapters"][0].update(patterns=["(unclosed"]))
+_prof("pf_strnum.json", lambda d: d.update(min_words={"masters": "400", "phd": "100000"}))
+_prof("pf_strmargin.json", lambda d: d["page"]["margins_cm"].update(top="2.5"))
+_prof("pf_nofront_pn.json", lambda d: d["page_numbering"].update(ar={"main": ["decimal"]}))
+_prof("pf_nopatterns.json", lambda d: d["front_matter"][0].pop("patterns"))
+(TF / "pf_null.json").write_text("null", encoding="utf-8")
 
 # (name, script, args, expected exit: 0 | "fail", [regexes that must appear], [regexes that must NOT appear])
 CASES = [
@@ -1199,6 +1303,173 @@ CASES = [
      [r"z=0\.5942", r"I\^2   = 73\.57%  95% CI \[0\.00%, 98\.75%\]"], [r"Traceback", r"RuntimeError"]),
     ("AD-12 meta: the report sentence gives τ and I² with its CI", "meta",
      ["--in", MA / "bcg.csv", "--effect", "yi", "--var", "vi"], 0, [r"τ = 0\.56; I² = 92\.2%, 95% CI \[81\.9%, 97\.7%\]"], []),
+    # ---------------- 1.11.0: thesis_format.py — read-only check against a university profile
+    ("format: a complete Arabic thesis passes every rule the profile sets (28 PASS, 0 FAIL)", "format", [TF / "good.docx", "--profile", TF / "small.json", "--degree", "masters", "--similarity", "14.5"], 0,
+     [r"0 FAIL · 0 REVIEW · 0 NOT CHECKED", r"\[body font\].*Simplified Arabic.*14", r"\[line spacing\].*1\.5"], [r"== FAIL"]),
+    ("format: the chapters in the table of contents are not counted as chapters, and TOC entries do not satisfy the front matter", "format", [TF / "good.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"\[chapter: results\] فصل موجود"], [r"chapter order"]),
+    ("format: a missing «الإقرار» page → FAIL naming it, and nothing is written for the student (R11)", "format", [TF / "nodecl.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"== FAIL[\s\S]*\[front: declaration\] لم أجد: الإقرار"], [r"موجودة: الإقرار"]),
+    ("format: binding margin on the left of an Arabic thesis → FAIL page setup, with the measured values", "format", [TF / "binding_left.docx", "--profile", TF / "small.json"], 0,
+     [r"\[page setup\].*جهة التجليد"], []),
+    ("format: top margin 2 cm instead of 2.5 → FAIL page setup", "format", [TF / "top_wrong.docx", "--profile", TF / "small.json"], 0,
+     [r"\[page setup\].*أعلى 2\.0 سم"], []),
+    ("format: Arial instead of Simplified Arabic → FAIL body font", "format", [TF / "arial.docx", "--profile", TF / "small.json"], 0,
+     [r"== FAIL[\s\S]*\[body font\].*Arial"], []),
+    ("format: size 12 instead of 14 → FAIL body font", "format", [TF / "size12.docx", "--profile", TF / "small.json"], 0,
+     [r"\[body font\].*حجم 12\.0.*المطلوب Simplified Arabic حجم 14"], []),
+    ("format: single line spacing → FAIL line spacing", "format", [TF / "single.docx", "--profile", TF / "small.json"], 0,
+     [r"\[line spacing\] التباعد الغالب 1\.0.*المطلوب 1\.5"], []),
+    ("format: discussion before results → FAIL chapter order", "format", [TF / "swapped.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter order\] ترتيب الفصول يخالف"], []),
+    ("format: no results chapter → FAIL naming the role", "format", [TF / "noresults.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: results\] لم أجد عنوان فصل"], []),
+    ("format: --skip-chapters (exempt programme) → chapters NOT CHECKED, not failed", "format", [TF / "noresults.docx", "--profile", TF / "small.json", "--skip-chapters"], 0,
+     [r"\[chapters\] الفصول لم تُفحص", r"NOT CHECKED"], [r"لم أجد عنوان فصل"]),
+    ("format: a citation and a table reference in the Arabic abstract → REVIEW", "format", [TF / "cite_abs.docx", "--profile", TF / "small.json"], 0,
+     [r"== REVIEW[\s\S]*\[abstract_ar\].*استشهاد بين قوسين.*إشارة إلى جدول"], []),
+    ("format: 120 vs 150 participants between the two abstracts → REVIEW parity", "format", [TF / "parity.docx", "--profile", TF / "small.json"], 0,
+     [r"\[abstract parity\].*120.*150"], []),
+    ("format: red text in the body → REVIEW text colour (allowed in figures only)", "format", [TF / "red.docx", "--profile", TF / "small.json"], 0,
+     [r"== REVIEW[\s\S]*\[text colour\]"], []),
+    ("format: no PAGE field in any footer → REVIEW page numbering", "format", [TF / "nofooter.docx", "--profile", TF / "small.json"], 0,
+     [r"== REVIEW[\s\S]*\[page numbering\].*لا حقل PAGE"], []),
+    ("format: no tables in the file → the list of tables is not required", "format", [TF / "notable.docx", "--profile", TF / "small.json"], 0,
+     [r"فهرس الجداول: غير لازمة"], [r"لم أجد: فهرس الجداول"]),
+    ("format: word count under the degree minimum → FAIL with the count; PhD needs 100,000", "format", [TF / "good.docx", "--profile", TF / "small.json", "--degree", "phd"], 0,
+     [r"== FAIL[\s\S]*\[word count\] \d+ كلمة.*100,000"], []),
+    ("format: word count over the (test) minimum → PASS", "format", [TF / "good.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"\[word count\] .*والحد الأدنى 400"], [r"FAIL\n.*word count"]),
+    ("format: no --degree → word count NOT CHECKED, asks for the degree", "format", [TF / "good.docx", "--profile", TF / "small.json"], 0,
+     [r"\[word count\] اذكر الدرجة"], []),
+    ("format: similarity 23% → FAIL, recorded from the student's report, never computed", "format", [TF / "good.docx", "--profile", TF / "small.json", "--similarity", "23"], 0,
+     [r"== FAIL[\s\S]*\[similarity\] النسبة التي أدخلتَها 23\.0%.*منقولة من تقريرك لا محسوبة"], []),
+    ("format: no --similarity → NOT CHECKED, says it never computes or tests against a detector (R10)", "format", [TF / "good.docx", "--profile", TF / "small.json"], 0,
+     [r"\[similarity\] أعطِني النسبة.*لا أحسبها ولا أختبر النص على أي كاشف"], []),
+    ("format: an English thesis → left binding, Times New Roman 12, double spacing, Roman front numbering", "format", [TF / "en.docx", "--profile", TF / "small.json", "--lang", "en"], 0,
+     [r"\[page setup\] المقاس والهوامش مطابقة", r"\[body font\].*Times New Roman.*12", r"\[line spacing\].*2\.0 أسطر"], [r"== FAIL[\s\S]*\[(page setup|body font|line spacing)\]"]),
+    ("format: the blank template profile → every rule NOT CHECKED, nothing guessed", "format", [TF / "good.docx", "--profile", ROOT / "shared/university-profiles/_template.json"], 0,
+     [r"0 FAIL · 0 REVIEW · 9 NOT CHECKED", r"المقاس فقط \(الملف لا يحدد الهوامش\)"], [r"== FAIL", r"== REVIEW"]),
+    ("format: the unverified-guide warning and the APA 6/7 note are printed for the SQU profile", "format", [TF / "good.docx", "--profile", "squ"], 0,
+     [r"لم تُؤكَّد مع الجامعة", r"APA 6 أم 7"], []),
+    ("format: --list-profiles shows squ and hides the template", "format", ["--list-profiles"], 0,
+     [r"^squ\t", r"verified_with_university=False"], [r"my-university"]),
+    ("format: a PDF is refused with a clear message (no traceback)", "format", [TF / "scan.pdf", "--profile", "squ"], "fail",
+     [r"give an existing \.docx"], []),
+    ("format: a .docx that is not a zip is refused (no traceback)", "format", [TF / "not_word.docx", "--profile", "squ"], "fail",
+     [r"cannot read not_word\.docx as a Word file"], []),
+    ("format: an unknown profile name is refused", "format", [TF / "good.docx", "--profile", "nowhere"], "fail",
+     [r"cannot read profile"], []),
+    # ---------------- 1.11.0 independent validation (BA-xx)
+    ("format: BA-01 a file as Word writes it (no pStyle, font and spacing in Normal; docDefaults differ) → PASS font and spacing", "format", [TF / "ba01_wordlike.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"\[body font\].*Simplified Arabic.*14", r"\[line spacing\].*1\.5 أسطر"], [r"== FAIL", r"theme:"]),
+    ("format: BA-01 Normal is Arial 12 single while docDefaults comply → FAIL font and spacing, not a false PASS", "format", [TF / "ba01_falsepass.docx", "--profile", TF / "small.json"], 0,
+     [r"== FAIL[\s\S]*\[body font\].*Arial", r"\[line spacing\] التباعد الغالب 1\.0"], [r"PASS \(\d+\)[\s\S]*\[body font\]"]),
+    ("format: BA-02 contents typed with dot leaders: a missing «الإقرار» page is still FAIL, and the word count is the body", "format", [TF / "ba02_dots.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"\[front: declaration\] لم أجد", r"\[word count\] 6\d\d كلمة"], [r"موجودة: الإقرار"]),
+    ("format: BA-02 contents as a TOC field with Normal-style lines: a missing «الإقرار» page is still FAIL", "format", [TF / "ba02_field.docx", "--profile", TF / "small.json"], 0,
+     [r"\[front: declaration\] لم أجد"], [r"موجودة: الإقرار"]),
+    ("format: BA-02 contents lines ending in a tab and a page number: a missing «الإقرار» page is still FAIL", "format", [TF / "ba02_tab.docx", "--profile", TF / "small.json"], 0,
+     [r"\[front: declaration\] لم أجد"], [r"موجودة: الإقرار"]),
+    ("format: BA-02 a missing discussion chapter listed in a typed contents is still FAIL; the count does not collapse", "format", [TF / "ba02_dots_ch.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"\[chapter: discussion\] لم أجد عنوان فصل", r"\[word count\] 6\d\d كلمة"], [r"فصل موجود: مناقشة"]),
+    ("format: BA-03 a theme font on the run beats the style's explicit font → REVIEW, not PASS", "format", [TF / "ba03_theme.docx", "--profile", TF / "small.json"], 0,
+     [r"== REVIEW[\s\S]*\[body font\].*theme:minorBidi"], [r"PASS \(\d+\)[\s\S]*\[body font\]"]),
+    ("format: BA-04 merged chapters («الإطار النظري والدراسات السابقة»، «عرض النتائج ومناقشتها»، «الطريقة والإجراءات») satisfy the roles", "format", [TF / "ba04_merged.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: literature\] فصل موجود", r"\[chapter: method\] فصل موجود", r"\[chapter: discussion\] فصل موجود", r"\[chapter: results\] فصل موجود"], [r"\[chapter[^\]]*\] لم أجد", r"chapter order"]),
+    ("format: BA-04 English «Research Design and Methods», «Findings and Discussion» → roles found", "format", [TF / "ba04_en.docx", "--profile", TF / "small.json", "--lang", "en"], 0,
+     [r"\[chapter: method\] فصل موجود", r"\[chapter: results\] فصل موجود", r"\[chapter: discussion\] فصل موجود"], [r"\[chapter[^\]]*\] لم أجد", r"chapter order"]),
+    ("format: BA-05 «الفصل الدراسي…» in the text does not hijack chapter detection; BA-06 «مراجعة الأدبيات» is a chapter; BA-07 Heading 2 sections are not chapters", "format", [TF / "ba05_semester.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: literature\] فصل موجود", r"\[chapter: method\] فصل موجود", r"\[chapter: results\] فصل موجود"], [r"\[chapter[^\]]*\] لم أجد", r"chapter order"]),
+    ("format: BA-06 «مراجعة مناهج…» in a recommendation is not the reference list: the whole last chapter is counted", "format", [TF / "ba06_review_word.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"\[word count\] 634 كلمة"], []),
+    ("format: BA-10 a cover logo does not make the list of figures required", "format", [TF / "ba10_logo.docx", "--profile", TF / "small.json"], 0,
+     [], [r"لم أجد: فهرس الأشكال والملف فيه"]),
+    ("format: BA-10 a table used only for layout (no «جدول 1» caption) is REVIEW, not a FAIL", "format", [TF / "ba10_layout_table.docx", "--profile", TF / "small.json"], 0,
+     [r"== REVIEW[\s\S]*front: list_tables|\[front: list_tables\] موجودة"], [r"FAIL[\s\S]*لم أجد: فهرس الجداول والملف فيه"]),
+    ("format: BA-11 text-box text (Choice + Fallback copies) is not counted as body words", "format", [TF / "ba11_textbox.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"\[word count\] 627 كلمة"], []),
+    ("format: BA-12 no section properties → REVIEW page setup, never PASS", "format", [TF / "ba12_nosect.docx", "--profile", TF / "small.json"], 0,
+     [r"== REVIEW[\s\S]*\[page setup\] لا إعدادات صفحة"], [r"PASS \(\d+\)[\s\S]*\[page setup\]"]),
+    ("format: BA-12 no page size written → REVIEW naming it, not PASS", "format", [TF / "ba12_nopgsz.docx", "--profile", TF / "small.json"], 0,
+     [r"== REVIEW[\s\S]*\[page setup\].*لم يُكتب المقاس"], []),
+    ("format: BA-12 gutter at the top (gutterAtTop) is added to the top margin → FAIL", "format", [TF / "ba12_guttertop.docx", "--profile", TF / "small.json"], 0,
+     [r"== FAIL[\s\S]*\[page setup\].*أعلى 4\.0 سم"], []),
+    ("format: BA-13 U+061C and U+2067…U+2069 around a heading do not hide it", "format", [TF / "ba13_marks.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: intro\] فصل موجود", r"\[chapter: literature\] فصل موجود"], [r"\[chapter[^\]]*\] لم أجد"]),
+    ("format: BA-14 a margin written «2.5cm» is read (no traceback)", "format", [TF / "ba14_cm.docx", "--profile", TF / "small.json"], 0,
+     [r"\[page setup\] المقاس والهوامش مطابقة"], []),
+    ("format: BA-15 a footer with only NUMPAGES is not a PAGE field → REVIEW", "format", [TF / "ba15_numpages.docx", "--profile", TF / "small.json"], 0,
+     [r"== REVIEW[\s\S]*\[page numbering\].*لا حقل PAGE"], []),
+    ("format: BA-16 «(العبري، 2020م)» and «الجدول رقم 3» in the abstract → REVIEW; «(2023/2024)», «٣٫٥» and «1,200» are not", "format", [TF / "ba16_abstract.docx", "--profile", TF / "small.json"], 0,
+     [r"\[abstract_ar\].*استشهاد بين قوسين.*إشارة إلى جدول", r"\[abstract_en\].*لا استشهادات", r"\[abstract parity\] أرقام ليست في المستخلصين معاً: 2020، 3 \("], []),
+    ("format: BA-17 a negative similarity is refused", "format", [TF / "good.docx", "--profile", TF / "small.json", "--similarity", "-5"], "fail",
+     [r"between 0 and 100"], []),
+    ("format: BA-17 a similarity of nan is refused", "format", [TF / "good.docx", "--profile", TF / "small.json", "--similarity", "nan"], "fail",
+     [r"between 0 and 100"], []),
+    ("format: BA-19 a chapter heading with a tab between «الفصل الأول» and its title is a chapter, not a contents line", "format", [TF / "ba19_tabhead.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: intro\] فصل موجود"], [r"\[chapter: intro\] لم أجد"]),
+    ("format: BA-20 --skip-chapters keeps the word count (an estimate from the last front page)", "format", [TF / "good.docx", "--profile", TF / "small.json", "--degree", "masters", "--skip-chapters"], 0,
+     [r"\[word count\] .*تقدير"], [r"لم أحدد بداية"]),
+    ("format: BA-21 no paragraphs at all → text colour NOT CHECKED, not PASS", "format", [TF / "ba21_empty.docx", "--profile", TF / "small.json"], 0,
+     [r"\[text colour\] لا نص في الملف"], [r"الخط أسود في كل المتن"]),
+    ("format: BA-21 chapter headings with no body text after them → REVIEW (may be contents lines), not PASS", "format", [TF / "ba21_nobody.docx", "--profile", TF / "small.json"], 0,
+     [r"== REVIEW[\s\S]*قد يكون سطر فهرس"], []),
+    ("format: BA-22 --profile squ.json works like --profile squ", "format", [TF / "good.docx", "--profile", TF / "../../../shared/university-profiles/squ.json"], 0,
+     [r"ملف الجامعة: جامعة السلطان قابوس"], []),
+    ("format: BA-09 a profile with chapters null → chapters NOT CHECKED, no traceback", "format", [TF / "good.docx", "--profile", TF / "pf_chapters_null.json"], 0,
+     [r"\[chapters\] الملف لا يحدد الفصول"], []),
+    ("format: BA-09 a pattern that is not a valid regex → a clear ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_badregex.json"], "fail",
+     [r"ERROR: .*bad pattern"], []),
+    ("format: BA-09 min_words written as text → a clear ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_strnum.json"], "fail",
+     [r"ERROR: min_words\.masters must be a number"], []),
+    ("format: BA-09 a margin written as text → a clear ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_strmargin.json"], "fail",
+     [r"ERROR: page\.margins_cm\.top must be a number"], []),
+    ("format: BA-09 page_numbering without «front» → NOT CHECKED, no traceback", "format", [TF / "good.docx", "--profile", TF / "pf_nofront_pn.json"], 0,
+     [r"\[page numbering\] الملف لا يحدد ترقيم الصفحات"], []),
+    ("format: BA-09 a front-matter item without patterns is tolerated", "format", [TF / "good.docx", "--profile", TF / "pf_nopatterns.json"], 0,
+     [r"Summary:"], []),
+    ("format: BA-09 a profile that is JSON null → a clear ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_null.json"], "fail",
+     [r"a profile is a JSON object"], []),
+    ("BA-08 format: a Strict Open XML file (other namespace) → a clear ERROR, no traceback", "format", [TF / "ba08_strict.docx", "--profile", TF / "small.json"], "fail", [r"cannot read ba08_strict\.docx.*no w:body"], []),
+    # ---------------- round 2 of the independent validation (BB-xx)
+    ("format: BB-01 an appendix after the references that says «مناقشة» is not the missing discussion chapter", "format", [TF / "bb01_appendix.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"\[chapter: discussion\] لم أجد", r"\[word count\] 5\d\d كلمة"], []),
+    ("format: BB-02 «Literature on Teaching Methods» is literature, not the missing methodology chapter", "format", [TF / "bb02_secondary.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: method\] لم أجد", r"\[chapter: literature\] فصل موجود"], []),
+    ("format: BB-03 «Summary of Related Literature» is not a conclusion chapter and the order is not a FAIL", "format", [TF / "bb03_summary_lit.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: literature\] فصل موجود", r"\[chapter: conclusion\] فصل موجود"], [r"chapter order[^\n]*FAIL", r"\[chapter[^\]]*\] لم أجد"]),
+    ("format: BB-04 «الفصل الأول» alone in Heading 1 with the title in the next paragraph: Heading 2 sections are not chapters", "format", [TF / "bb04_split.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: intro\] فصل موجود", r"\[chapter: method\] فصل موجود", r"\[chapter: discussion\] فصل موجود", r"\[chapter: results\] فصل موجود", r"\[chapter: conclusion\] فصل موجود"], [r"\[chapter[^\]]*\] لم أجد", r"chapter order.*FAIL", r"== FAIL"]),
+    ("format: BB-05 the TOC field ends inside the first chapter heading: that heading is still a chapter and its words are counted", "format", [TF / "bb05_tocend.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"\[chapter: intro\] فصل موجود", r"\[word count\] 627 كلمة"], [r"\[chapter: intro\] لم أجد"]),
+    ("format: BB-06 «المراجع العربية والأجنبية» is recognised as the reference list", "format", [TF / "bb06_refs.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"\[chapter: conclusion\] فصل موجود"], []),
+    ("format: BB-07 a body line «الفصل الأول من العام الدراسي: مناقشة…» is not the missing discussion chapter", "format", [TF / "bb07_bodyline.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: discussion\] لم أجد"], []),
+    ("format: BB-08 a TOC field never closed does not swallow the rest of the file", "format", [TF / "bb08_open.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"\[chapter: intro\] فصل موجود", r"\[chapter: method\] فصل موجود", r"\[chapter: discussion\] فصل موجود", r"\[chapter: results\] فصل موجود", r"\[chapter: conclusion\] فصل موجود"], [r"\[chapter[^\]]*\] لم أجد", r"chapter order.*FAIL", r"== FAIL", r"\[word count\] [1-4]\d\d كلمة"]),
+    ("format: BB-09 tables after a chapter heading do not turn the heading into REVIEW", "format", [TF / "bb09_tables.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: intro\] فصل موجود", r"\[chapter: method\] فصل موجود", r"\[chapter: discussion\] فصل موجود", r"\[chapter: results\] فصل موجود", r"\[chapter: conclusion\] فصل موجود"], [r"قد يكون سطر فهرس"]),
+    ("format: BB-10 «الفصل (1)» and «الفصل الحادي عشر» are chapters", "format", [TF / "bb10_ord.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: intro\] فصل موجود", r"\[chapter: literature\] فصل موجود"], [r"\[chapter[^\]]*\] لم أجد"]),
+    ("format: BB-11 a body paragraph ending «إلخ» is counted, not dropped as a contents line", "format", [TF / "bb11_etc.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"\[word count\] 635 كلمة"], []),
+    ("format: BB-12 «الإطار العام للدراسة» and «طريقة الدراسة وإجراءاتها» are recognised", "format", [TF / "bb12_titles.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: intro\] فصل موجود", r"\[chapter: method\] فصل موجود"], [r"\[chapter[^\]]*\] لم أجد"]),
+    # ---------------- round 3 (BC-xx)
+    ("format: BC-01 a «References» heading at the end of every chapter does not stop the chapter search", "format", [TF / "bc01_perch_refs.docx", "--profile", TF / "small.json", "--degree", "masters"], 0,
+     [r"\[chapter: method\] فصل موجود", r"\[chapter: results\] فصل موجود", r"\[chapter: conclusion\] فصل موجود"], [r"\[chapter[^\]]*\] لم أجد"]),
+    ("format: BC-02 «مناقشة وتفسير النتائج» is the discussion chapter", "format", [TF / "bc02_titles.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: discussion\] فصل موجود", r"\[chapter: results\] فصل موجود"], [r"\[chapter[^\]]*\] لم أجد"]),
+    ("format: BC-02 «Discussion of the Results» is the discussion chapter, not the results chapter", "format", [TF / "bc02_en.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: discussion\] فصل موجود", r"\[chapter: results\] فصل موجود"], [r"\[chapter[^\]]*\] لم أجد"]),
+    ("format: BC-03 «Literature on Teaching Methods and Strategies» does not stand in for the missing methodology chapter", "format", [TF / "bc03_and.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: method\] لم أجد", r"\[chapter: literature\] فصل موجود"], []),
+    ("format: BC-04 «النتائج والتوصيات» satisfies both results and conclusion", "format", [TF / "bc04_resrec.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: results\] فصل موجود", r"\[chapter: conclusion\] فصل موجود"], [r"\[chapter: (results|conclusion)\] لم أجد"]),
+    ("format: BC-06 «Results, Discussion» (a comma) satisfies both roles", "format", [TF / "bc06_comma.docx", "--profile", TF / "small.json"], 0,
+     [r"\[chapter: results\] فصل موجود", r"\[chapter: discussion\] فصل موجود"], [r"\[chapter: (results|discussion)\] لم أجد"]),
 ]
 
 
