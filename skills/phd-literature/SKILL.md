@@ -176,7 +176,7 @@ interval, so report which one you used. Whether pooling is meaningful and what h
 
 ## Claim ledger (optional)
 
-If the student keeps a `claim_ledger.csv` (phd-review § claim-ledger), add to it the claims a synthesis rests on: `claim`, `source`, `source_status` (`verified` only after the check above), and `locator` when the full text was read. Leave `verdict` and `student_confirmation` empty: phd-review fills the first, the student the second.
+If the student keeps a `claim_ledger.csv` (phd-review § claim-ledger), add to it the claims a synthesis rests on: a new `claim_id`, `location`, `claim`, `type` (usually `attribution`, `fact` or `number`), `source`, `source_status` (`verified` only after the check above), and `locator` when the full text was read. Leave `verdict` and `student_confirmation` empty: phd-review fills the first, the student the second.
 
 ## Quality bar
 

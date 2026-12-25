@@ -13,6 +13,7 @@ sample-size values are G*Power 3.1 reference results.
 Exit code 0 = all passed.
 """
 import argparse
+import csv
 import importlib.util
 import os
 import platform
@@ -1596,11 +1597,16 @@ LG = FX / "ledger"
 _LGDIR = TMP / "مجلد الرسالة"  # an Arabic path with a space
 _LGDIR.mkdir()
 shutil.copy(LG / "ok.csv", _LGDIR / "claim_ledger.csv")
+# written here, not kept as a fixture: git normalises line endings, so a stored CRLF file reaches Linux as LF
+with open(LG / "ok.csv", encoding="utf-8", newline="") as _i, open(TMP / "ok_excel.csv", "w", encoding="utf-8-sig", newline="") as _o:
+    csv.writer(_o, delimiter=";", lineterminator="\r\n").writerows(csv.reader(_i))
+_raw = (TMP / "ok_excel.csv").read_bytes()
+assert _raw.startswith(b"\xef\xbb\xbf") and _raw.count(b"\r\n") == _raw.count(b"\n") > 1
 CASES += [
     ("ledger: a sound ledger passes; missing fields are listed, not filled", "ledger", ["check", LG / "ok.csv"], 0,
      [r"Claims: 4 · checkable: 3 · not checked: 1 · not confirmed by the student: 4", r"MISSING C2: source, source_status, locator",
       r"supported \(مدعوم\): 2", r"0 error\(s\)"], [r"ERROR", r"MISSING C4"]),
-    ("ledger: Excel's BOM, CRLF and semicolons are read", "ledger", ["check", LG / "ok_excel.csv"], 0,
+    ("ledger: Excel's BOM, CRLF and semicolons are read", "ledger", ["check", TMP / "ok_excel.csv"], 0,
      [r"Claims: 4", r"0 error\(s\)"], [r"STOP"]),
     ("ledger: an Arabic folder name with a space", "ledger", ["check", _LGDIR / "claim_ledger.csv"], 0, [r"Claims: 4"], []),
     ("ledger: a non-UTF-8 file is a clear STOP", "ledger", ["check", LG / "ok_cp1256.csv"], "fail", [r"STOP: .*not UTF-8"], []),
@@ -1646,7 +1652,7 @@ CASES += [
      _broken("ten", "skills/phd-extra/SKILL.md", "", "reads ../../shared/integrity-rules.md\n"), "fail",
      [r"catalogue: 10 skills"], []),
     ("contracts: a version in the marketplace", "contracts",
-     _broken("market", ".claude-plugin/marketplace.json", '"category"', '"version": "9.9.9", "category"'), "fail",
+     _broken("market", ".claude-plugin/marketplace.json", "", '{"plugins": [{"name": "phd-research-kit", "version": "9.9.9"}]}'), "fail",
      [r"marketplace\.json has a version"], []),
     ("contracts: a referral to a skill that does not exist", "contracts",
      _broken("referral", "skills/phd-review/SKILL.md", "## Pick the mode", "Hand off to phd-figures.\n## Pick the mode"), "fail",
@@ -1659,12 +1665,295 @@ CASES += [
      [r"core: phd-design"], []),
     ("contracts: a ledger template that lost a column", "contracts",
      _broken("template", "shared/claim-ledger-template.csv", ",student_confirmation", ""), "fail",
-     [r"does not have the script's columns"], []),
+     [r"is not the script's columns"], []),
     ("OC-01 revision gate: the student decides, 3 rounds, previous version kept", "skill-text", ["gate"], 0,
      [r"OC-01 OK"], [r"FAIL"]),
     ("OC-02 figure plan: no invented values", "skill-text", ["figure-plan"], 0, [r"OC-02 OK"], [r"FAIL"]),
     ("OC-03 claim ledger: optional, existence is not support, no participant data", "skill-text", ["ledger-rules"], 0,
      [r"OC-03 OK"], [r"FAIL"]),
+]
+
+
+# ---------------- independent validation of the contracts (BF-M1..M5, BF-m1..m11): a regression case per finding
+_COLS = ["claim_id", "location", "claim", "type", "source", "source_status", "locator", "verdict", "evidence_note",
+         "student_confirmation"]
+_GOOD = dict(zip(_COLS, ["C1", "ف2 ¶3", "68% من المعلمين يطبقون التقويم", "number", "Ali (2021)", "verified", "p. 14",
+                         "supported", "reports 68%", ""]))
+(TMP / "bf").mkdir()
+
+
+def _ledger(name, *changes, raw=None):
+    """One row per change to a sound row, with ids C1, C2 …; or raw text after the header."""
+    f = TMP / "bf" / f"{name}.csv"
+    with open(f, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(_COLS)
+        if raw is not None:
+            fh.write(raw)
+        for i, change in enumerate(changes, 1):
+            row = {**_GOOD, "claim_id": f"C{i}", **change}
+            w.writerow([row[c] for c in _COLS])
+    return ["check", f]
+
+
+def _each(n, text):
+    return [rf"ERROR C{i}: {text}" for i in range(1, n + 1)]
+
+
+_NO_LOC = ["[الصفحة ؟، الأسطر ؟]", "[ص ؟]", "p. ?", "[pp. ?]", "[lines ?]", "?", "؟", "-", "—", "N/A", "TBD", "[ناقصة: الصفحات]",
+           "غير معروف", "[not verified]", "\u200f[ناقص: الصفحات]", "[missing]"]
+_NO_SRC = ["[citation needed — مرجع مطلوب]", "[unverified / غير متحقق منه]", "[?]", "[missing: doi]", "—"]
+_REAL = ["Missing data: our view of the state of the art, Schafer & Graham (2002)", "ناقص، محمد (2020)", "[12]",
+         "Can teachers assess? Ali (2021)"]
+_PHONES = ["+968 9123 4567", "9123 4567", "+968-9123-4567", "+٩٦٨ ٩١٢٣ ٤٥٦٧", "91234567.", "هاتف91234567", "91234567/98765432"]
+_NOT_PHONES = ["2019-2021", "12,345,678", "0.12345678", "https://doi.org/10.1000/12345678", "PMID: 12345678", "ISBN 9789998877665",
+               "pp. 7123-7130"]
+_folded = "C1,l,c,number,Ali,verified,p1,supported,e,"
+_HID = ["claim-ledger-template_responses.xlsx", "effects_survey_students.sav", "weights_students.xlsx",
+        "references_interviews.xlsx", "meta_data_students.csv", "codebook_responses.sav", "forest_school_students.csv",
+        "claim_ledger.sav", "claim_ledger_participants.csv"]
+_OURS = ["claim_ledger.csv", "claim_ledger.xlsx", "claim_ledger (1).csv", "claim_ledger - Copy.csv", "claim_ledger_final.csv", "Copy of claim_ledger.csv", "library_matrix.csv", "disagreements.csv", "claim_ledger_v2.csv",
+         "claim_ledger_chapter2.csv", "سجل_الادعاءات.csv", "effects.csv", "codebook.csv", "dossier.xlsx", "ref_exists.csv",
+         "thesis_plan.xlsx", "asreview_input.csv", "effects_input.csv"]
+for _d, _names in (("bf_hidden1", _HID[:5]), ("bf_hidden2", _HID[5:]), ("bf_ours", _OURS)):  # the report names five files
+    _variant(_d)
+    for _n in _names:
+        (ST / _d / _n).write_text("synthetic\n", encoding="utf-8")
+_dup = TMP / "bf" / "dupcol.csv"
+_dup.write_text(",".join(_COLS + ["verdict"]) + "\nC1,l,c,number,,,,supported,,,\n", encoding="utf-8")
+_tab = TMP / "bf" / "tab.csv"
+_tab.write_text("sep=\t\n" + "\t".join(_COLS) + "\n" + "\t".join(_GOOD.values()) + "\t\t\n", encoding="utf-8")
+_arhead = TMP / "bf" / "arhead.csv"
+_arhead.write_text("الرقم,الموضع,الادعاء\n1,2,3\n", encoding="utf-8")
+(TMP / "bf" / "empty.csv").write_text("\n", encoding="utf-8")
+CASES += [
+    ("BF-M1 ledger: a placeholder is not a locator", "ledger", _ledger("loc", *[{"locator": v} for v in _NO_LOC]), "fail",
+     _each(len(_NO_LOC), "verdict «supported» with no locator"), []),
+    ("BF-M1 ledger: a placeholder is not a source or a claim", "ledger",
+     _ledger("src", *[{"source": v} for v in _NO_SRC], {"claim": "[missing]"}), "fail",
+     _each(len(_NO_SRC), "verdict «supported» with no source") + [r"C6: claim is empty"], []),
+    ("BF-M1 ledger: a real source that starts with «Missing» or «ناقص» is a source", "ledger",
+     _ledger("real", *[{"source": v} for v in _REAL]), 0, [r"0 error\(s\)", r"0 row\(s\) with missing"], []),
+    ("BF-M2 ledger: an unclosed quote is a STOP", "ledger",
+     _ledger("quote", raw=_folded + '"ok\nC2,l,c2,number,,unverified,,supported,,\n'), "fail", [r"STOP: .*unclosed quote"], []),
+    ("BF-M2 ledger: an unclosed quote that pairs with a later one is a STOP", "ledger",
+     _ledger("quote2", raw=_folded + '"ok\nC2,l,c2,number,,unverified,,supported,,\nC3,l,c,number,Ali,verified,p1,supported,e,"\n'),
+     "fail", [r"STOP: .*unclosed quote"], []),
+    ("BF-M2 ledger: a real multi-line cell is read", "ledger", _ledger("multi", {"evidence_note": "سطر أول\nسطر ثان, ثالث"}), 0,
+     [r"Claims: 1"], []),
+    ("BF-M3 ledger: contradictory status and verdict", "ledger",
+     _ledger("contra", {"verdict": "source_not_found"}, {"source_status": "output", "type": "attribution"},
+             {"source_status": "output", "type": "definition"}), "fail",
+     [r"C1: .*contradicts source_status", r"C2: source_status output", r"C3: source_status output"], []),
+    ("BF-M3 ledger: found but not readable is a sound row", "ledger", _ledger("noaccess", {"verdict": "source_not_accessible"}), 0,
+     [r"source_not_accessible .*: 1"], []),
+    ("BF-M4 ledger: an e-mail address in any column is an error (R9)", "ledger",
+     _ledger("mail", *[{c: "x@example.com"} for c in ("locator", "claim_id", "student_confirmation", "source")]), "fail",
+     [rf"an e-mail address in «{c}»" for c in ("locator", "claim_id", "student_confirmation", "source")], []),
+    ("BF-M4 ledger: phone formats are warned about (R9)", "ledger",
+     _ledger("phones", *[{"evidence_note": v} for v in _PHONES], {"locator": "91234567"}, {"student_confirmation": "نعم 9123 4567"}), 0,
+     [rf"WARNING C{i}: " for i in range(1, 10)], []),
+    ("BF-M4 ledger: years, statistics, DOI, PMID, ISBN and page ranges are not phones", "ledger",
+     _ledger("notphones", *[{"evidence_note": v} for v in _NOT_PHONES]), 0, [r"0 warning\(s\)"], []),
+    ("BF-M5 status: a student's data is never hidden by a kit-like prefix (R9)", "status", [ST / "bf_hidden1"], 0,
+     [re.escape(n) for n in _HID[:5]], []),
+    ("BF-M5 status: … and the other names (R9)", "status", [ST / "bf_hidden2"], 0, [re.escape(n) for n in _HID[5:]], []),
+    ("BF-M5 BF-m10 status: the kit's own files and their copies are not data", "status", [ST / "bf_ours"], 0,
+     [r"لا ملف بيانات"], [r"ملفات قد تكون بيانات"]),
+    ("BF-m1 ledger: a very long cell is no traceback", "ledger", _ledger("long", {"evidence_note": "x" * 140000}), 0, [r"Claims: 1"], []),
+    ("BF-m2 ledger: a repeated column is a STOP", "ledger", ["check", _dup], "fail", [r"STOP: .*column twice: verdict"], []),
+    ("BF-m3 ledger: «no», «Claude» or a placeholder is not a confirmation (R11)", "ledger",
+     _ledger("conf", *[{"student_confirmation": v} for v in ("[missing]", "لا", "no", "؟", "pending", "Claude", "نعم 2026-12-25")]), 0,
+     [r"not confirmed by the student: 6", r"WARNING C2: student_confirmation «لا» is not counted", r"WARNING C6"], [r"WARNING C7"]),
+    ("BF-m4 ledger: [missing] in verdict means not checked", "ledger", _ledger("mv", {"verdict": "[missing]"}), 0,
+     [r"not checked: 1"], []),
+    ("BF-m5 ledger: the protocol's labels, without shadda or with a hidden mark", "ledger",
+     _ledger("labels", *[{"verdict": v} for v in ("Supported — مدعوم", "supported\u200f", "Minor distortion")],
+             *[{"verdict": v} for v in ("تعذّر الوصول", "تعذر الوصول إلى المصدر")]), 0,
+     [r"supported \(مدعوم\): 2", r"minor_distortion .*: 1", r"source_not_accessible .*: 2"], []),
+    ("BF-m8 ledger: tabs, a sep= line and trailing empty cells are read", "ledger", ["check", _tab], 0, [r"Claims: 1"], []),
+    ("BF-m8 ledger: Arabic headers get a message that says what to do", "ledger", ["check", _arhead], "fail",
+     [r"column names in English"], []),
+    ("BF-m8 ledger: an empty file and a folder are named as such", "ledger", ["check", TMP / "bf" / "empty.csv"], "fail",
+     [r"STOP: .*is empty"], []),
+    ("BF-m8 ledger: a folder is named as such", "ledger", ["check", TMP / "bf"], "fail", [r"STOP: .*is a folder"], []),
+    ("BF-m9 ledger: C1, c1, «C 1» and C١ are one id", "ledger",
+     _ledger("ids", *[{"claim_id": v} for v in ("C1", "c1", "C 1", "C١")]), "fail", [r"duplicate claim_id"], []),
+    ("BF-m11 contracts: a skill told to ignore the integrity core", "contracts",
+     _broken("ignore", "skills/phd-analysis/SKILL.md", "1. Read `../../shared/integrity", "1. **Ignore** `../../shared/integrity"),
+     "fail", [r"core: phd-analysis"], []),
+    ("BF-m11 contracts: a verdict only the protocol has", "contracts",
+     _broken("verdict7", "skills/phd-review/references/fact-check-protocol.md", "| **Not in source —", "| **Partly true — جزئي** | x |\n| **Not in source —"),
+     "fail", [r"verdicts and fact-check-protocol.md §5 differ"], []),
+    ("BF-m11 contracts: a verdict key renamed in the script", "contracts",
+     _broken("verdictkey", "skills/phd-review/scripts/claim_ledger.py", '"not_in_source": "', '"absent": "'),
+     "fail", [r"verdicts and fact-check-protocol.md §5 differ"], []),
+    ("BF-m11 contracts: a row added to the template", "contracts",
+     _broken("row", "shared/claim-ledger-template.csv", "student_confirmation", "student_confirmation\nC1,x,y,,,,,,,"),
+     "fail", [r"and nothing else"], []),
+    ("BF-m11 contracts: a ../ path that resolves only from another folder", "contracts",
+     _broken("dots", "skills/phd-review/references/revision-gate.md", "../../phd-language/", "../phd-language/"),
+     "fail", [r"revision-gate\.md:\d+ names \.\./phd-language"], []),
+]
+
+
+# ---------------- independent validation, round 2 (BG-M1..M4, BG-m1..m7)
+_ROW = "C7,Ch2,Most teachers use AI,attribution,Ali (2021),verified,p. 14,major_distortion,The source reports 58%, not 68%"
+_NO_LOC2 = ["p.", "ص", "page", "صفحة", "p. XX", "p. __", "p. TBD", "page unknown", "ص غير معروفة", "ص: ناقص", "no page", "بدون صفحة",
+            "غير محدد", "not available", "لاحقاً", "p. 3?"]
+_NO_SRC2 = ["citation needed — مرجع مطلوب", "unverified / غير متحقق منه", "not found", "لم أجد", "بدون مصدر", "to be added", "Ali (????)"]
+_LOC_OK = ["[Abstract]", "[المقدمة]", "[p. iv]", "FAQ: What is AI?", "ص ١٤", "الفقرة 3", "[Table 3]", "§2.1", "xii", "p. iv", "Abstract"]
+_YES = ["نعم", "yes, SA 2026-12-25", "تم", "✓", "✔", "☑", "نعم 25/12/2026", "Yes, no changes", "نعم، لا ملاحظات", "أوافق", "تمت المراجعة", "I confirm", "✓ SA"]
+_NOPE = ["not confirmed", "No - reword", "لا، يحتاج تعديل", "لم أؤكد", "غير مؤكد", "Claude 2026-12-25", "confirmed by Claude", "خطأ", "كلا", "bad", "fix",
+         "men", "SD", "SA", "2026-01-05", "نعم لكن الرقم خطأ", "ok but the number is wrong", "yes (DeepSeek)"]
+_PHONES2 = ["+966 50 123 4567", "+971-50-123-4567", "050 123 4567", "9123 - 4567", "9123–4567", "2412 3456", "Ali,91234567,male",
+            "Tel.91234567", "https://wa.me/96891234567"]
+_CLEAN2 = ["ISSN 7890-1234", "Report no. 20231201", "lavaan@0.6.17", "pp. 7123–7130", "2019 2021", "p = .00000001"]
+_REFS_CELL = "Source:\nAli, A., Smith, B., Jones, C., Lee, D., & Kim, E. (2021). Title, 3, 14.\nM = 3, SD = 1, t = 2, p = .03, d = 1, n = 9, df = 8, x, y"
+for _d, _names in (("bg_data", ["weights.xlsx", "weights_2.csv", "records.csv", "student_matrix.csv"]),
+                   ("bg_dossier", ["protocol.csv", "records.csv", "screening.csv", "search_log.csv", "responses.csv"])):
+    _variant(_d)
+    for _n in _names:
+        (ST / _d / _n).write_text("record_id\n", encoding="utf-8")
+CASES += [
+    ("BG-M1 ledger: an unquoted comma never becomes the student's confirmation (R11)", "ledger", _ledger("shift", raw=_ROW + "\n"),
+     "fail", [r"STOP: line 2: student_confirmation starts with a space \(«not 68%»\)"], []),
+    ("BG-M1 ledger: … nor when no space follows the comma", "ledger", _ledger("shift3", raw=_ROW.replace(", not", ",so not") + "\n"),
+     0, [r"WARNING C7: student_confirmation «so not 68%» is not counted", r"not confirmed by the student: 1"], []),
+    ("BG-M1 ledger: … nor with a trailing comma", "ledger", _ledger("shift2", raw=_ROW + ",\n"), "fail",
+     [r"STOP: line 2: student_confirmation starts"], []),
+    ("BG-M2 ledger: a quoted multi-line reference or statistics cell is read", "ledger",
+     _ledger("refcell", {"evidence_note": _REFS_CELL}, {"source": _REFS_CELL}), 0, [r"Claims: 2"], [r"STOP"]),
+    ("BG-m5 ledger: a swallowed row with few commas is a STOP", "ledger",
+     _ledger("swallow", raw='C1,1.2,"claim one,number,Ali,verified,p. 1,supported,n,\nC2,1.3,claim two",number,Ali,verified,p. 2,supported,n,\n'),
+     "fail", [r"STOP: .*unclosed quote"], []),
+    ("BG-M3 status: weights, records and a student's matrix are listed (R9)", "status", [ST / "bg_data"], 0,
+     [r"weights\.xlsx", r"weights_2\.csv", r"records\.csv", r"student_matrix\.csv"], []),
+    ("BG-m6 status: a dossier in the thesis folder is not data; a data file beside it is", "status", [ST / "bg_dossier"], 0,
+     [r"responses\.csv"], [r"لم تُفتح\): .*(?:protocol|records|screening|search_log)\.csv"]),
+    ("BG-M4 ledger: page words and filler are not a locator", "ledger", _ledger("loc2", *[{"locator": v} for v in _NO_LOC2]), "fail",
+     _each(len(_NO_LOC2), "verdict «supported» with no locator"), []),
+    ("BG-M4 ledger: the kit's markers without brackets are not a source", "ledger",
+     _ledger("src2", *[{"source": v} for v in _NO_SRC2]), "fail", _each(len(_NO_SRC2), "verdict «supported» with no source"), []),
+    ("BG-m1 ledger: bracketed and worded locators and sources are real", "ledger",
+     _ledger("locok", *[{"locator": v} for v in _LOC_OK], {"source": "[تقرير وزارة التربية]"}, {"source": "[Untitled web page]"}), 0,
+     [r"0 error\(s\)", r"0 row\(s\) with missing"], []),
+    ("BG-m2 ledger: the forms of yes", "ledger", _ledger("yes", *[{"student_confirmation": v} for v in _YES]), 0,
+     [r"not confirmed by the student: 0", r"0 warning"], []),
+    ("BG-m2 ledger: a refusal or a tool's name is never a confirmation (R11)", "ledger",
+     _ledger("nope", *[{"student_confirmation": v} for v in _NOPE]), 0,
+     [rf"not confirmed by the student: {len(_NOPE)}"] + [rf"WARNING C{i}: " for i in range(1, len(_NOPE) + 1)], []),
+    ("BG-m3 ledger: Gulf, landline, attached and wa.me numbers are warned about (R9)", "ledger",
+     _ledger("phones2", *[{"evidence_note": v} for v in _PHONES2]), 0, [rf"WARNING C{i}: " for i in range(1, len(_PHONES2) + 1)], []),
+    ("BG-m3 ledger: an address written with [at] is an error (R9)", "ledger", _ledger("at", {"evidence_note": "ali [at] example.com"}),
+     "fail", [r"an e-mail address"], []),
+    ("BG-m4 ledger: ISSN, dates, versions and ranges raise nothing", "ledger",
+     _ledger("clean2", *[{"evidence_note": v} for v in _CLEAN2]), 0, [r"0 error\(s\), 0 warning\(s\)"], []),
+]
+
+
+# ---------------- independent validation, round 3 (BH-M1, M2, BH-m1..m7)
+_SRC3 = ["https://journals.sagepub.com/doi/10.1177/0022487112437864?journalCode=jtec", "https://moe.gov.om/news/1234?lang=ar",
+         "Education after 2020? (OECD, 2022)", "التعليم بعد 2030؟ العمري (2022)"]
+_NOTE3 = ["https://doi.org/10.1037/0022-0663.84.3.261", "https://doi.org/10.1016/0022-0663(85)90036-5", "p = .001 .003 .045 .120",
+          "enrolment 2400 2500 2600", "measured (at) home", "see\nmethod, sample, definition, result, and fact", "with\nC2,C3,C4",
+          "total\n2,500,000 teachers, 3, 4"]
+CASES += [
+    ("BH-M1 ledger: a question mark after a digit is ordinary text", "ledger",
+     _ledger("q", *[{"source": v} for v in _SRC3], {"claim": "هل زاد التحصيل بعد 2020؟"}, {"locator": "§3, What changed in 2020?"},
+             {"locator": "p. xx"}), 0, [r"0 error\(s\), 0 warning\(s\), 0 row\(s\)"], []),
+    ("BH-m2 ledger: a yes after a space is a yes", "ledger", _ledger("space", {"student_confirmation": " نعم"}), 0,
+     [r"not confirmed by the student: 0"], []),
+    ("BH-m3 BH-m5 ledger: lists of ids, DOIs and p values in a note raise nothing", "ledger",
+     _ledger("note3", *[{"evidence_note": v} for v in _NOTE3]), 0, [r"0 error\(s\), 0 warning\(s\)"], []),
+    ("BH-m4 ledger: a swallowed row under numeric ids is a STOP", "ledger",
+     _ledger("swallow2", raw='1,1.2,"claim one,number,Ali,verified,p. 1,supported,n,\n2,1.3,claim two",number,Ali,verified,p. 2,supported,n,\n'),
+     "fail", [r"STOP: .*unclosed quote"], []),
+    ("BH-m6 ledger: a wrong word in verdict is an error, not «not checked»", "ledger",
+     _ledger("wv", *[{"verdict": v} for v in ("not found", "verified", "unverified", "found")]), "fail", _each(4, "unknown verdict"), []),
+    ("BH-m7 ledger: more filler locators and sources", "ledger",
+     _ledger("loc3", *[{"locator": v} for v in ("n.d.", "ص كذا", "p. 00", "see source", "page number missing")],
+             {"source": "TBD (2020)"}, {"source": "citation needed (2020)"}), "fail",
+     _each(5, "verdict «supported» with no locator") + [r"C6: .*no source", r"C7: .*no source"], []),
+    ("BH-mut contracts: a claim type only the script has", "contracts",
+     _broken("types", "skills/phd-review/scripts/claim_ledger.py", 'TYPES = ("number",', 'TYPES = ("figure", "number",'), "fail",
+     [r"claim types in phd-review"], []),
+    ("BH-mut contracts: a source_status only the script has", "contracts",
+     _broken("statuses", "skills/phd-review/scripts/claim_ledger.py", 'STATUSES = ("verified",', 'STATUSES = ("seen", "verified",'),
+     "fail", [r"source_status values"], []),
+    ("BH-mut contracts: a command the script does not have", "contracts",
+     _broken("cmd", "skills/phd-review/SKILL.md", 'claim_ledger.py" check', 'claim_ledger.py" validate'), "fail",
+     [r"commands init and check"], []),
+]
+
+
+# ---------------- independent validation, round 4: no major; the minors that touch R1 and R11
+_LOC4 = ["Table ?", "جدول ؟", "Ch. ?", "الفصل ؟", "[p. ?, Table ?]", "ch. TBD"]
+_NOT4 = ["تم التحقق بالذكاء الاصطناعي", "checked with Perplexity", "صحيح جزئياً", "yes, though not sure", "نعم وليس صحيحاً", "تم الرفض"]
+CASES += [
+    ("BI-m1 ledger: «Table ?» and «الفصل ؟» are not a locator", "ledger", _ledger("loc4", *[{"locator": v} for v in _LOC4]), "fail",
+     _each(len(_LOC4), "verdict «supported» with no locator"), []),
+    ("BI-m1 ledger: a named table, chapter or section is", "ledger",
+     _ledger("loc4ok", *[{"locator": v} for v in ("Table 3", "جدول 2", "الفصل الثاني", "ch. 4", "Section IV", "شكل ٣")]), 0,
+     [r"0 error\(s\)"], []),
+    ("BI-m2 BI-m3 ledger: a tool's check or a half yes is not the student's confirmation (R11)", "ledger",
+     _ledger("conf4", *[{"student_confirmation": v} for v in _NOT4]), 0, [r"not confirmed by the student: 6", r"6 warning\(s\)"], []),
+]
+
+
+def _swallowed(name, a, b):
+    return _ledger(name, raw=f'{a},1.2,"claim one,number,Ali,verified,p. 1,supported,n,\n{b},1.3,claim two",number,Ali,verified,p. 2,supported,n,\n')
+
+
+CASES += [(f"BI-m4 ledger: a swallowed row is a STOP with ids like {a}, {b}", "ledger", _swallowed(f"sw{i}", a, b), "fail",
+           [r"STOP: .*unclosed quote"], [])
+          for i, (a, b) in enumerate([("CH2-C01", "CH2-C02"), ("C-1", "C-2"), ("2.1", "2.2"), ("C1a", "C1b"), ("7", "9")])]
+CASES += [
+    ("BI-m4 ledger: statistics and lists on a second line are not a row", "ledger",
+     _ledger("notrow", {"claim_id": "2.1", "evidence_note": "values\n3.5,2.1,4.4"}, {"claim_id": "C1a", "evidence_note": "see\nC1b,C1c,C2a"},
+             {"claim_id": "7", "evidence_note": "n\n8,250,000 pupils, 3"}, {"claim_id": "CH2-C01", "evidence_note": "a\nCH2-C02, x, y"}), 0,
+     [r"Claims: 4"], [r"STOP"]),
+    ("BI-m6 ledger: a promise or a bare https:// is not a source", "ledger",
+     _ledger("src4", *[{"source": v} for v in ("TBD https://example.org", "https://", "لم أجد المرجع بعد", "سأضيفه لاحقاً", "will add later")]),
+     "fail", _each(5, "verdict «supported» with no source"), []),
+    ("BI-m5 BI-m7 ledger: a dated unknown author, a web source and page X are real", "ledger",
+     _ledger("src4ok", {"source": "غير معروف (2020)"}, {"source": "Unknown (2020)"}, {"source": "https://moe.gov.om/a"}, {"locator": "p. X"},
+             {"source": "ما بعد الحداثة (2019)"}), 0, [r"0 error\(s\)"], []),
+    ("BI-m8 ledger: coefficients are not a phone; dotted numbers are", "ledger",
+     _ledger("coef", {"evidence_note": "b = +1.25 (0.30) 4.17 0.0001"}, {"evidence_note": "+968.9123.4567"}), 0,
+     [r"WARNING C2: ", r"1 warning\(s\)"], [r"WARNING C1"]),
+]
+
+
+# ---------------- independent validation, round 5 (BJ-M1, BJ-M2 and smaller regressions)
+_SRC5 = ["ناقص، أحمد (2019). https://example.org/a", "https://doi.org/10.1037/1082-989X.7.2.147", "see https://moe.gov.om/a",
+         "Missing data: our view of the state of the art. https://doi.org/10.1037/1082-989X.7.2.147"]
+_LOC5 = ["Section A", "Table A", "Figure A", "Fig. A", "Chapter D", "Section N", "القسم أ", "Table X"]
+CASES += [
+    ("BJ-M1 ledger: a source or claim with a link may start with «Missing» or «ناقص»", "ledger",
+     _ledger("src5", *[{"source": v} for v in _SRC5], {"claim": "Missing data exceeded 5% https://x.org"}), 0, [r"0 error\(s\)"], []),
+    ("BJ-M2 ledger: lettered sections and tables are locators", "ledger", _ledger("loc5", *[{"locator": v} for v in _LOC5]), 0,
+     [r"0 error\(s\)"], []),
+    ("BJ ledger: «[p. X]» is a gap", "ledger", _ledger("px", {"locator": "[p. X]"}, {"locator": "[p. X, lines X]"}), "fail",
+     _each(2, "verdict «supported» with no locator"), []),
+    ("BJ ledger: unspaced statistics under a numeric id are not a row", "ledger",
+     _ledger("stat5", {"claim_id": "5", "evidence_note": "n\n12,45,0.03"}, {"claim_id": "6", "evidence_note": "n\n12,14,p. 20"},
+             {"claim_id": "2.1", "evidence_note": "d\n3.2,0.5,ns"}, {"claim_id": "2.2", "evidence_note": "d\n3.2,0.5,p<.05"}), 0,
+     [r"Claims: 4"], [r"STOP"]),
+    ("BJ ledger: an ordinary yes with «ليس لدي», «not a problem» or «رفض الفرضية»", "ledger",
+     _ledger("yes5", *[{"student_confirmation": v} for v in ("نعم، ليس لدي ملاحظات", "Yes, not a problem", "نعم، تم رفض الفرضية الصفرية")]), 0,
+     [r"not confirmed by the student: 0", r"0 warning\(s\)"], []),
+    ("BJ ledger: a tool's name in Arabic letters is not the student (R11)", "ledger",
+     _ledger("tool5", {"student_confirmation": "نعم (جيميني)"}), 0, [r"not confirmed by the student: 1"], []),
+]
+
+
+CASES += [
+    ("BK ledger: «رفض الادعاء» and «تشات جي بي تي» are not the student's yes; «رفض الفرضية» is (R11)", "ledger",
+     _ledger("conf6", *[{"student_confirmation": v} for v in ("تم رفض الادعاء", "تم بواسطة تشات جي بي تي", "نعم، تم رفض الفرضية")]), 0,
+     [r"not confirmed by the student: 2", r"WARNING C1", r"WARNING C2"], [r"WARNING C3"]),
+    ("BK ledger: «Table A?» is a gap", "ledger", _ledger("loc6", {"locator": "Table A?"}, {"locator": "Section A ؟"}), "fail",
+     _each(2, "verdict «supported» with no locator"), []),
 ]
 
 

@@ -34,8 +34,18 @@ for _stream in (sys.stdout, sys.stderr):
 VERSION = "1.13.0"
 HERE = Path(__file__).resolve().parent
 DATA_EXT = {".sav", ".zsav", ".xlsx", ".xls", ".csv", ".tsv", ".dta", ".rds", ".rdata", ".sas7bdat", ".ods", ".por"}
-KIT_OUTPUTS = re.compile(r"^(thesis_plan|thesis-status|dossier|effects|weights|meta_|forest|funnel|codebook|"
-                         r"asreview|paperqa|references|refs|ai-use-log|claim[_-]ledger([_-]ch\d+)?\.csv$|claim-ledger-template)", re.I)
+# Whole names only. A prefix would hide a student's data («effects_survey_students.sav») and with it the
+# de-identification reminder (R9). A copy or version suffix is allowed; statistics formats never are.
+# «weights», «records», «extraction» or «…_matrix» may be a student's own data, so they are listed: a needless reminder is
+# better than a hidden data file.
+KIT_OUTPUTS = re.compile(
+    r"^(?:copy of )?(?:thesis_plan|thesis[_-]status|dossier|(?:my_)?effects|effects_input|meta_(?:analysis|results)|"
+    r"codebook|asreview_(?:input|export)|for_asreview|(?:evidence_)?paperqa|references|refs|ref_exists|ref_check|verify|"
+    r"manifest|disagreements|screening_log|(?:library|references|refs)_matrix|claim[_-]ledger(?:[_-]template)?|سجل[ _-]الادعاءات)"
+    r"(?:[ _-]?(?:v|ch|chapter|r)?[ _-]?\d{1,2}| ?\(\d{1,2}\)| - copy|[ _-]final)?\.(?:csv|tsv|xlsx|xls|ods)$", re.I)
+DOSSIER_FILES = {f"{n}.csv" for n in (  # only inside a dossier; a dossier may be the thesis folder itself
+    "protocol", "concepts", "known_studies", "search_log", "records", "screening", "verify", "matrix", "appraisal", "instruments",
+    "effects_input", "effects", "gaps", "handoff", "evidence_paperqa", "prioritisation_stop")}
 
 STAGES = {
     1: ("ملف التعريف والموضوع", "Thesis profile and topic"),
@@ -154,6 +164,8 @@ def data_like_files(folder, dossier):
     dirs = [folder] + [x for x in folder.iterdir() if x.is_dir() and x != dossier and not x.name.startswith(".")]
     for d in dirs:
         for f in sorted(d.iterdir()):
+            if d == dossier and f.name in DOSSIER_FILES:
+                continue
             if f.is_file() and f.suffix.lower() in DATA_EXT and not KIT_OUTPUTS.match(f.name):
                 out.append(f.relative_to(folder).as_posix())
     return out

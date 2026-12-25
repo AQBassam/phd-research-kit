@@ -6,8 +6,8 @@ comments. Language-only editing stays with phd-language.
 
 ## Before the first round
 
-1. **Material gate first (R5).** Read `ai_policy`. Under `editing-only` or `prohibited`, no new prose is
-   proposed: give the findings and questions, and the student rewrites.
+1. **Material gate first (R5).** Read `ai_policy`. Under `editing-only`, `prohibited` or `unknown`, no new
+   prose is proposed: give the findings and questions, and the student rewrites.
 2. **Name the targets.** List the issues to resolve, from the critique, the supervisor tracker or the reviewer
    matrix, each with its id. A change that serves no listed issue is not proposed.
 3. **Keep the previous version.** Never overwrite the student's file. Save each round as a new copy
@@ -29,5 +29,6 @@ list what is still open. A rejected change is not proposed again unless the stud
 
 ## With the claim ledger
 
-If a `claim_ledger.csv` exists, re-check every claim whose wording changed (`fact-check-protocol.md` §8), and
-clear its `verdict` until it is re-checked. Never fill `student_confirmation` (R11).
+If a `claim_ledger.csv` exists, empty the `verdict` and `evidence_note` of every claim whose wording changed and re-check it
+(`fact-check-protocol.md` §8). An earlier `student_confirmation` does not cover the new wording: list those claim
+ids and ask the student to confirm again. Never fill `student_confirmation` (R11).
