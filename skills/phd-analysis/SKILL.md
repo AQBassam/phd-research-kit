@@ -67,6 +67,7 @@ Pooled results from `meta_analysis.py` (phd-literature): the pooled estimate is 
 After the material gate (numbers only from this session's runs or the student's output). Structure per RQ: restate RQ → analysis used → table → text (statistic, then meaning) → no comparison with literature (that is the discussion, phd-writing). Arab-university convention: present the question/hypothesis, then «وللإجابة عن هذا السؤال، حُسبت…», then the table, then the reading of the table. Use neutral wording for survey differences: «تبعاً لمتغير…» rather than causal «أثر». Word every finding at the strength the design allows (`../../shared/claim-strength.md`); before delivering the chapter run `../phd-language/scripts/text_lint.py claims --design <design>` and `xref` (table/figure numbering) on it.
 
 ## figures
+If there is a figure and table plan (`figure_plan.md`, from phd-writing's outline), follow its numbering and message, and report what was produced so its status can be updated. A planned figure with no data is not drawn.
 Generate with matplotlib from the student's data: one message per figure, axis labels with units, error bars defined in the caption (SD, SE or 95% CI), no 3-D or decorative effects, grayscale-safe. Number and caption in APA style (Figure 1 / شكل 1, title above in italics, note below). Arabic labels: use an Arabic-capable font and reshape text (`arabic_reshaper` + `python-bidi`) so letters connect.
 
 ## qual

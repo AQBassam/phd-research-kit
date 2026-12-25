@@ -51,6 +51,24 @@ Follow `references/fact-check-protocol.md`.
 4. Table: claim · cited source · verdict · evidence (short paraphrase + locator) · suggested correction.
 5. "Not found" is never upgraded to "false" without evidence; say what was searched.
 
+## claim-ledger
+
+The claim registry can be kept as a file, `claim_ledger.csv`, in the student's folder, shared with phd-literature and phd-writing. It is **optional**: offer it once when a text has more than about 20 checkable claims, and do not create it if the student declines.
+
+```bash
+python3 "<skill base>/scripts/claim_ledger.py" init  --out "/path/claim_ledger.csv"
+python3 "<skill base>/scripts/claim_ledger.py" check "/path/claim_ledger.csv"
+```
+- Two different questions, two columns: `source_status` says the source **exists**; `verdict` says it **supports the claim**. A verified reference with no verdict is not a supported claim (R1).
+- Only fact-check writes `verdict` and `evidence_note`, and only after reading the source. Unknown cells stay empty or `[missing]`.
+- `student_confirmation` is filled by the student only (R11).
+- No participant names, quotations or raw data in any cell: use the participant code or the analysis output's name (R9).
+- Report `check`'s ERROR, WARNING and MISSING lines as printed.
+
+## revision-gate
+
+When the student revises after a critique or comments, follow `references/revision-gate.md`: at most 3 rounds, the student accepts or rejects each change, the previous version is kept, and each round ends with a difference summary.
+
 ## references
 
 ```bash

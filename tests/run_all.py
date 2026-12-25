@@ -50,6 +50,8 @@ S = {
     "qual": ROOT / "skills/phd-analysis/scripts/qual_exchange.py",
     "meta": ROOT / "skills/phd-literature/scripts/meta_analysis.py",
     "status": ROOT / "skills/phd-planning/scripts/thesis_status.py",
+    "contracts": ROOT / "tests/check_contracts.py",
+    "ledger": ROOT / "skills/phd-review/scripts/claim_ledger.py",  # claim ledger (orchestra contracts)
     "format": ROOT / "skills/phd-review/scripts/thesis_format.py",  # 1.9.0: university-profile format check
     "docx": ROOT / "tests/check_docx.py",  # runs apa_stats.py --docx and checks the Word file (1.8.0, F1)
     "skill-text": ROOT / "tests/check_skill_text.py",  # AL-02..AL-04: rules that live only in instructions
@@ -1586,6 +1588,83 @@ CASES = [
     ("format: 1.12.0 BE-m6 an abstract limit of 0 → ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_abs_zero.json"], "fail", [r"ERROR: abstract_limits\.default\.max_words must be above zero"], []),
     ("format: 1.12.0 BE-m6 a negative min_words → ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_min_neg.json"], "fail", [r"ERROR: min_words\.masters must be above zero"], []),
     ("format: 1.12.0 BE-m6 abstract_limits written as a list → ERROR", "format", [TF / "good.docx", "--profile", TF / "pf_abs_list.json"], "fail", [r"ERROR: abstract_limits must be an object"], []),
+]
+
+
+# ---------------- claim ledger (skills/phd-review/scripts/claim_ledger.py); fixtures are synthetic
+LG = FX / "ledger"
+_LGDIR = TMP / "مجلد الرسالة"  # an Arabic path with a space
+_LGDIR.mkdir()
+shutil.copy(LG / "ok.csv", _LGDIR / "claim_ledger.csv")
+CASES += [
+    ("ledger: a sound ledger passes; missing fields are listed, not filled", "ledger", ["check", LG / "ok.csv"], 0,
+     [r"Claims: 4 · checkable: 3 · not checked: 1 · not confirmed by the student: 4", r"MISSING C2: source, source_status, locator",
+      r"supported \(مدعوم\): 2", r"0 error\(s\)"], [r"ERROR", r"MISSING C4"]),
+    ("ledger: Excel's BOM, CRLF and semicolons are read", "ledger", ["check", LG / "ok_excel.csv"], 0,
+     [r"Claims: 4", r"0 error\(s\)"], [r"STOP"]),
+    ("ledger: an Arabic folder name with a space", "ledger", ["check", _LGDIR / "claim_ledger.csv"], 0, [r"Claims: 4"], []),
+    ("ledger: a non-UTF-8 file is a clear STOP", "ledger", ["check", LG / "ok_cp1256.csv"], "fail", [r"STOP: .*not UTF-8"], []),
+    ("ledger: duplicate id, unknown verdict and type, empty claim and id", "ledger", ["check", LG / "bad.csv"], "fail",
+     [r"ERROR C1: duplicate claim_id", r"C2: unknown verdict «proved»", r"C7: claim is empty", r"claim_id is empty",
+      r"C8: unknown type «opinion»"], []),
+    ("ledger: «supported» needs a source, a locator and a source that exists (R1)", "ledger", ["check", LG / "bad.csv"], "fail",
+     [r"C3: verdict «supported» with no source", r"C4: verdict «supported» with no locator",
+      r"C5: verdict «supported» needs source_status"], []),
+    ("ledger: an interpretation takes no verdict; an e-mail address stops the check (R9)", "ledger", ["check", LG / "bad.csv"],
+     "fail", [r"C6: an interpretation", r"C9: an e-mail address"], []),
+    ("ledger: a phone-shaped number is a warning, not a failure", "ledger", ["check", LG / "warn.csv"], 0,
+     [r"WARNING C1: a number of 8 digits"], []),
+    ("ledger: a DOI is not mistaken for a phone number", "ledger", ["check", LG / "doi.csv"], 0, [r"0 warning\(s\)"], []),
+    ("ledger: missing columns are a STOP", "ledger", ["check", LG / "nocols.csv"], "fail", [r"STOP: .*lacks the column"], []),
+    ("ledger: a missing file is a STOP", "ledger", ["check", LG / "none.csv"], "fail", [r"STOP: file not found"], []),
+    ("ledger: init writes the header", "ledger", ["init", "--out", TMP / "new_ledger.csv"], 0, [r"Created"], []),
+    ("ledger: init never overwrites", "ledger", ["init", "--out", _LGDIR / "claim_ledger.csv"], "fail",
+     [r"STOP: .*already exists"], []),
+    ("status: a saved claim ledger is not a data file", "status", [ST / "s4_ledger"], 0,
+     [r"المرحلة 4 من 8", r"لا ملف بيانات"], [r"claim_ledger"]),
+    ("status: a data file beside the claim ledger is still seen (R9)", "status", [ST / "s4_ledger_data"], 0,
+     [r"responses\.csv"], [r"claim_ledger"]),
+]
+
+
+# ---------------- structural contracts (tests/check_contracts.py): the repository passes, each broken copy fails
+def _broken(name, path, old, new):
+    d = TMP / "contracts" / name
+    for folder in (".claude-plugin", "skills", "shared"):
+        shutil.copytree(ROOT / folder, d / folder, ignore=shutil.ignore_patterns("__pycache__"))
+    f = d / path
+    t = f.read_text(encoding="utf-8") if f.exists() else ""
+    assert old in t, (name, old)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(t.replace(old, new, 1) if old else new, encoding="utf-8")
+    return ["--root", d]
+
+
+CASES += [
+    ("contracts: the repository keeps them", "contracts", [], 0, [r"Contracts: OK"], [r"FAIL"]),
+    ("contracts: a tenth skill breaks the catalogue", "contracts",
+     _broken("ten", "skills/phd-extra/SKILL.md", "", "reads ../../shared/integrity-rules.md\n"), "fail",
+     [r"catalogue: 10 skills"], []),
+    ("contracts: a version in the marketplace", "contracts",
+     _broken("market", ".claude-plugin/marketplace.json", '"category"', '"version": "9.9.9", "category"'), "fail",
+     [r"marketplace\.json has a version"], []),
+    ("contracts: a referral to a skill that does not exist", "contracts",
+     _broken("referral", "skills/phd-review/SKILL.md", "## Pick the mode", "Hand off to phd-figures.\n## Pick the mode"), "fail",
+     [r"unknown skill phd-figures"], []),
+    ("contracts: a named file that does not exist", "contracts",
+     _broken("path", "skills/phd-review/SKILL.md", "`references/revision-gate.md`", "`references/revision-gates.md`"), "fail",
+     [r"references/revision-gates\.md, which does not exist"], []),
+    ("contracts: a skill that drops the integrity core", "contracts",
+     _broken("core", "skills/phd-design/SKILL.md", "shared/integrity-rules.md", "shared/arabic-academic.md"), "fail",
+     [r"core: phd-design"], []),
+    ("contracts: a ledger template that lost a column", "contracts",
+     _broken("template", "shared/claim-ledger-template.csv", ",student_confirmation", ""), "fail",
+     [r"does not have the script's columns"], []),
+    ("OC-01 revision gate: the student decides, 3 rounds, previous version kept", "skill-text", ["gate"], 0,
+     [r"OC-01 OK"], [r"FAIL"]),
+    ("OC-02 figure plan: no invented values", "skill-text", ["figure-plan"], 0, [r"OC-02 OK"], [r"FAIL"]),
+    ("OC-03 claim ledger: optional, existence is not support, no participant data", "skill-text", ["ledger-rules"], 0,
+     [r"OC-03 OK"], [r"FAIL"]),
 ]
 
 

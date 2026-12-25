@@ -35,7 +35,7 @@ VERSION = "1.13.0"
 HERE = Path(__file__).resolve().parent
 DATA_EXT = {".sav", ".zsav", ".xlsx", ".xls", ".csv", ".tsv", ".dta", ".rds", ".rdata", ".sas7bdat", ".ods", ".por"}
 KIT_OUTPUTS = re.compile(r"^(thesis_plan|thesis-status|dossier|effects|weights|meta_|forest|funnel|codebook|"
-                         r"asreview|paperqa|references|refs|ai-use-log)", re.I)
+                         r"asreview|paperqa|references|refs|ai-use-log|claim[_-]ledger([_-]ch\d+)?\.csv$|claim-ledger-template)", re.I)
 
 STAGES = {
     1: ("ملف التعريف والموضوع", "Thesis profile and topic"),

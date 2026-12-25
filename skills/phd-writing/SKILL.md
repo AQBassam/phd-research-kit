@@ -33,10 +33,18 @@ description: "المرحلة 6 من 8 — الصياغة. تحوّل ملاحظ�
 ## outline
 Each heading gets: target words (sum = chapter target from the profile), the one-sentence claim the section makes, the sources/data it will draw on, and — where the student has not supplied material — the questions they must answer. Order sections so each prepares the next (funnel: broad → the gap → this study). Flag sections with no material yet.
 
+**Figure and table plan.** When a chapter will carry figures or tables, add the plan under the outline, before any prose (save as `figure_plan.md` if the student wants a file):
+
+| No. | Section | RQ | Message (one) | Figure or table | Data source (file or analysis output) | Status |
+|---|---|---|---|---|---|---|
+
+The plan holds no values: a result not yet produced is `[N = ?]` or «لم يُحلَّل بعد» (R4). Status: planned · data ready · produced · checked. phd-analysis produces the figures and tables; phd-writing only places and discusses them.
+
 ## draft
 1. Input: the student's points, notes, sources, or results. Draft what the input supports; list what is missing; never fill gaps with invented content or with sources the student did not supply or that were not verified in this session.
 2. Every factual sentence carries a citation from the student's sources or a source verified in this session; otherwise it is marked `[citation needed — مرجع مطلوب]`.
 3. Paragraph shape follows the paragraph's job (argue, compare, report, concede). A common shape is claim → evidence synthesised across sources → what it means for this study, but do not force every paragraph into it (`natural-style.md` C2). No echo summaries at paragraph ends (C3).
+   If the folder holds a `claim_ledger.csv`, take claims and their sources from it: a row whose `verdict` is empty or whose `source_status` is not `verified` or `output` is written with `[citation needed — مرجع مطلوب]` or a visible «غير متحقق» note, and a `major_distortion` or `not_in_source` claim is not drafted until the student fixes it. The ledger never replaces the material gate. phd-writing reads verdicts and never writes them.
 4. Before showing a draft longer than ~300 words, run `../phd-language/scripts/text_lint.py style` on it and fix the natural-style findings that apply. For discussion and conclusion drafts, also run `text_lint.py claims --design <design>` and bring every claim to the strength the design allows (`../../shared/claim-strength.md`). Never add errors or roughness on purpose, and never mention detection.
 5. After the draft: points used, points not used and why, claims needing support, and the disclosure reminder.
 6. Deliver substantial drafts as a document, or as tracked changes in a copy of the student's Word file when they supply one.

@@ -174,6 +174,10 @@ F-based d of unknown sign. Report the model, τ² estimator, Q, I² with its CI,
 estimate is imprecise; when the HKSJ factor q < 1 the script uses q* = max(1, q) and prints the unmodified
 interval, so report which one you used. Whether pooling is meaningful and what heterogeneity means are the student's judgment.
 
+## Claim ledger (optional)
+
+If the student keeps a `claim_ledger.csv` (phd-review § claim-ledger), add to it the claims a synthesis rests on: `claim`, `source`, `source_status` (`verified` only after the check above), and `locator` when the full text was read. Leave `verdict` and `student_confirmation` empty: phd-review fills the first, the student the second.
+
 ## Quality bar
 
 - Each study listed was actually seen in a tool result or file this session.

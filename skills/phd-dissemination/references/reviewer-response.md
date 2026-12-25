@@ -36,6 +36,8 @@ student's tracked-changes manuscript, and keep it in step with the letter.
 | R2.4 | Clarify Table 3 | **Partly done — نُفّذ جزئياً** | Renamed columns; did not split the table (reason) | Table 3 | tracked change |
 | R2.5 | Cite X (2024) | **Pending — معلّق** | Student to read the paper first | — | — |
 
+If the paper has a `claim_ledger.csv`, name the claim ids a change touches in **Evidence** (for example «tracked change · C12»), and have those claims re-checked.
+
 Statuses: Done · Partly done · Declined with reason · Pending. The letter is not ready while any row is Pending.
 Before sending, check that every *Done* row has a tracked change at its location, and that no comment is missing
 from the matrix (count the comments in the decision letter).

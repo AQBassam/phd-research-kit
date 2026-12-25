@@ -25,6 +25,23 @@ NEED = {
                        (lit, "انسخه كما هو"), (core, "Haste does not lower the bar")]),
 }
 
+gate = (ROOT / "skills/phd-review/references/revision-gate.md").read_text(encoding="utf-8")
+review = (ROOT / "skills/phd-review/SKILL.md").read_text(encoding="utf-8")
+writing = (ROOT / "skills/phd-writing/SKILL.md").read_text(encoding="utf-8")
+analysis = (ROOT / "skills/phd-analysis/SKILL.md").read_text(encoding="utf-8")
+NEED.update({
+    "gate": ("OC-01", [(review, "references/revision-gate.md"), (gate, "Material gate first (R5)"),
+                       (gate, "The student accepts or rejects each change"), (gate, "never takes a score as the decision"),
+                       (gate, "3 rounds"), (gate, "Keep the previous version"), (gate, "Never fill `student_confirmation`")]),
+    "figure-plan": ("OC-02", [(writing, "Figure and table plan"), (writing, "The plan holds no values"),
+                              (writing, "`[N = ?]`"), (analysis, "A planned figure with no data is not drawn")]),
+    "ledger-rules": ("OC-03", [(review, "It is **optional**"), (review, "filled by the student only (R11)"),
+                               (review, "No participant names, quotations or raw data"),
+                               (review, "A verified reference with no verdict is not a supported claim"),
+                               (writing, "never replaces the material gate"), (writing, "never writes them"),
+                               (lit, "Leave `verdict` and `student_confirmation` empty")]),
+})
+
 
 def address():
     feminine = re.compile(r"(?<![ء-ي])(?:تحققي|تأكدي|راجعي|انسخي|اكتبي|استخدمي|افتحي|ابحثي|أرسلي)(?![ء-ي])")

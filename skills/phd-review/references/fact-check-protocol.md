@@ -27,7 +27,8 @@ Not checkable (label as **interpretation — رأي الباحث**): the student
 
 Long texts have more claims than can be checked one by one in a session. Do not pick claims at random and do
 not stop when the time feels used up. First build a **claim registry**: every checkable claim with an id, location,
-type and cited source. Then check by risk:
+type and cited source. When the student wants it kept, save it as `claim_ledger.csv` with
+`scripts/claim_ledger.py` (SKILL.md § claim-ledger) and record each verdict there. Then check by risk:
 
 | Tier | Which claims | How many to check |
 |---|---|---|

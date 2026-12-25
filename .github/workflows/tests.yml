@@ -41,6 +41,8 @@ jobs:
         run: python tests/check_catalog.py
       - name: Skill front matter parses as YAML (check_frontmatter.py)
         run: python tests/check_frontmatter.py
+      - name: Manifest, skill referrals, paths and ledger contracts (check_contracts.py)
+        run: python tests/check_contracts.py
       - name: The English guide keeps step with the Arabic, file for file (check_guide_en.py)
         run: python tests/check_guide_en.py
 

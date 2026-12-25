@@ -1,0 +1,12 @@
+claim_id,location,claim,type,source,source_status,locator,verdict,evidence_note,student_confirmation
+C1,Ch.1,A claim,number,Ali (2021),verified,p. 3,supported,,
+C1,Ch.1,A claim,number,Ali (2021),verified,p. 3,supported,,
+C2,Ch.1,A claim,number,Ali (2021),verified,p. 3,proved,,
+C3,Ch.1,A claim,number,[missing],verified,p. 3,supported,,
+C4,Ch.1,A claim,number,Ali (2021),verified,,supported,,
+C5,Ch.1,A claim,number,Ali (2021),unverified,p. 3,supported,,
+C6,Ch.1,A claim,interpretation,Ali (2021),verified,p. 3,supported,,
+C7,Ch.1,,number,Ali (2021),verified,p. 3,supported,,
+,Ch.1,A claim,number,Ali (2021),verified,p. 3,supported,,
+C8,Ch.1,A claim,opinion,Ali (2021),verified,p. 3,supported,,
+C9,Ch.1,A claim,number,Ali (2021),verified,p. 3,supported,s1 wrote from x@example.com,
