@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.14.1 — 2026-12-25
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+- **Guide cover.** The author, link and date were one paragraph with «who this guide is for», so Arabic, English and digits
+  ran into each other (Bassam noticed on the live guide, 2026-12-25). They are now separate lines, the part names are white
+  on the cover, and the top bar has space between the title and the version. Layout only, both languages: no change to the
+  text, the skills or the scripts.
+
 ## 1.14.0 — 2026-12-25
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
