@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.14.0 — 2026-12-25
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+**A claim ledger, a plan for figures and tables, and a revision gate; and a fix for participant-data files that «أين أنا في
+رسالتي؟» did not list.** Still nine skills; their descriptions and rules R1–R11 are unchanged.
+
+- **Fixed (R9): data files hidden from the de-identification reminder.** `thesis_status.py` left out every data file whose name
+  began like one of the kit's own (`effects_survey_students.sav`, `weights.xlsx`), so its reminder to remove identifying data
+  did not appear for them. Versions 1.8.0 to 1.13.0 are affected. The kit's own files are now matched by their whole name. If
+  you used «أين أنا في رسالتي؟» with such files, check that identifying data was removed from them.
+- **Claim ledger (optional).** `claim_ledger.csv` in the student's folder holds one row per checkable claim. It keeps two
+  questions apart: does the source exist (`source_status`), and does it support the claim (`verdict`). phd-literature adds
+  claims, phd-review checks them, phd-writing drafts from the supported ones, and only the student confirms (R11).
+- **`claim_ledger.py`** (`init`, `check`), the kit's 17th script, reports contradictions, missing sources and locators, broken
+  CSV rows, e-mail addresses and phone-like numbers. It never edits a row and never fills a cell. It does not recognise
+  participants' names or quotations.
+- **Revision gate** (`phd-review/references/revision-gate.md`): after a critique, at most 3 rounds, each change tied to a listed
+  issue and accepted or rejected by the student, with the previous version kept.
+- **Figure and table plan** in phd-writing: number, question, one message, data source and status, before any prose. It holds no
+  values, and phd-analysis does not draw a planned figure that has no data (R4).
+- **Tests:** `tests/check_contracts.py` checks that skill referrals, file paths and the ledger's columns and values agree between
+  the text, the template and the script. The suite grows from 566 to 664 cases.
+- **Independent validation** in six rounds, `docs/validation/13-independent-validation-v1.14.0.md`, with its declared limits.
+- The ideas of a claim ledger shared between stages, a plan for figures and a bounded revision loop come from PaperOrchestra;
+  no text or code was copied (`ATTRIBUTIONS.md`).
+
 ## 1.13.0 — 2026-12-19
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz

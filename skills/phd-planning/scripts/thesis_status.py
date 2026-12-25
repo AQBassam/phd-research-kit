@@ -31,7 +31,7 @@ for _stream in (sys.stdout, sys.stderr):
     except (AttributeError, ValueError):
         pass
 
-VERSION = "1.13.0"
+VERSION = "1.14.0"
 HERE = Path(__file__).resolve().parent
 DATA_EXT = {".sav", ".zsav", ".xlsx", ".xls", ".csv", ".tsv", ".dta", ".rds", ".rdata", ".sas7bdat", ".ods", ".por"}
 # Whole names only. A prefix would hide a student's data («effects_survey_students.sav») and with it the

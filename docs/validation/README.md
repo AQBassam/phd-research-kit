@@ -1,6 +1,6 @@
 # Validation record — سجل التحقق
 
-These are the reports behind every finding ID (A-xx, X-xx, N-xx … AA-xx, AB-xx, AC-xx) cited in `CHANGELOG.md`. They are included unedited.
+These are the reports behind every finding ID (A-xx, X-xx, N-xx … AA-xx … BK-xx) cited in `CHANGELOG.md`. They are included unedited.
 
 | File | Reviewer | Version reviewed | Verdict |
 |---|---|---|---|
@@ -16,6 +16,7 @@ These are the reports behind every finding ID (A-xx, X-xx, N-xx … AA-xx, AB-xx
 | `10-independent-validation-v1.8.1.md` | Independent validator of 1.8.1 (AL-xx findings): DOI link checks, the reference check in the skill, live and replayed | 1.8.1 | Rounds 1 and 2 not ready: 2 major each; round 3 ready with 2 minor, both fixed. Condensed report with the fix map |
 | `11-independent-validation-v1.11.0.md` | Independent validator of 1.11.0 over three rounds (BA-, BB-, BC-xx findings): the thesis-format check, `thesis_format.py`, on Word-style files | 1.11.0 | Round 1 not ready (3 Critical, 10 Major, 10 Minor); round 2 not ready (2 Critical, 5 Major, 7 Minor); round 3 accept with conditions → fixed with regression tests |
 | `12-independent-validation-v1.12.0.md` | Independent validator of 1.12.0 over two rounds (BD-, BE-xx findings): the new optional profile rules of `thesis_format.py` (page size, word ceiling, abstract limits, chapter page breaks) | 1.12.0 | Round 1 not ready (7 Major); round 2 accept with conditions (1 Major), fixed with regression cases |
+| `13-independent-validation-v1.14.0.md` | Two independent validators of 1.14.0 over six rounds (BF- to BK-xx findings): the claim ledger script, the data-file rule of `thesis_status.py`, the skill text and the contract checks | 1.14.0 | Rounds 1, 2, 3 and 5 found 5, 4, 2 and 2 Major; round 6 found no Major. Fixed with regression cases; one known limit is declared. Condensed report with the fix map |
 
 **Paths:** the reports mention working paths such as `/tmp/adv/` and `/tmp/val/`. Those were the reviewers' scratch folders and are not shipped. The inputs that matter are now in `tests/fixtures/`, and the checks are automated in `tests/run_all.py` and `tests/triggering/check_routing.py`. Version 1.2.0 was not re-reviewed by an independent agent; its evidence is the test suite (see `tests/EXPECTED.md`).
 

@@ -1,6 +1,6 @@
 # Attributions — الإسناد
 
-The PhD Research Kit is MIT-licensed (`LICENSE`). Versions 1.5.0 to 1.8.0 adapt **ideas** from the open projects below and exchange files with some of them.
+The PhD Research Kit is MIT-licensed (`LICENSE`). Versions 1.5.0 to 1.8.0, and 1.14.0, adapt **ideas** from the open projects below and exchange files with some of them.
 All wording, examples, Arabic adaptations and code in this kit were written for it. No text or code was copied
 from a project whose license does not allow it; projects under non-commercial (NC) licenses were used for ideas
 only, which copyright does not cover, and are credited here as a matter of scholarly practice.
@@ -45,6 +45,12 @@ they exchange (CSV, XML); no code was copied and nothing of theirs is bundled.
 |---|---|---|---|---|
 | [python-docx](https://github.com/python-openxml/python-docx) (Steve Canny and contributors) | 1.2.0 | MIT | Called as a library (listed in `requirements.txt`, not bundled) to write the Word file; no code copied. Its dependency lxml is BSD-3-Clause | `phd-analysis/scripts/apa_docx.py` (`apa_stats.py --docx`) |
 | *Publication Manual of the American Psychological Association* (7th ed., 2020), chapter 7 "Tables and Figures" | — | Published style | The table layout rules (number in bold, title in italics, horizontal rules only, note below), written for the kit | `apa_docx.py` |
+
+## Added in 1.14.0 (verified 2026-12-25)
+
+| Project / source | Version checked | License | What the kit took | Where |
+|---|---|---|---|---|
+| [PaperOrchestra](https://github.com/google-research/paper-orchestra) (Google Research); Song, Song, Pfister & Yoon, *PaperOrchestra: A Multi-Agent Framework for Automated AI Research Paper Writing*, [arXiv:2604.05018](https://arxiv.org/abs/2604.05018) | main, last push 2026-12-21; arXiv v2 | Apache-2.0 | Ideas only: one record shared between the stages of a paper, a plan for figures before the prose, and a revision loop with a limit. No text or code. The kit does **not** adopt its aim of writing the paper automatically (R5): the student supplies the material and decides each change | `shared/claim-ledger-template.csv`; `phd-review/scripts/claim_ledger.py`, `references/revision-gate.md`; `phd-writing` figure and table plan |
 
 ## Reviewed and not used
 

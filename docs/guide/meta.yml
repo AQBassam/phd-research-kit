@@ -2,6 +2,6 @@
 # (The version and the date are not here: they come from .claude-plugin/plugin.json and CHANGELOG.md.)
 stats:
   - {value: "9", label: "مهارات متخصصة"}
-  - {value: "16", label: "سكربت Python مختبراً"}
+  - {value: "17", label: "سكربت Python مختبراً"}
   - {value: "8", label: "مراحل للرسالة، لكل منها عبارات جاهزة"}
-  - {value: "566", label: "اختباراً آلياً"}
+  - {value: "664", label: "اختباراً آلياً"}
