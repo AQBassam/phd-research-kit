@@ -38,7 +38,7 @@ for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and
     except (AttributeError, ValueError):
         pass
 
-VERSION = "1.14.1"
+VERSION = "1.14.2"
 NS = "urn:QDA-XML:codebook:1.0"
 GUID_RX = re.compile(r"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$|"
                      r"^(\{[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\})$")

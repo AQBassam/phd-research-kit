@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.14.2 — 2026-12-25
+
+Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
+
+- **Guide cover.** «Part 1 … Part 2 …» now starts on its own line under «who this guide is for», in both languages
+  (Bassam asked, 2026-12-25). Layout only.
+
 ## 1.14.1 — 2026-12-25
 
 Prepared by **بسام بن عبدالله أبو قصيدة** · https://bassamailab.xyz
