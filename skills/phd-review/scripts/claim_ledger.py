@@ -34,7 +34,7 @@ for _stream in (sys.stdout, sys.stderr):  # UTF-8 output on Windows consoles and
 from collections import Counter
 from pathlib import Path
 
-VERSION = "1.14.1"
+VERSION = "1.14.2"
 COLUMNS = ["claim_id", "location", "claim", "type", "source", "source_status", "locator", "verdict",
            "evidence_note", "student_confirmation"]
 TYPES = ("number", "attribution", "fact", "definition", "result", "interpretation")
