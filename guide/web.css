@@ -35,7 +35,7 @@ ol li::marker { color: var(--teal-dark); font-weight: 700; }
 .topbar { position: fixed; inset: 0 0 auto 0; height: var(--head); z-index: 30; display: flex; align-items: center; gap: 12px;
           padding: 0 16px; background: linear-gradient(90deg, #009BB7, #00687A 60%, #0B3C49); color: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
 .topbar .brand { font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
-.topbar .brand small { font-weight: 500; opacity: .8; margin-right: 6px; font-size: 13px; }
+.topbar .brand small { display: inline-block; font-weight: 500; opacity: .8; margin-right: 10px; font-size: 13px; }
 .iconbtn { background: rgba(255,255,255,.14); border: 0; color: #fff; width: 40px; height: 40px; border-radius: 10px; cursor: pointer;
            display: grid; place-items: center; flex: none; }
 .iconbtn:hover { background: rgba(255,255,255,.24); }
@@ -92,7 +92,10 @@ main { margin-right: var(--nav-w); padding: calc(var(--head) + 28px) 40px 80px; 
 .hero .stats div { border-top: 2px solid rgba(255,255,255,.4); padding-top: 10px; }
 .hero .stats b { display: block; font-size: 32px; font-weight: 900; color: #fff; line-height: 1.1; }
 .hero .stats span { font-size: 14px; color: #CDEDF3; }
-.hero .meta { margin-top: 22px; font-size: 13px; color: #CDEDF3; }
+.hero .meta { margin-top: 22px; font-size: 13px; color: #CDEDF3; position: relative; }
+.hero .meta .by { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.25); }
+.hero .meta a, .hero .meta b { color: #fff; }
+.hero .meta p { margin: 12px 0 0; font-size: 15px; line-height: 1.9; color: #DDF2F6; }
 
 section.chapter { background: var(--paper); border-radius: 20px; padding: 0 0 26px; margin-bottom: 30px; border: 1px solid var(--line);
                   overflow: hidden; }
