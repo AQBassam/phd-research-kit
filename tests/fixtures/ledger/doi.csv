@@ -1,0 +1,2 @@
+claim_id,location,claim,type,source,source_status,locator,verdict,evidence_note,student_confirmation
+C1,Ch.1,A claim,number,doi:10.1000/12345678901,verified,p. 3,supported,,

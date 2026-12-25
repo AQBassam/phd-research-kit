@@ -25,6 +25,8 @@ description: "المرحلة 7 من 8 — النقد والتدقيق. تنقد 
 | **thesis-format** | does my thesis follow the university guide / فحص شكل الرسالة / الهوامش والخط والصفحات التمهيدية | Report from `scripts/thesis_format.py` against a university profile (PASS / FAIL / REVIEW / NOT CHECKED) |
 | **similarity** | Turnitin / similarity report / AI detector score / make it undetectable / تقرير الاقتباس | Reading of the report + integrity-safe fixes (R10, `natural-style.md` §9) |
 | **disclosure** | AI disclosure / الإفصاح | Disclosure statement fitted to the policy |
+| **claim-ledger** | keep a claim ledger / track my claims / سجل الادعاءات | `claim_ledger.csv` in the student's folder + the report of `scripts/claim_ledger.py` |
+| **revision-gate** | revise my chapter after the critique / عدّل الفصل بعد الملاحظات | Proposed changes by issue id, accepted or rejected by the student, in at most 3 rounds |
 
 If the request is only «راجع هذا» / "check this" / "review this": ask once whether the student wants content critique (this skill) or language proofreading (phd-language). If they do not answer, run **critique** and offer proofreading at the end.
 
@@ -47,9 +49,30 @@ Follow `references/fact-check-protocol.md`.
 1. Extract checkable claims (statistics, attributions "X (2020) found…", definitions, historical/policy facts). Skip the student's own interpretations — mark them as interpretation, not as false.
 2. For each claim: locate the cited source (uploaded file, web search, DOI page). Compare wording, numbers, direction, population.
    For more than about 20 claims, build the claim registry and check by risk tier (all high-impact claims + a 10% sentinel sample, min 3, max 10), as in the protocol §4; report the numbers checked.
-3. Verdict per claim (protocol §5): **Supported — مدعوم** · **Minor distortion — تحريف طفيف** · **Major distortion — تحريف جوهري** · **Not in source — غير موجود في المصدر** · **Source not accessible — تعذّر الوصول** · **Source not found — لم يُعثر على المصدر**.
+3. Verdict per claim (protocol §5): **Supported — مدعوم** · **Minor distortion — تحريف طفيف** · **Major distortion — تحريف جوهري** · **Not in source — غير موجود في المصدر** · **Source not accessible — تعذّر الوصول إلى المصدر** · **Source not found — لم يُعثر على المصدر**.
 4. Table: claim · cited source · verdict · evidence (short paraphrase + locator) · suggested correction.
 5. "Not found" is never upgraded to "false" without evidence; say what was searched.
+
+## claim-ledger
+
+The claim registry can be kept as a file, `claim_ledger.csv`, in the student's folder, shared with phd-literature and phd-writing. It is **optional**: offer it once when a text has more than about 20 checkable claims, and do not create it if the student declines.
+
+```bash
+python3 "<skill base>/scripts/claim_ledger.py" init  --out "/path/claim_ledger.csv"
+python3 "<skill base>/scripts/claim_ledger.py" check "/path/claim_ledger.csv"
+```
+- Two different questions, two columns: `source_status` says the source **exists**; `verdict` says it **supports the claim**. A verified reference with no verdict is not a supported claim (R1).
+- Every row has a unique `claim_id` (use C1, C2 …: with bare numbers the script can miss a row swallowed by an unclosed quote), a `claim` and a `type`: number, attribution, fact, definition, result or interpretation. Other unknown cells stay empty or `[missing]`.
+- `source_status`: `verified` (the work was found), `unverified`, or `output` (the student's own analysis; never for an attribution, a fact or a definition). A source that was not found is never `verified`.
+- Only fact-check writes `verdict` and `evidence_note`, and only after reading the source. The two exceptions record that it was not read: `source_not_accessible` and `source_not_found`, with what was tried in `evidence_note`. Another skill that changes a claim's wording empties its `verdict` and `evidence_note`; it never writes them.
+- Write rows with a CSV writer (Python's `csv`), never by joining text: a comma without quotes moves text into the next column.
+- `student_confirmation` is filled by the student only (R11): «نعم» / yes / ✓, then initials or a date if they like. It covers the wording the student read: when the wording changes, tell the student to confirm again.
+- No participant names, quotations or raw data in any cell: use the participant code or the analysis output's name (R9). The script finds e-mail addresses and phone-like numbers only; read the cells for names and quotations.
+- Report `check`'s ERROR, WARNING and MISSING lines as printed.
+
+## revision-gate
+
+When the student revises after a critique or comments, follow `references/revision-gate.md`: at most 3 rounds, the student accepts or rejects each change, the previous version is kept, and each round ends with a difference summary.
 
 ## references
 
